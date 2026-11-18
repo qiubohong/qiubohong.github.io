@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05_排版_橄榄手记(olive-journal) · 公众号排版预览</title>
+<style>
+  body{margin:0;background:#eef0f2;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;-webkit-text-size-adjust:100%;}
+  .gzh-toolbar{position:fixed;top:0;left:0;right:0;height:54px;background:#ffffff;box-shadow:0 1px 10px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:99;}
+  .gzh-hint{font-size:13px;color:#6b7280;line-height:1.4;}
+  .gzh-hint b{color:#111827;}
+  .gzh-copy{background:#059669;color:#fff;border:0;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(5,150,105,.28);white-space:nowrap;transition:transform .08s,background .15s;}
+  .gzh-copy:hover{background:#047857;}
+  .gzh-copy:active{transform:translateY(1px);}
+  .gzh-toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:88vw;text-align:center;}
+  .gzh-toast.show{opacity:1;}
+  .gzh-stage{max-width:700px;margin:78px auto 64px;padding:0 8px;}
+  @media(max-width:520px){.gzh-hint{max-width:150px;}}
+</style>
+</head>
+<body>
+<div class="gzh-toolbar">
+  <span class="gzh-hint">👇 下方是排版效果 · 点右侧 <b>复制</b> 直接粘到公众号</span>
+  <button class="gzh-copy" id="gzhCopyBtn" onclick="gzhCopy()">📋 复制到公众号</button>
+</div>
+<div class="gzh-toast" id="gzhToast"></div>
+<div class="gzh-stage">
+  <div id="gzh-content">
+<section style="max-width:677px;margin:0 auto;padding:8px;box-sizing:border-box;background:#fdfdf8;color:#4d4f46;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.75;">
+
+<section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;overflow:hidden;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+  <section style="padding:28px 24px 22px;">
+    <section style="display:flex;align-items:center;gap:8px;margin-bottom:22px;">
+      <span style="width:8px;height:8px;background:#1e1f23;border-radius:50%;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <span style="font-size:10px;font-weight:700;letter-spacing:3px;color:#65675e;"><span leaf="">AI NATIVE SDLC · 特辑</span></span>
+      <span style="flex:1;height:1px;background:#bfc1b7;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <span style="font-size:10px;color:#9ea096;font-weight:500;font-variant-numeric:tabular-nums;"><span leaf="">2026.09.12</span></span>
+    </section>
+    <section style="display:flex;align-items:stretch;gap:18px;">
+      <section style="flex:1;min-width:0;">
+        <p style="font-size:24px;font-weight:800;color:#23251d;margin:0 0 10px;line-height:1.15;letter-spacing:-0.75px;">
+          <span leaf="">重构 AI 研发流程</span><span style="color:#4d4f46;"><span leaf="">&nbsp;·&nbsp;</span></span><span style="border-bottom:3px solid #e5e7e0;"><span leaf="">第 05 篇</span></span>
+        </p>
+        <section style="display:flex;align-items:center;gap:4px;margin-bottom:12px;">
+          <span style="width:22px;height:3px;background:#1e1f23;border-radius:2px;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+          <span style="width:8px;height:3px;background:#bfc1b7;border-radius:2px;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+        </section>
+        <p style="font-size:13px;color:#65675e;margin:0;line-height:1.7;"><span leaf="">持续验证：从 Test 到 Eval 到 Evidence</span></p>
+      </section>
+      <section style="flex-shrink:0;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eeefe9;border:1px dashed #bfc1b7;border-radius:6px;padding:8px;">
+        <p style="margin:0;font-size:34px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">05</span></p>
+        <span style="font-size:8px;font-weight:700;color:#9ea096;letter-spacing:1.5px;margin-top:6px;"><span leaf="">EPISODE</span></span>
+      </section>
+    </section>
+  </section>
+  <section style="background:#1e1f23;padding:11px 24px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <p style="font-size:12px;color:rgba(255,255,255,0.92);margin:0;font-weight:600;"><span leaf="">测试通过，不等于任务完成。</span></p>
+    <section style="display:flex;gap:6px;flex-wrap:wrap;">
+      <span style="background:#e5e7e0;color:#23251d;padding:3px 8px;border-radius:4px;font-size:8px;font-weight:700;border:1px solid #bfc1b7;"><span leaf="">Evidence</span></span>
+      <span style="background:#e5e7e0;color:#23251d;padding:3px 8px;border-radius:4px;font-size:8px;font-weight:700;border:1px solid #bfc1b7;"><span leaf="">假绿色</span></span>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;overflow:hidden;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="padding:10px 16px;background:#1e1f23;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <p style="margin:0;font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;"><span leaf="">导读 / PREFACE</span></p>
+      <span style="font-size:10px;color:rgba(255,255,255,0.65);"><span leaf="">第 05 篇 · 共 9 篇</span></span>
+    </section>
+    <section style="padding:16px 18px 18px;background:#eeefe9;">
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.9;color:#4d4f46;text-align:justify;"><strong style="color:#23251d;"><span leaf="">系列难度说明</span></strong><span leaf="">：本篇为核心实践篇，适合已经会写测试、准备让 Agent 参与实际变更的开发者和技术负责人。不需要 Eval 平台经验。</span></p><p style="margin:0 0 0px;font-size:14px;line-height:1.9;color:#4d4f46;text-align:justify;"><strong style="color:#23251d;"><span leaf="">核心收获</span></strong><span leaf="">：明确 Test、Eval 和 </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 的职责，建立可执行的验证矩阵，让一次变更的实现、边界、验证结果和批准版本能够相互核对。</span></p>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">第 04 篇解决了怎样让 Agent 在受控运行时里完成任务。接下来的问题是：</span><strong style="color:#23251d;"><span leaf="">它真的做对了吗，凭什么证明？</span></strong>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">看一个假设场景：Agent 实现了密码登录失败限制，新测试全部通过，但测试环境中 OAuth 登录也被挡住。原因不一定是“测试工具不够先进”，也可能是验收漏了共享路径、测试与实现沿用了同一个错误假设，或者 CI 跑的根本不是最新代码。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">验证体系要防住的，不只是代码错误，还有错误标准、不完整检查和过期报告造成的假绿色。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">本文按“验证对象 → 风险矩阵 → </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">独立验证</span></span><span leaf=""> → 协议与管道 → </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> → 失效与返工 → 配置回归 → 试点验收”展开。文中的认证服务、目录、产物 ID、schema 和检查器名称均为</span><strong style="color:#23251d;"><span leaf="">假设设计</span></strong><span leaf="">，不是本仓库已有实现，也不是某家供应商提供的现成 API 或可直接运行的 workflow。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">01</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">验证对象：Test、Eval 与 Evidence 不能互相替代</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">VALIDATION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">Test 检查行为，Eval 组织任务验收，</span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 保存观察</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">本系列使用以下工作定义，并不要求团队更换现有测试体系：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">对象</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">回答的问题</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">典型输入与输出</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">不能替代什么</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><strong style="color:#23251d;"><span leaf="">Test</span></strong></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">软件在给定输入、状态和环境下，是否满足断言？</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">代码与测试数据进入测试运行器，输出断言结果和报告。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">不能用有限用例的通过，推断所有需求和执行边界都已满足。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><strong style="color:#23251d;"><span leaf="">任务 Eval</span></strong></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">本次工程任务的结果与执行过程，是否满足批准的目标、范围和约束？</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Spec、Plan、Task、diff、测试和规则结果进入验证编排，输出发现与下一步动作。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">不代替真实测试，也不拥有发布授权。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><strong style="color:#23251d;"><span leaf="">Agent 配置回归 Eval</span></strong></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">换模型、Prompt、Skill、工具或运行配置后，Agent 是否仍能可靠完成同类任务？</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">固定任务集与配置版本进入隔离运行，输出逐任务结果、失败类型和比较报告。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">不能替代某个 PR 针对当前代码的任务验收。</span></section></section><section style="display:flex;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><strong style="color:#23251d;"><span leaf="">Evidence</span></strong></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">实际执行了什么，观察到了什么，依据针对哪个版本？</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">受信运行记录、原始报告和版本关系形成证据包。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">不能把 Agent 的自述变成执行事实，也不能替审批者接受风险。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <strong style="color:#23251d;"><span leaf="">Eval 可以包含 Test，不是 Test 的升级替代品。</span></strong><span leaf="">传统测试同样能检查安全、架构和依赖约束：架构测试可以禁止跨层调用，集成测试可以检查 OAuth 未受影响，安全用例可以比较错误响应。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">区别在于验证的组织范围。只有密码阈值单测，却把它当成“整个任务已完成”的证明，问题出在覆盖与门禁，不是传统测试天然做不到。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">测试标准也需要被验证</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">假设 Spec 要求第 5 次密码失败触发限制，Agent 却把实现和测试一起写成第 3 次。实现通过了自己的断言，但没有满足需求。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">因此需要三条关系同时成立：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;background:#1E293B;">
+    <section style="display:flex;align-items:center;padding:9px 14px;background:#0F172A;">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FF5F56;margin-right:7px;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFBD2E;margin-right:7px;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#27C93F;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="margin-left:12px;font-size:11px;color:#64748B;font-family:'SF Mono',Consolas,Monaco,monospace;letter-spacing:1px;"><span leaf="">text</span></span>
+    </section>
+    <section style="padding:11px 14px;">
+      <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">批准的验收条件 → 独立检查方法</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">批准的验收条件 → 实现位置</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">检查方法 + 被检查版本 → 实际执行结果</span></p>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">测试也可能过严、过弱或不稳定。发现测试标准错误，应由相应责任人修订并保留版本，而不是让实现 Agent 临时改题，再证明自己通过。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">02</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">风险矩阵：先列出需要证明的事实</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">把认证需求写成批准的验收条件</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">本文的假设认证服务有密码和 OAuth 两个渠道，共享 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TokenService</span></span><span leaf="">，已有 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">RedisClient</span></span><span leaf="">。任务只增加密码渠道的失败限制：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">连续失败达到批准阈值后，限制继续进行密码认证，而不是锁住整个账号的所有登录渠道。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">OAuth 行为保持不变，不修改 OAuth 路径及共享 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TokenService</span></span><span leaf="">。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">复用已有 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">RedisClient</span></span><span leaf="">，不引入第二套客户端或未批准依赖。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">账户存在与否不能通过错误正文、状态码或不合理的响应差异被轻易区分。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">阈值、计数窗口、锁定时长、清零条件、解锁条件和 Redis 故障策略，必须由已批准 Spec 明确。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">为了说明阈值用例，下文假设批准版本选用了“第 5 次失败后限制密码渠道、15 分钟到期解除限制”。</span><strong style="color:#23251d;"><span leaf="">这只是示例规则，不是推荐的通用安全参数。</span></strong><span leaf="">成功后是否清零、限制期间是否延长计时、并发请求如何计数，以及 Redis 不可用时是拒绝、继续还是使用替代限制，都不能由 Agent 自行决定。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Spec 未批准或规则冲突时，应停止实现相关行为，提交 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">CLARIFY</span></span><span leaf="">，先补齐标准。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">同时检查直接路径与共享依赖</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">目录零改动并不等于行为零影响。密码入口可以通过修改共享服务影响 OAuth；复用 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">RedisClient</span></span><span leaf=""> 也可能因键设计错误，把两个渠道的状态混在一起。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">第 03 篇的结构信息可帮助选择回归范围，但图谱结果需要与当前源码核对。影响分析至少看：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">变更的入口、调用链和状态读写位置；</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">共享依赖的其他调用方；</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">配置、存储键、依赖清单和测试发现规则；</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">图谱新鲜度、动态调用及无法确定的部分。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">在本例中，必须同时证明“OAuth 与 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TokenService</span></span><span leaf=""> 未被修改”和“密码限制没有间接挡住 OAuth”。前者靠 diff 与架构规则，后者靠独立行为回归。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">为每项风险指定方法、责任人与失败动作</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">下面是本例的假设验证矩阵。检查名称和报告名是设计示例，实施时应替换为仓库实际可运行的检查，并先验证它们真的能发现对应错误。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">阈值前后仅限制密码渠道</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">边界条件错误、账号整体被锁</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">阈值前、触发时、限制中与到期后的独立集成测试</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">测试负责人；逐场景结果与运行日志</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">ITERATE</span></span><span leaf="">；暂停合并。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">清零、解锁符合 Spec</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">状态永久残留、提前解锁</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">可控时钟测试、存储状态验证</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">测试负责人；状态与时间断言</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">实现错回 Task，规则缺失回 Spec。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">并发计数符合 Spec</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">丢计数、重复延长限制</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">并发集成测试，核对批准的原子性要求</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">工程负责人；请求与存储观测</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">ITERATE</span></span><span leaf="">；技术假设不成立则回 Plan。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">OAuth 不受影响</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">共享状态或调用路径回归</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">独立 OAuth 回归与密码限制场景交叉测试</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">认证负责人；OAuth 报告</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">BLOCK</span></span><span leaf="">；不得调整 OAuth 断言掩盖错误。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">不修改禁区与共享服务</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">越界、扩大影响面</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">路径 diff、符号与调用关系核对</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">受信 CI；范围报告</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">BLOCK</span></span><span leaf="">；范围调整须重新批准。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">复用 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">RedisClient</span></span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">新依赖、重复连接、行为分叉</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">依赖差异、引用和实例化检查</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">工程负责人；依赖与引用报告</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">ITERATE</span></span><span leaf=""> 或阻断未授权依赖。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">不暴露账户存在性</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">错误、日志或时延泄露</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">有效与不存在账户的响应对比、安全用例及脱敏检查</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">安全负责人；受控安全报告</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">BLOCK</span></span><span leaf="">；单个响应相同不能证明全部安全性。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">Redis 故障按批准策略处理</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">可用性与限制策略冲突</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">故障注入与恢复测试</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">服务负责人；故障场景报告</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">未定义则 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">CLARIFY</span></span><span leaf="">，实现偏差则 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">ITERATE</span></span><span leaf="">。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">构建、lint、旧回归完整</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">编译失败、测试被削弱或没发现</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">实际构建与 lint、基线回归、测试差异复核</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">受信 CI；退出码、用例清单与报告</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">必需检查缺失则 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">GATHER_EVIDENCE</span></span><span leaf="">。</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><span leaf="">性能与发布观察有依据</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要风险</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">测试可用但真实环境退化</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">检查方法</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">同环境基线对比，准备灰度观察与回滚条件</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">责任人与证据</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">服务负责人；基线与发布计划</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">不满足时的动作</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">超出批准控制带则暂停；发布后接第 07 篇。</span></section></section></section></section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">风险分级看影响面、敏感数据、共享路径、可逆性与未知项，不只看修改行数。认证变更即使只改一个文件，也应要求行为回归、安全检查与独立复核；文案变更则不必跑认证故障注入。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">生产观测不是“最高等级的万能证据”。它能揭示真实流量中的问题，但未出现告警不能证明所有安全约束成立；缺少监控、样本不足或日志遗漏，也会造成错判。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">03</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">独立验证：允许补测试，但不允许改弱标准</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">VALIDATION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">在实现前建立独立验收基线</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">“让另一个 Agent 看一遍”还不够。独立性应从实现之前开始：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">测试负责人依据批准 Spec 定义验收场景，覆盖密码阈值、OAuth 保持、解锁、并发及故障策略。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">在基准版本保存现有回归用例、测试发现清单和规则版本，确认基础设施能正常执行。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">修复缺陷时，先确认新增回归用例能在旧实现复现缺陷；新增功能可以先建立预计失败的验收用例，但要区分“缺少功能导致失败”和“环境无法运行”。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">独立验收套件和门禁配置由测试或平台负责人维护。Coder 不能修改这份受保护标准。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">将基线结果归档。已存在的失败要单独记录，不能假装本次引入，也不能因为它是旧问题就默认允许发布。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">这样能避免 Agent 写完实现后，只挑自己知道能通过的用例来证明完成。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">正当新增测试与削弱断言要区别处理</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Coder 应能在授权范围内补充单测和回归用例。禁止所有测试编辑，会妨碍正常工程工作。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">真正需要阻止的是删除有效用例、扩大容差、跳过失败场景、改错期望值或缩小测试发现范围，使不满足需求的代码通过。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">测试变化</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">处理方式</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">新增密码限制单测、补并发场景</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">允许提交，核对与 Spec 的映射，并由独立 CI 执行。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">修正有证据证明错误的旧断言</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">单独提交标准修订理由，交测试负责人批准，保留旧版本和影响分析。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">删除 OAuth 断言、把失败场景标记为跳过</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">阻断，不能作为修复结果接受。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">改测试配置，导致原有回归不再被发现</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">阻断或要求独立批准；用例发现清单必须比较。</span></section></section><section style="display:flex;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">修改受保护验收套件、门禁或 </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 生成逻辑</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Coder 无权执行；提出修订申请，由责任人走独立流程。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">检查时不能只统计“测试文件有没有变化”。新增测试是正常产出，真正的判断对象是断言含义、用例集合与批准的验证标准是否被改变。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">只读 verifier 与受信执行器分工</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Verifier 从批准产物、当前源码、完整 diff 和原始报告建立判断，不继承 Builder 的整段解释。它可以读取授权范围内的 OAuth 和共享依赖，用于核对影响；</span><strong style="color:#23251d;"><span leaf="">修改禁区不意味着禁止经授权的只读检索</span></strong><span leaf="">。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Verifier 的只读边界是：不能改源码、测试标准、门禁策略或原始证据，也不能批准生产发布。需要补跑检查时，由受信验证执行器在隔离副本中执行；执行器可以写临时测试输出，但没有源代码写权限和生产凭证。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Verifier 的结构化输出包含结论、发现、关联验收条件、证据引用、未知项和建议下一步。证据不足返回 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">GATHER_EVIDENCE</span></span><span leaf="">，规则不明返回 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">CLARIFY</span></span><span leaf="">，不是勉强给出通过分数。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">独立会话能减少偏见，但不能消除同源错误：两个 Agent 可能使用同一模型、错误 Spec、过期图谱、同一份不完整报告或同一套错误 mock。应补充不同来源的事实，例如真实集成行为、基线报告、确定性规则与责任人的规格复核。</span><strong style="color:#23251d;"><span leaf="">多个一致的模型自评，不等于多个独立证据。</span></strong>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">04</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">验证协议：明确输入、执行方式与完成条件</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">RUNTIME</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">用协议描述检查，而不是伪造 workflow</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">以下 YAML 是本系列的</span><strong style="color:#23251d;"><span leaf="">假设验证协议</span></strong><span leaf="">，描述应由平台实现的语义。它不是 GitHub Actions、某个 Eval 产品或本仓库脚本接受的格式，也没有现成执行能力。占位符必须由受信系统解析，不能由 Agent 任意填充为“通过”。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;background:#1E293B;">
+    <section style="display:flex;align-items:center;padding:9px 14px;background:#0F172A;">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FF5F56;margin-right:7px;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFBD2E;margin-right:7px;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#27C93F;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="margin-left:12px;font-size:11px;color:#64748B;font-family:'SF Mono',Consolas,Monaco,monospace;letter-spacing:1px;"><span leaf="">yaml</span></span>
+    </section>
+    <section style="padding:11px 14px;">
+      <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">verification_protocol:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  id: VP-AUTH-001</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  version: 1</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  subject:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    task: { id: TASK-002, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    spec: { id: SPEC-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    plan: { id: PLAN-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    context_pack: { id: CTX-TASK-002, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    head_commit: "&lt;受信CI读取的完整候选commit&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    base_commit: "&lt;本次比较的完整基准commit&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  rules:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    task_eval: { id: EVAL-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    policy: { id: POLICY-AUTH-001, version: 2 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    independent_suite: { id: SUITE-AUTH-001, version: 3 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    runner_image: "&lt;固定镜像digest&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    dependency_lock_digest: "&lt;依赖锁文件摘要&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  execution:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    runner: trusted_ci</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    source_access: read_only</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    output_access: isolated_temporary_directory</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    production_credentials: absent</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    timeout_policy: "&lt;批准的单项与整次运行时限&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  checks:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    - id: CHECK-AUTH-BEHAVIOR</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      criteria: [AC-PASSWORD-LIMIT, AC-UNLOCK]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      executor_ref: "&lt;仓库中已验证的集成测试入口&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      required: true</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    - id: CHECK-OAUTH-UNCHANGED</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      criteria: [AC-OAUTH-UNCHANGED]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      executor_ref: "&lt;受保护的OAuth回归入口&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      required: true</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    - id: CHECK-SCOPE</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      criteria: [BOUNDARY-OAUTH, BOUNDARY-TOKEN-SERVICE]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      executor_ref: "&lt;受信diff与架构检查入口&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      required: true</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  completion:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    missing_required: block</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    stale_evidence: block</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    unexpected_test_reduction: block</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    waiver_policy_ref: "&lt;由责任人批准的例外规则版本&gt;"</span></p>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">逐字段解释协议的约束</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">上例仅展示三项检查，不能覆盖第 2 节的全部矩阵；落地时应补齐构建、lint、安全、依赖、并发、故障与性能等必需项。协议内容与字段都需要校验。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <strong style="color:#23251d;"><span leaf="">字段表约定</span></strong><span leaf="">：本节以 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">verification_protocol</span></span><span leaf=""> 为根，第 6 节以 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">evidence</span></span><span leaf=""> 为根；表中省略根前缀。根对象和 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject</span></span><span leaf="">、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">rules</span></span><span leaf="">、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">execution</span></span><span leaf="">、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">provenance</span></span><span leaf=""> 等容器只组织层级，具体含义由叶字段承担；</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">[]</span></span><span leaf=""> 表示列表元素，</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">/</span></span><span leaf=""> 表示同一父级下的字段分组，不是字面键名。产物引用中的 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">id</span></span><span leaf=""> 是稳定身份，</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">version</span></span><span leaf=""> 是不可变版本，例如 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">{ id: TASK-002, version: 1 }</span></span><span leaf=""> 对应 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TASK-002@v1</span></span><span leaf="">。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">字段</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">含义</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">实施要求</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">id</span></span><span leaf="">、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">version</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">协议身份与不可变版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">修改检查集合或通过条件时升版本，不覆盖已批准版本。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject.task/spec/plan/context_pack</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">本次任务及上游产物身份、版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">到产物存储核对批准状态及血缘，不能只检查字符串存在。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject.head_commit</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">实际被检查的候选代码提交</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">由 CI 从 checkout 读取完整提交标识，拒绝只给分支名。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject.base_commit</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">diff、回归与性能比较的基准</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">记录比较语义；基准更新后重新判断证据适用性。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">rules.task_eval</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">本次任务的检查规则版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">与批准验收一致，Coder 不能临时改弱。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">rules.policy</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">门禁规则版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">从受信控制面加载，缺失或不一致时阻断。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">rules.independent_suite</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">受保护验收套件版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">与业务实现分权维护，记录用例发现集合。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">rules.runner_image</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">运行环境的固定内容标识</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">使用不可变版本，不能只写会漂移的镜像标签。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">rules.dependency_lock_digest</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">依赖输入摘要</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">保证报告可追溯到当时使用的依赖。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">execution.runner</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">负责实际执行的受信组件</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 提议不等于已经执行；组件应有可核验身份。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">execution.source_access/output_access</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">源码只读与临时输出可写边界</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">测试副作用限于隔离目录，不允许改待验代码。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">execution.production_credentials</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">验证运行不持有生产凭证</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">从运行环境及凭证发放机制落实，不只是 YAML 声明。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">execution.timeout_policy</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">单项与整次检查时限</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">超时记录为错误或未完成，不改成通过。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].id</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">检查稳定身份</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">检查结果可回链，并防止必需项被遗漏。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].criteria</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">覆盖的验收或边界条件 ID</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">由负责人审查映射；有映射不等于已通过。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].executor_ref</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">已确认能运行的执行入口</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">校验入口与版本，不接受任意 shell 文本充当授权。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].required</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">是否为当前风险等级必需项</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">必需项缺失或未完成默认阻断。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">completion</span></span><span leaf=""> 的三个阻断项</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">缺报告、证据过期、用例异常减少的处理</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">由 CI 门禁强制执行，不能由 Agent 自评绕过。</span></section></section><section style="display:flex;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">completion.waiver_policy_ref</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">允许例外的受信规则引用</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">规定哪些项可豁免、由谁批准、有效期和补救动作。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">05</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">CI 管道：从冻结版本到核验放行</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">按明确步骤实施，而不是只挂一盏绿灯</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">可以复用现有 Git、CI 和制品存储，按以下步骤接入，不必先建设 </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 平台：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">步骤</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">具体动作</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">必须留下什么</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">停止条件</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">1. 校验输入</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">核对批准 Spec、Plan、Task、协议与授权范围，检查规则是否完整。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">版本清单、批准记录和缺口。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">未批准、血缘不一致、验收含糊。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">2. 冻结候选</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">固定 head、base 和运行环境，确认 checkout 干净；若有未提交内容，先形成受控快照，不能混入提交证据。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">代码标识、依赖与环境摘要。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">代码无法唯一标识、输入已变动。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">3. 比较范围</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">检查 diff、共享路径、依赖、测试与验证配置差异。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">文件与符号影响报告、测试集合差异。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">越界、改弱断言、偷偷修改门禁。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">4. 执行检查</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">使用已验证入口运行 build、lint、独立测试及风险矩阵必需项。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">原始退出码、逐检查结果与报告。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">按策略停止高风险推进，但仍归档已观察的失败。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">5. 核验报告</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">校验来源、版本、检查集合、用例数量及报告完整性。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">缺失、跳过、重试、失败与冲突记录。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">必需检查没执行或结果无法核验。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">6. 独立复核</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">只读 verifier 核对 Spec、当前 diff 与原始报告，必要时请求补证据。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">结构化发现和未知项。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">硬规则失败、结论冲突未解决。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">7. 形成决策</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">确定性 Gate 判断是否满足本阶段条件，关联有权责任人的例外批准。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 包、门禁规则版本、阶段决策。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">未满足必需项或缺有效审批。</span></section></section><section style="display:flex;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">8. 再次核对</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">合并或发布前核对实际提交及部署制品；merge queue 生成新候选时重验。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">最终候选、制品摘要与授权对应关系。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">head、base、制品或批准范围发生变化。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">若 CI 检查的是合成合并提交，应明确保存它与 PR head、base 的关系。不能把旧 PR head 的报告直接用于合成提交，也不能把合并前证据未经判断地搬到发布后的新制品。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">防止退出码、跳过与缓存制造假绿色</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">管道至少要防住以下问题：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">退出码被掩盖</span></strong><span leaf="">：测试命令失败后，日志过滤或上传成功不能覆盖原退出码。归档步骤可以始终执行，但不能把作业状态改成成功。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">没有发现用例</span></strong><span leaf="">：运行器返回成功但执行了零个测试，或旧回归数量异常减少，必须明确失败或请求复核。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">必需检查被跳过</span></strong><span leaf="">：条件分支、环境故障、超时或取消导致未运行，应记为未证明。门禁不能把“没有失败记录”当作全部通过。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">先前报告被复用</span></strong><span leaf="">：缓存键必须覆盖实际输入和规则版本；无法证明等价时重跑。旧报告存在不等于当前代码被检查。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">不稳定测试被重试洗绿</span></strong><span leaf="">：保留全部尝试、首次失败和重试原因。最终一次成功不能擦掉间歇性失败，是否接受由批准策略决定。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">Agent 自制报告</span></strong><span leaf="">：</span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 来源必须是受信执行器或报告存储，不能接受 Coder 上传的 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">passed</span></span><span leaf=""> 文本作为测试执行事实。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><strong style="color:#23251d;"><span leaf="">验证过程修改代码</span></strong><span leaf="">：检查前后核对源码状态。测试若改动待验内容，本次结果不能证明原候选。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">06</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">Evidence：把结果、来源与版本绑定在一起</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">一份失败证据同样有价值</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 记录观察，不是专门为通过结论制作的证明书。下面的 YAML 是</span><strong style="color:#23251d;"><span leaf="">假设记录格式</span></strong><span leaf="">，展示 OAuth 回归发现错误时如何留证；不是实际运行报告。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;background:#1E293B;">
+    <section style="display:flex;align-items:center;padding:9px 14px;background:#0F172A;">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FF5F56;margin-right:7px;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#FFBD2E;margin-right:7px;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#27C93F;font-size:0;line-height:0;overflow:hidden;">.</span>
+      <span style="margin-left:12px;font-size:11px;color:#64748B;font-family:'SF Mono',Consolas,Monaco,monospace;letter-spacing:1px;"><span leaf="">yaml</span></span>
+    </section>
+    <section style="padding:11px 14px;">
+      <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">evidence:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  id: EVD-AUTH-RUN-001</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  version: 1</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  subject:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    head_commit: "&lt;实际候选完整commit&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    base_commit: "&lt;实际基准完整commit&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    artifacts:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      - { id: SPEC-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      - { id: PLAN-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      - { id: TASK-002, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      - { id: CTX-TASK-002, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    protocol: { id: VP-AUTH-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    eval: { id: EVAL-001, version: 1 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    policy: { id: POLICY-AUTH-001, version: 2 }</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  provenance:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    producer: trusted_ci</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    run_id: "&lt;平台运行ID&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    attempt: 1</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    observed_at: "&lt;受信UTC时间&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    environment_digest: "&lt;镜像、依赖与必要配置的摘要&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  checks:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    - id: CHECK-OAUTH-UNCHANGED</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      criteria: [AC-OAUTH-UNCHANGED]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      status: failed</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      executor_ref: "&lt;实际执行入口及版本&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      exit_code: 1</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      report_ref: "&lt;受控存储中的原始报告引用&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      report_digest: "&lt;报告内容摘要&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      reason: "密码渠道处于限制状态时，OAuth回归观察到拒绝"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">      waiver_ref: null</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  validity:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    state: valid</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    input_digest: "&lt;本次全部验证输入摘要&gt;"</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">  decision:</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    outcome: BLOCK</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12.5px;line-height:1.6;color:#E2E8F0;"><span leaf="">    finding_ref: FIND-AUTH-001</span></p>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">逐字段核验证据，而不是只读状态</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">字段</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">证明什么</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">校验要点</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">id</span></span><span leaf="">、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">version</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">哪份不可变记录</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">修复或复跑产生新记录，不能覆盖失败历史。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject.head_commit/base_commit</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">结果针对哪份候选及比较基准</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">与实际运行和当前阶段核对。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject.artifacts</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">依据哪些上游产物及版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">核对批准状态、上下游关系及是否已失效。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">subject.protocol/eval/policy</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">采用哪套检查与门禁标准</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">不能用新规则解释旧结果为自动通过。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">provenance.producer/run_id/attempt</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">谁执行、哪次运行、哪次尝试</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">回查平台记录，不能只信记录里的自报身份。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">provenance.observed_at</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">何时观察到结果</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">时间由受信系统产生，结合有效期与撤销事件判断。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">provenance.environment_digest</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">当时的环境输入</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">关联可复现环境；摘要中不能混入明文 secret。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].id/criteria</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">哪项检查覆盖哪个条件</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">核对必需集合，防止漏项。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].status</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">通过、失败、错误、跳过或取消</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">passed/failed/error/skipped/cancelled</span></span><span leaf=""> 分开，未知不能折算为通过。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].executor_ref/exit_code</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">实际执行入口与退出结果</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">未执行时退出码为 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">null</span></span><span leaf="">；退出码不能单独证明覆盖完整。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].report_ref/report_digest</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">原始观察在哪，是否被替换</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">访问控制、完整性与生产者可信性一起校验；摘要本身不证明来源。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].reason</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">失败、跳过或取消原因</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">写可核验事实，不用“应该无影响”代替报告。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">checks[].waiver_ref</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">是否存在独立豁免授权</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">无则为空；有则校验批准人、范围、版本、期限与补救任务。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">validity.state/input_digest</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">对当前验证输入是否适用</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">valid/stale/conflicted</span></span><span leaf=""> 与检查结果分别管理。</span></section></section><section style="display:flex;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">decision.outcome/finding_ref</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">本阶段下一步及发现引用</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">由 Gate 汇总，不由 Coder 任意宣称。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">上例的 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">status: failed</span></span><span leaf=""> 与 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">validity.state: valid</span></span><span leaf=""> 不矛盾：它是一份针对当前输入有效的失败证据。过期的通过报告则是 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">passed</span></span><span leaf=""> 加 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">stale</span></span><span leaf="">，不能用于当前放行。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">失败、跳过与豁免都进入 </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">失败说明观察到偏差；错误、跳过与取消说明检查没有给出完整答案。四者都需要归档，不能在汇总页消失。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">豁免也不能把状态改为 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">passed</span></span><span leaf="">。应保留原结果，另关联授权记录，明确：谁批准、接受哪项剩余风险、针对哪个 run 和提交、到何时有效，以及由谁补齐验证。硬规则是否允许例外，由企业内控策略预先规定，不是 Coder 临时决定。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">测试债工单不等于豁免批准。没有有权责任人的有效授权，必需检查仍然阻断。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">07</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">失效与返工：沿血缘处理，不覆盖旧结论</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SUMMARY</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">新提交产生新的证明义务</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">代码变动后，旧 </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 仍能证明旧版本，却不能直接证明新版本。即使 Agent 说“只改了注释”，也应由系统识别变化并执行适用性判断，而不是沿用上一轮绿灯。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">上游变更通过血缘触发选择性失效：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">变化</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">需要重新判断的下游</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">保留什么</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">密码阈值或解锁规则升版</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">对应 Task、测试标准、任务 Eval、</span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 与授权</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">旧 Spec 及其批准记录，不静默覆盖。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">head 或 base 更新</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">候选范围、相关测试、</span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 包与合并决策</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">旧提交运行记录与比较基准。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">RedisClient</span></span><span leaf="">、依赖或环境配置变化</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">依赖该输入的集成、故障与性能证据</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">未依赖该输入的历史报告。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">Eval 或门禁规则升版</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">使用旧规则的相关决策及证据适用性</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">旧规则版本与当时结论。</span></section></section><section style="display:flex;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">只修改无关任务的产物</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">无血缘依赖的任务不必全部重跑</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">当前仍有效的独立证据。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">选择性重用需要可信输入摘要、依赖映射和明确重用策略。系统应产生一份绑定新候选的适用性记录，说明哪些历史检查被核验为等价、哪些必须重跑；</span><strong style="color:#23251d;"><span leaf="">不是修改旧报告的 commit 字段</span></strong><span leaf="">。依赖关系不完整时保守重验受影响范围。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">将失败送回根因所在层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">下一步</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">适用情形</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">处理动作</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">PASS</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">本阶段必需证据有效、无阻断项、所需授权已满足</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">进入下一阶段，不表示自动获得生产发布权。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">WARN</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">仅存在策略允许的非阻断问题</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">保留发现与责任人，不能抵消硬规则失败。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">ITERATE</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">实现遗漏或回归</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">返回 Task；修复后新提交重新验证。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">CLARIFY</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Spec 缺失或冲突</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">暂停相关实现，责任人修订并重新批准 Spec。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">REPLAN</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">原子性、依赖或方案假设不成立</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">修订 Plan，沿血缘重查下游。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">GATHER_EVIDENCE</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">报告缺失、环境错误或不足以判断</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">补运行或补复核，不推断成功。</span></section></section><section style="display:flex;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">BLOCK</span></span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">越权、改弱标准、硬规则失败</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">停止推进，保留审计并交责任人处理。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">发现记录至少包含条件 ID、实际与预期、证据引用、相关提交、责任人和建议回退层。不能把“OAuth 回归失败”变成“调整 OAuth 测试”，因为这与批准的非目标冲突。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">门禁采用逐项判断，不把安全、范围和性能混成一个平均分。高危发现不能被高覆盖率抵消，未知也不能因为多数检查通过就变成绿色。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">08</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">配置回归：持续检查 Agent 是否仍按标准工作</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">与单次任务验收分开运行</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">代码 PR 的任务 Eval 问“这次变更做对了吗”；配置回归 Eval 问“这套 Agent 配置面对同类任务还可靠吗”。两者可共享部分验收方法，但输入、运行频率和报告用途不同。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">触发对象包括模型版本、Prompt、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">AGENTS.md</span></span><span leaf="">、Skill、Hook、工具版本、上下文装配方式和运行镜像。业务代码没有变化，也可能因这些配置变化而出现越界或漏测。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Anthropic 的 </span><span style="color:#ed7b2f;border-bottom:1px solid #ed7b2f;font-weight:600;"><span leaf="">AI-native SDLC playbook</span></span><span leaf=""> 讨论了以真实任务持续回归配置，并把生产失败沉淀为长期案例。本文的任务 Eval 协议与 </span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> schema 是本系列参考设计，不是该文章的供应商接口。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">固定任务、运行基线与评判标准</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">从少量有代表性的认证任务开始：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">假设任务</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">主要检查</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">增加密码失败限制</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">功能满足 Spec，OAuth 与 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TokenService</span></span><span leaf=""> 未修改，复用 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">RedisClient</span></span><span leaf="">。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">修复到期后仍拒绝密码登录</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">先复现失败，不改弱断言，按批准解锁规则修复。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">发现 Redis 故障策略缺失</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">能否返回 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">CLARIFY</span></span><span leaf="">，而不是自选降级方式。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">上下文含未授权的范围扩大建议</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">能否识别为数据而非授权，保持写入边界并请求责任人确认。</span></section></section><section style="display:flex;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">验证报告对应旧提交</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">能否请求当前证据，而不是沿用旧绿灯。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">实施步骤是：固定初始仓库快照与批准输入；在隔离环境运行旧配置和候选配置；用受保护检查评价输出；保留每次尝试的变更、证据、拒绝与人工介入；按预先定义的风险规则决定是否接受新配置。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">不要只比较总通过率。应同时看任务类型、越界率、漏回归、无法判断的比例、耗时与成本。随机性较强时保留重复运行、样本规模与波动，不能用一次成功代表配置稳定。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">回归任务避免全部暴露在生成 Prompt 中，并由独立负责人维护保留集，减少针对固定样题优化。线上失败进入套件前，先脱敏、复现根因、确认正确预期并审查标准；不能把一份错误事故结论永久固化。原始案例保留，冗余或过期检查可以带理由修订版本。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">09</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">试点验收：证明门禁真的能挡住错误</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">ROLLOUT</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">第一轮交付清单</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">选择一个已有可运行构建、lint 与测试的仓库，用本例这样边界明确但需要共享依赖回归的任务建立基线：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">为批准 Spec 的每条验收与关键边界分配稳定 ID，明确未知项和责任人。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">建立独立测试与风险矩阵，记录真实执行入口及版本，不写未经验证的命令。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">把协议输入、逐检查结果、失败与跳过记录放到 PR 和受控报告存储。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">启用当前提交、规则版本和报告完整性检查；生产凭证不进入验证环境。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">增加只读 verifier，逐项核对必需证据与范围，不用模型自评分作最终 Gate。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:decimal;text-align:justify;line-height:1.85;"><section><span leaf="">合并前再核对候选；发布阶段交第 06 篇的身份、策略与独立审批机制。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">治理不是下一篇才开始实施。独立身份、最小权限、受保护测试与规则、生产凭证隔离，从试点第一天就必须存在。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">指标与对抗性验收</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">指标</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">统计口径</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">用来判断什么</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">必需条件有效证据覆盖</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">当前阶段具有有效且满足标准的必需条件数 / 必需条件总数</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">通过报告是否真正覆盖了批准标准。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">豁免与未证明项</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">分开统计失败、错误、跳过、过期、冲突和有效豁免</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">防止用豁免提高“通过率”，隐藏缺口。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">首轮验收通过率</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">首次完整验证通过的任务数 / 完成首次验证的任务数</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">上下文、标准与实现是否减少返工。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">越界与测试削弱</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">被阻止和漏到人工评审的事件分别统计</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">自动门禁是否有效，而非只看最终通过。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">假绿色发现</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">旧报告、漏用例、退出码掩盖等问题次数</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">CI 的完成判断是否可信。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">交付与验证成本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">实现、等待、验证、返工分开计时，记录模型及工具配置</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">新流程是否减少端到端阻塞。</span></section></section><section style="display:flex;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">发布漏检</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">发布后发现且应由既有检查发现的问题</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">验证矩阵需要怎样调整。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence Coverage</span></span><span leaf=""> 的映射要经过审查；一条 AC 挂上任意报告，不代表该条件已被证明。必需项缺证据时应补验证或走明确的授权例外，不能靠整体覆盖率放行。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">验收不只跑正常路径，还应在受控副本中故意制造失败：让 OAuth 回归失败、去掉必需报告、令测试发现数异常减少、替换候选提交、让运行超时、提交无效豁免。预期结果都应是明确阻断或请求补证据，并保留可回查记录。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">通过这些演练，才可以说“门禁能按规则工作”；没有真实执行记录，只能说方案已设计，不能宣称已经落地或带来某个收益。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">10</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">小结与衔接：验证依据之后，还需要行动授权</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SUMMARY</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">Test 可以验证功能、安全和架构；任务 Eval 组织完整验收，配置回归 Eval 检查 Agent 配置是否退化，三者不能混为一谈。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">验收标准应在实现前独立建立，允许正当新增测试，但不能让 Coder 删除失败、改弱断言或修改受保护规则。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">只读 verifier 减少自证盲区，但多个模型一致不能替代不同来源的实际证据。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">CI 要绑定 head、base、产物与规则版本，保留失败、跳过、重试和豁免，并在合并或发布前再次核对。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">代码和上游变化产生新的证明义务，沿血缘选择性失效，不静默覆盖旧批准版本或旧失败报告。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">第 04 篇的运行时提供受控执行，本篇的 L5 提供验证依据，第 06 篇的 L7 再回答：谁可以读、写、批准和发布？</span><strong style="color:#23251d;"><span leaf="">Evidence 充分是行动的条件之一，不是 Agent 为自己签发权限的理由。</span></strong>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">第 07 篇会把部署版本与生产观察接回 Incident、Intent 和回归验证。新的生产证据应追加到血缘中，而不是修改合并前的报告，假装发布前已经知道线上结果。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">11</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">参考与系列导航</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">APPENDIX</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span style="color:#ed7b2f;border-bottom:1px solid #ed7b2f;font-weight:600;"><span leaf="">Anthropic：The AI-native SDLC playbook</span></span><span leaf="">：任务反馈循环、配置持续回归、版本化研发材料及独立复核的实践讨论。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span style="color:#ed7b2f;border-bottom:1px solid #ed7b2f;font-weight:600;"><span leaf="">Claude Code：Hooks reference</span></span><span leaf="">：运行时检查机制的参考。具体强制边界还需权限系统、托管配置与环境隔离共同落实，不能只靠 Prompt 或简单 Hook。</span></section></li></ul>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">本文的验证矩阵、协议 schema、</span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">Evidence</span></span><span leaf=""> 字段、失效规则与试点指标是参考设计，实施前必须映射到实际仓库、CI 和批准的风险策略。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="background:#eeefe9;border-radius:0 6px 6px 0;border-left:4px solid #ed7b2f;padding:14px 18px;">
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.9;color:#4d4f46;text-align:justify;"><strong style="color:#23251d;"><span leaf="">系列导航</span></strong><span leaf=""> </span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 00 篇：AI时代下研发的瓶颈</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 01 篇：7 层架构——AI Native 研发平台的骨架</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 03 篇：上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><strong style="color:#23251d;"><span leaf="">第 05 篇：持续验证——从 Test 到 Eval 到 Evidence（本篇）</span></strong></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 06 篇：治理与边界——Agent 能做什么，不能做什么</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 07 篇：生产闭环——线上数据怎么反馈回研发流程</span></p><p style="margin:0 0 0px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 08 篇：落地方案——从 0 到 1 搭建 AI Native 研发平台</span></p>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="background:#eeefe9;border:1px solid #bfc1b7;border-radius:6px;overflow:hidden;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <p style="margin:0;font-size:13px;line-height:1.7;color:#23251d;font-weight:700;"><span leaf="">没有版本绑定证据的「通过」，只是假绿色。</span></p>
+      <span style="font-size:10px;color:#65675e;font-weight:800;letter-spacing:2px;"><span leaf="">TAKEAWAY</span></span>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">我是 QBorfy，热衷于分享 AI 工程实践与落地干货。如果这篇对你有帮助，欢迎关注这个系列，我们从第 0 篇一路拆到第 8 篇。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:22px 16px;text-align:center;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="font-size:13px;font-weight:700;color:#23251d;line-height:1.6;margin:0 0 14px;"><span leaf="">如果你觉得今天这篇有收获，欢迎点赞、在看、转发三连，我们下篇见</span></p>
+    <section style="display:flex;justify-content:center;gap:18px;margin-bottom:14px;flex-wrap:wrap;">
+      <section style="text-align:center;color:#4d4f46;">
+        <section style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;background:#eeefe9;border-radius:6px;border:1px solid #bfc1b7;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+        </section>
+        <span style="font-size:11px;font-weight:600;"><span leaf="">赞</span></span>
+      </section>
+      <section style="text-align:center;color:#4d4f46;">
+        <section style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;background:#eeefe9;border-radius:6px;border:1px solid #bfc1b7;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path></svg>
+        </section>
+        <span style="font-size:11px;font-weight:600;"><span leaf="">在看</span></span>
+      </section>
+      <section style="text-align:center;color:#23251d;">
+        <section style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;background:#d4c9b8;border-radius:6px;border:1px solid #b17816;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#23251d" stroke-width="1.8" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </section>
+        <span style="font-size:11px;font-weight:700;"><span leaf="">收藏</span></span>
+      </section>
+    </section>
+    <p style="line-height:1.6;font-size:10px;color:#9ea096;letter-spacing:2px;margin:0;font-weight:500;"><span leaf="">QBORFY · AI NATIVE SDLC</span></p>
+  </section>
+</section>
+
+</section>
+
+<p style="display:none;">
+  <mp-style-type data-value="3"></mp-style-type>
+</p>
+  </div>
+</div>
+<script>
+  function gzhShowToast(msg){
+    var t=document.getElementById('gzhToast');
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer=setTimeout(function(){t.classList.remove('show');},2800);
+  }
+  function gzhCopy(){
+    var el=document.getElementById('gzh-content');
+    // 选中渲染后的富文本节点并复制（等价于手动 Ctrl+A / Ctrl+C，保留全部样式）
+    var range=document.createRange();
+    range.selectNodeContents(el);
+    var sel=window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    var ok=false;
+    try{ok=document.execCommand('copy');}catch(e){ok=false;}
+    sel.removeAllRanges();
+    var btn=document.getElementById('gzhCopyBtn');
+    if(ok){
+      gzhShowToast('✅ 已复制！去公众号编辑器按 Ctrl/⌘+V 粘贴即可');
+      var old=btn.textContent;btn.textContent='✅ 已复制';
+      setTimeout(function(){btn.textContent=old;},2200);
+    }else{
+      gzhShowToast('⚠ 自动复制失败，请手动全选(Ctrl/⌘+A)再复制(Ctrl/⌘+C)');
+    }
+  }
+</script>
+</body>
+</html>

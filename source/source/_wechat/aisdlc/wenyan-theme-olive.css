@@ -1,0 +1,284 @@
+/*
+ * 橄榄手记（olive-journal）自定义主题 for wenyan-cli
+ * 对齐 gzh-design 的 olive-journal 组件库配色：
+ *   墨黑 #1e1f23 / 标题 #23251d / 正文 #4d4f46 / 次文 #65675e
+ *   边框 #bfc1b7 / 纸色 #fdfdf8 / 浅橄榄 #eeefe9 / 标签底 #e5e7e0
+ *   强调橙 #ed7b2f / 陶土棕 #b17816
+ */
+
+#wenyan {
+    max-width: 677px;
+    margin: 0 auto;
+    padding: 8px;
+    box-sizing: border-box;
+    background: #fdfdf8;
+    color: #4d4f46;
+    font-family: "IBM Plex Sans", -apple-system, system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.9;
+    letter-spacing: 0.2px;
+}
+
+#wenyan p {
+    margin: 1em 0;
+    line-height: 1.9;
+    text-align: justify;
+    color: #4d4f46;
+}
+
+#wenyan li,
+#wenyan td {
+    color: #4d4f46;
+}
+
+#wenyan strong {
+    color: #23251d;
+    font-weight: 700;
+}
+
+#wenyan em {
+    color: #65675e;
+    font-style: italic;
+}
+
+#wenyan a {
+    color: #b17816;
+    text-decoration: none;
+    border-bottom: 1px solid #d4c9b8;
+    word-wrap: break-word;
+}
+
+/* ---------- 标题 ---------- */
+
+#wenyan h1 {
+    margin: 1.2em 0 1em;
+    padding: 0 0 10px;
+    color: #23251d;
+    font-size: 21px;
+    line-height: 1.6;
+    text-align: left;
+    border-bottom: 1px solid #bfc1b7;
+}
+
+/* 章节：墨黑药丸块 + 橙色左竖条 */
+#wenyan h2 {
+    display: inline-block;
+    margin: 1.8em 0 1em;
+    padding: 5px 14px;
+    color: #fdfdf8;
+    background: #1e1f23;
+    border-left: 4px solid #ed7b2f;
+    border-radius: 3px;
+    font-size: 16.5px;
+    line-height: 1.7;
+    font-weight: 700;
+}
+
+/* 子章节：橙色左竖条 + 墨黑标题 */
+#wenyan h3 {
+    margin: 1.6em 0 0.8em;
+    padding: 1px 0 1px 10px;
+    color: #23251d;
+    background: transparent;
+    border-left: 3px solid #ed7b2f;
+    font-size: 15.5px;
+    line-height: 1.7;
+    font-weight: 700;
+}
+
+#wenyan h4,
+#wenyan h5,
+#wenyan h6 {
+    margin: 1.4em 0 0.6em;
+    color: #65675e;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+/* ---------- 引用 ---------- */
+
+#wenyan blockquote {
+    margin: 1.4em 0;
+    padding: 14px 18px;
+    background: #eeefe9;
+    border-left: 4px solid #ed7b2f;
+    border-radius: 0 6px 6px 0;
+    color: #4d4f46;
+    font-size: 0.93em;
+}
+
+#wenyan blockquote p {
+    margin: 0.5em 0;
+}
+
+#wenyan blockquote p:first-child {
+    margin-top: 0;
+}
+
+#wenyan blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- 列表 ---------- */
+
+#wenyan ul,
+#wenyan ol {
+    margin: 1em 0 1em 1.2em;
+    padding-left: 0.4em;
+    font-size: 0.96em;
+}
+
+#wenyan ul {
+    list-style-type: square;
+}
+
+#wenyan ul ul {
+    list-style-type: circle;
+}
+
+#wenyan li {
+    margin: 0.4em 0;
+    line-height: 1.85;
+}
+
+#wenyan li::marker {
+    color: #ed7b2f;
+}
+
+/* ---------- 行内代码 ---------- */
+
+#wenyan p code,
+#wenyan li code,
+#wenyan td code,
+#wenyan th code,
+#wenyan blockquote code {
+    padding: 2px 5px;
+    background: #e5e7e0;
+    color: #9a4f10;
+    border-radius: 3px;
+    font-size: 0.86em;
+    font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* ---------- 代码块 ---------- */
+
+#wenyan pre {
+    margin: 1.3em 0;
+    padding: 14px 16px;
+    background: #1e1f23;
+    border-radius: 6px;
+    border: 1px solid #1e1f23;
+    line-height: 1.7;
+    font-size: 12.5px;
+    overflow-x: auto;
+}
+
+#wenyan pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #e6e6e0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* ---------- 表格 ---------- */
+
+#wenyan table {
+    display: table !important;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 1.3em 0;
+    table-layout: fixed;
+    border: 1px solid #bfc1b7;
+    border-radius: 6px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#wenyan thead {
+    background: #eeefe9;
+    color: #23251d;
+    text-align: left;
+}
+
+#wenyan th {
+    padding: 8px 6px;
+    word-break: break-word;
+    border-bottom: 1px solid #bfc1b7;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+#wenyan td {
+    padding: 8px 6px;
+    word-break: break-word;
+    border-bottom: 1px solid #e2e3da;
+    line-height: 1.7;
+    vertical-align: top;
+}
+
+#wenyan tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ---------- 分割线 ---------- */
+
+#wenyan hr {
+    margin: 2.2em 0;
+    border: none;
+    border-top: 1px solid #bfc1b7;
+}
+
+/* ---------- 图片 ---------- */
+
+#wenyan img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.3em auto;
+    border-radius: 6px;
+}
+
+/* ---------- 高亮 / 下划线 ---------- */
+
+#wenyan mark {
+    background: #f6e3d2;
+    color: #23251d;
+    padding: 0 2px;
+}
+
+#wenyan u {
+    border-bottom: 2px solid #ed7b2f;
+    text-decoration: none;
+    font-weight: 600;
+    color: #23251d;
+}
+
+/* ---------- 脚注 ---------- */
+
+#wenyan .footnote {
+    color: #b17816;
+}
+
+#wenyan #footnotes p {
+    display: flex;
+    margin: 0;
+    font-size: 0.88em;
+    color: #65675e;
+}
+
+#wenyan .footnote-num {
+    display: inline;
+    width: 10%;
+}
+
+#wenyan .footnote-txt {
+    display: inline;
+    width: 90%;
+    word-wrap: break-word;
+    word-break: break-all;
+}

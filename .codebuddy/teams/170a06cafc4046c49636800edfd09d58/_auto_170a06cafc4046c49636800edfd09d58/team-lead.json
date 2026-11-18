@@ -1,0 +1,227 @@
+[
+  {
+    "id": "msg-1794544606783-g1ibhq",
+    "from": "verification-governance",
+    "to": "team-lead",
+    "type": "message",
+    "content": "<system_reminder> Member 'verification-governance' failed: its task ended with an error and it will not report back. Do not assume its deliverables exist; verify the workspace, then re-spawn/reassign that member or finish the work yourself. </system_reminder>",
+    "timestamp": "2026-11-13T04:36:46.783Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794544621138-ohty8u",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "01.md 和 04.md 已按 00 改造标准重写完成。以下是交付报告：\n\n---\n\n## 01.md — 7 层架构：AI Native 研发平台的骨架\n\n**主章节概要（7 个 H2）：**\n1. 为什么先画能力地图 — 澄清能力层不是阶段、不是行业统一标准\n2. 七层架构全景 — 左右两列架构图（7对箭头，无回流线）+ 各层职责/输入输出/Owner 总表\n3. 逐层解读（L1-L7） — 每层概述，不展开 L2 schema（留给02）、L3 Context Pack（留给03）、L4 状态机（留给04）\n4. 一次任务怎样把七层连接起来 — 密码登录失败限制的跨层协作走查表（7步）\n5. 现有工具能覆盖哪些能力 — 已有工具映射 + 通常缺失部分\n6. 最小试点的能力清单与验收 — 每层最低要求表 + 验收标准 + 指标\n7. 小结 — 衔接到02产物链路\n\n**保留内容：** 原文中的架构图（从00复用的 Mermaid 左右两列格式）、七层命名和定位、登录失败限制示例。\n\n**删除内容：** 原文中的四大厂商对比表（Anthropic/OpenAI/GitHub/Kiro 各层最强分析）、产品新闻式罗列、emoji、\"L0到L4成熟度\"分档、预告用 emoji、口语化\"先说一个让我困惑了很久的问题\"等。\n\n---\n\n## 04.md — Agent 运行时：一个任务怎么被 Agent 完整执行\n\n**主章节概要（10 个 H2）：**\n1. 从 Task 到执行现场 — Task+Context Pack 进入独立工位、Worktree 与沙箱是两件事（含对比表）\n2. 执行状态机 — Mermaid stateDiagram 状态图 + 转换规则 + model调用成功≠任务成功（三层成功表）\n3. 工具协议与权限 — MCP 标准化 + 风险分档表 + 权限由外部执行器强制而非 Prompt\n4. 失败分层返工 — 按根因回退表（Task/Plan/Spec/Intent）+ 沿血缘只失效受影响产物 + 保存失败 Evidence\n5. 恢复、取消与预算限额 — 去重+幂等+可恢复设计、取消规则、token/调用/时间预算表\n6. 单 Agent 优先，并行在依赖允许时合并 — 判断标准 + DAG 并行合并示例\n7. Execution-run YAML — 完整 YAML 示例 + 逐字段说明表（17 字段）\n8. 安全降级与产物保护 — fail-closed 默认策略表、血缘失效规则、验证前不得发布\n9. 试点实践与验收 — 5步实践 + 失败处置表 + 5项验收指标\n10. 小结 — 衔接到05持续验证\n\n**保留内容：** 原文中的 Harness 概念、worktree 隔离思想、工具风险分档、登录失败限制贯穿示例、反馈回路理念。\n\n**删除内容：** 原文中的 Harness 马具比喻段落、OpenAI Symphony 详细介绍、L0-L4 成熟度分档、来源引用块（> 💡 **来源**）、emoji、厂商产品细节罗列。\n\n**新增内容：** 执行状态机 stateDiagram、execution-run YAML 及逐字段表、安全降级 fail-closed 策略、去重/幂等/可恢复设计、产物保护规则、验证前不得发布。\n\n---\n\n## 格式与规范检查\n\n- H2 连续编号 `## 1.` 到 `## 10.`（01有7节，04有10节），H3 用 `### X.Y` 编号，文末 `## 参考与系列导航` 不编号 — 符合要求\n- 无 emoji — 符合要求\n- Frontmatter：title、date、tags 保持不变；description、keywords、reading_time 已更新\n- 文末导航使用 00 中的文本，03 为\"上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界\"\n- 代码/YAML/目录结构标注\"假设试点示例，非本仓库已有\"\n- 01 衔接 → 02（产物链路），04 从 03 接入并衔接 → 05（持续验证）\n- read_lints 两文件均无错误\n\n---\n\n## 未验证项\n\n- Mermaid 图表渲染效果未在 Hexo 中实际构建验证（需 `hexo generate` 确认）\n- 未运行 `hexo build`（按要求不提交 git，也未被要求构建）",
+    "timestamp": "2026-11-13T04:37:01.138Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794544809905-njp7us",
+    "from": "feedback-rollout",
+    "to": "team-lead",
+    "type": "message",
+    "content": "07.md 和 08.md 重构已完成。两个文件 read_lints 检查通过，无诊断问题。\n\n---\n\n**07.md 主章节结构（10 个编号 H2 + 参考与系列导航）**：\n\n1. 发布之后才开始出现事实（Dashboard≠闭环、遥测关联 release/commit/task/spec、四类信号各回答什么）\n2. 异常、事故与根因：三件不同的事（三个概念必须区分、异常到事故的判断路径）\n3. 确定性检测先行，Agent 诊断跟进（检测用程序/诊断用 Agent、Control Band 配置 YAML 逐字段表、去重/抖动/冷却/并发）\n4. 只读 Agent 诊断与证据可信度（诊断上下文 YAML 逐字段表、Code Graph + Observability Graph 会合、诊断结论区分事实/假设/未知 YAML 逐字段表、归因不确定交给人）\n5. 预批准 Runbook 与高风险授权（诊断和处置分开、Runbook YAML 逐字段表、Rollback 不是总能恢复的四种场景、生产数据脱敏与权限）\n6. Incident 回到 Intent（Intent YAML、修复后验证真实生产效果、Eval 与已验证记忆升级——finding 不直接进长期记忆、模型漂移仅限产品本身含 ML）\n7. 观测 Agent 自身\n8. 从\"有人看告警\"到闭环成熟度（L0-L5 表格）\n9. 端到端示例：OAuth 事故完整走一遍\n10. 小结\n参考与系列导航（不编号）\n\n**07.md 关键改进**：\n- 去除所有 emoji\n- H2 连续编号 1-10，H3 对应 x.1/x.2/x.3/x.4\n- 新增\"异常≠事故≠根因\"独立章节\n- 新增去重、告警抖动、冷却期、并发控制内容\n- Control Band 使用 SLO Burn Rate 而非 3sigma，明确说明不用统计偏离直接授权生产操作\n- 诊断结论 YAML 逐字段说明，绑定证据引用\n- 新增 Rollback 不是万能的（数据迁移/外部状态/配置传播/并发写入四种场景）\n- 新增生产数据脱敏与提示注入防护\n- 新增 finding→验证→已验证记忆升级路径，明确未验证 finding 不进入长期记忆\n- 新增模型漂移说明：仅产品本身含 ML 才需要，不混同 AI 辅助开发\n- 统一文末导航与 00.md 一致，03 使用\"上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界\"\n- 保留原文有价值的 OAuth 事故示例和 Mermaid 图\n\n---\n\n**08.md 主章节结构（11 个编号 H2 + 参考与系列导航）**：\n\n1. 起点：一个仓库、一类任务、一条闭环（试点选择、基线/Owner/职责）\n2. 仓库准备：Map、窄结构、Context Pack（新同事测试、Vector/GraphDB 可选）\n3. MVP 目录与数据流（产物目录结构、数据流与外部 Enforcer、事件去重与 Outbox、Evidence 不变量、权限第一天就到位、运营与预算、可逆自主性）\n4. 单 Agent 优先，已有 Git/CI 优先（工具白名单、Eval 与 Agent 同一天上线、Evidence Manifest）\n5. 试点配置 YAML（完整配置逐字段表）\n6. 分阶段实施（四阶段，每阶段有产出/验收/退出标准/回退方案；不承诺固定周数）\n7. 贯穿一次任务的端到端示例（从 Intent → Spec → Agent 执行 → Eval → Evidence → Gate → 发布，区分推荐脚本和仓库已有命令）\n8. 效果度量：成功和失败都要记录（四组指标、对比方法控制变量：相近任务/模型配置/人工时间/返工/安全）\n9. 集成合同与检查清单（不重述 02-07 schema，用 L1-L7 层对应的合同和检查项交接）\n10. 三种团队，不同起点\n11. 小结\n参考与系列导航（不编号）\n\n**08.md 关键改进**：\n- 去除所有 emoji\n- 从理论总览转为集成实施方案\n- 新增完整试点配置 YAML 逐字段表（pilot/baseline/agent/context/eval/gate/autonomy/governance）\n- 每个实施阶段有明确产出、验收条件、退出标准和回退方案\n- 不承诺四周能上全部平台，时间标注为参考节奏而非交付承诺\n- 新增 MVP 数据流图、外部 Enforcer 概念、事件去重 Outbox、Evidence 不变量约束\n- 新增权限第一天到位、运营预算、可逆自主性分级表\n- 端到端示例贯穿全文，每步标注是推荐脚本还是仓库已有\n- 效果度量同时记录成功和失败，对比相近任务/模型配置/人工时间/返工/安全\n- 用集成合同和检查清单替代重述前序篇章 schema 细节\n- 统一文末导航与 00.md 一致\n\n---\n\n**检查情况**：\n- read_lints 两文件均通过，0 diagnostics\n- H2 连续编号，H3 对应层级编号，仅文末参考与系列导航不编号\n- 无 emoji\n- 无虚构亲测/产品接口/提效数字\n- 统一示例为假设认证服务（密码登录失败计数 → 锁定密码渠道，不动 OAuth/TokenService，复用 RedisClient）\n- 文末导航统一为 00.md 文本，03 篇使用\"上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界\"\n\n**阻碍**：无。",
+    "timestamp": "2026-11-13T04:40:09.905Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794544814239-gmv2gz",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "01.md 已按 5 项修正要求完成二次修改，04.md 已对齐 02.md 产物编号。两文件 read_lints 通过，无错误。\n\n---\n\n## 01.md 修正详情\n\n**修正 1 — 上下文与权限并行的表述（原 L197）**\n- 旧：上下文准备和权限检查可以并行\n- 新：身份认证和读取授权必须在上下文检索之前或同时生效；确定身份后，上下文装配（L3）和写权限范围检查（L7）可以并行推进\n\n**修正 2 — 试点最低要求表 L4/L7 行（原 L229-235）**\n- L4 新增\"工具的读写范围由执行器强制\"\n- L7 从单一\"分支保护\"扩展为\"Agent 身份已建立；文件读写边界由系统强制（不仅靠 Prompt）；shell、密钥和网络访问受控；分支保护开启\"\n- 可暂缓列改为\"自动化审批矩阵、per-tool 细粒度策略\"\n\n**修正 3 — Owner 表 L4/L5（原 L114-115）**\n- L4: Agent/工程师 → 工程师/技术负责人\n- L5: QA/Agent Eval → QA/工程师\n\n**修正 4 — 工具表列名和内容（原 L207-215）**\n- 列名从\"通常缺失的部分\"→\"待核对项\"\n- 内容改为问句形式（\"是否有...\"），不断言工具必然缺某能力\n- L4 行加注\"具体工具的能力边界因版本而异，需按团队实际核对\"\n\n**修正 5 — \"需要新建\"改为盘点后决定（原 L217, L266）**\n- 第 5 节结尾：盘点后根据待核对项的结果决定哪些需要补充、哪些可复用，不必预设一定要新建\n- 小结第 4 条：同步修改\n\n---\n\n## 04.md 对齐 02.md\n\n- DAG 示例：TASK-001 新增 LockService（含 Redis 计数逻辑）、TASK-002 改 AuthService 接入 LockService，去掉了原来的 TASK-003\n- YAML `task_ref` 改为 TASK-002，`spec_version` 改为 SPEC-001@v1，`plan_version` 改为 PLAN-001@v1\n- 未复制 02.md 的具体数值（15分钟窗口/5次失败等），仅引用产物编号\n\n---\n\n两文件 read_lints 均无错误。",
+    "timestamp": "2026-11-13T04:40:14.239Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545024666-k55hr0",
+    "from": "verification-governance",
+    "to": "team-lead",
+    "type": "message",
+    "content": "已完整阅读00/05/06原稿，05.md现已实际改写完成：10个连续编号H2、分层H3，补齐任务Eval/配置回归区别、独立验收基线、风险矩阵、假设协议YAML与字段表、CI防假绿、版本化Evidence、选择性失效、指标与失败演练。06继续处理。仅修改05/06，无新文件/提交。source/package.json仅有start和deploy(hexo g)，常规构建会生成其他文件；我会进行只读解析/渲染和read_lints，建议整站构建由main在允许的隔离副本执行，或最终如实报告未执行完整构建。",
+    "timestamp": "2026-11-13T04:43:44.666Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545115412-s91hit",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "04.md 已按 8 项修正要求全面重写完成，read_lints 通过。以下是逐项修正详情：\n\n---\n\n**修正 1 — sandbox:false 矛盾 + 从第一天有效隔离**\n\n- 删除 `sandbox: false` 字段和\"本次试点未启用容器沙箱\"\n- YAML 改为 `isolation` 对象：包含 method（os-mount/container/vm）、readonly_enforced、network_policy、secrets_accessible\n- 1.2 节标题改为\"Worktree 与隔离是两件事\"，明确 worktree 只是文件分离不是安全隔离\n- 新增隔离级别表（OS 挂载 / 容器 / VM），说明各级别能力\n- 明确\"没有任何隔离机制能保证绝对不泄漏——它们减小攻击面、限制爆炸半径\"\n- 明确\"从第一天起就需要有效的系统级隔离\"，最低要求是 OS 强制只读 + 不可访问生产凭证\n\n**修正 2 — 去重/幂等/fencing**\n\n- 5.1 节标题改为\"去重与防重入\"\n- 明确\"同一个 Agent 对同一个分支重复执行，也不保证产生相同的代码——模型调用本身是非确定性的。因此 Git 分支隔离不等于幂等\"\n- 新增 operation_key（Task 版本 + 配置哈希）、原子领取与租约、attempt_id 与 fencing token、可恢复检查点四项机制\n- YAML 新增 `attempt_id` 和 `operation_key` 字段\n\n**修正 3 — 权限强制手段**\n\n- 3.2 节标题改为\"权限由外部执行器强制，不靠 Prompt 或本地 Hook\"\n- 明确 pre-commit hook 可被 `--no-verify` 跳过，chmod 可被同用户改回\n- 三层强制改为：OS/容器层面（只读 bind-mount）、服务端 CI 层面（服务端钩子）、工具代理层面\n- 明确\"Prompt 是提醒，本地 hook 是低成本早期拦截，外部执行器是核心保障\"\n\n**修正 4 — execution-run YAML 全面修订**\n\n- task_ref: \"TASK-002@v1\"，spec_version: \"SPEC-001@v1\"，plan_version: \"PLAN-001@v1\"\n- context_pack.ref: \"CTX-TASK-002@v1\"\n- workspace 使用 base_commit / head_commit（固定 commit 引用，非浮动分支名）\n- diff_ref 改为 \"abc1234..def5678\"（base..head，非 branch..main）\n- permissions 三分：writable / read_only（含 oauth，可读不可写）/ no_access\n- execution.status 改为 `self_checked`\n- 逐字段表从 17 行扩展为 38 行，覆盖全部字段：run_id、attempt_id、operation_key、所有 isolation 子字段、所有 budget 字段、tokens_used/tool_calls_used/retries_used、test_log、diff_ref 等\n\n**修正 5 — 并行 Task 示例不重新定义编号**\n\n- 6.2 节标题改为\"依赖链与并行条件\"\n- 明确 TASK-001 和 TASK-002 是依赖链（顺序执行），不再虚构 TASK-003\n- Task 引用加 @v1 版本后缀\n- 并行条件作为通用原则说明，不额外发明新 Task\n\n**修正 6 — \"越界拦截次数应大于零\"修正**\n\n- 改为\"权限拦截有效性\"指标\n- 说明：通过主动边界测试（负向演练）验证隔离机制是否工作；正常任务中的越界次数应趋近于零\n\n**修正 7 — 取消语义 + 测试约束 + 预算硬上限**\n\n- 5.2 节完全重写，取消流程改为 5 步：停止分发 -> 尝试取消 -> 查询结果 -> 补偿 -> 记录（含不确定状态）\n- 明确\"有些外部动作一旦发起就无法保证完全撤回\"\n- 5.3 节：所有预算设置方式改为\"执行器配置硬上限\"，删除\"对话中约定\"的表述\n- 试点实践表步骤 3 改为\"在执行器/工具链中配置 token 上限、重试硬上限和超时时间，不依赖对话约定\"\n- 2.1 节 self_checking 规则新增：\"Agent 可以新增测试覆盖新行为，但不得修改或削弱已有测试来使自检通过\"\n- 小结新增对应条目\n\n**修正 8 — 状态图修订**\n\n- `succeeded` 全部改为 `self_checked`，文中解释\"表示本次 run 自检通过，不表示 Task 已完成\"\n- 状态机开头新增说明：\"这里的状态描述的是单次执行（run）的生命周期，不是 Task 本身的状态\"\n- 新增 `blocked` 状态：preparing -> blocked（隔离环境不可用）、running -> blocked（外部依赖不可用）、blocked -> running（恢复）、blocked -> cancelled（超时）\n- `cancelled` 可从 preparing、running、self_checking 任一活跃状态进入\n- queued -> preparing 标注\"原子领取（租约）\"\n- 8.1 节 fail-closed 行为改为\"进入 blocked 状态\"\n\n---\n\n04.md read_lints 无错误。文件可供复核。",
+    "timestamp": "2026-11-13T04:45:15.412Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545218520-r8spcq",
+    "from": "context-refinement",
+    "to": "team-lead",
+    "type": "message",
+    "content": "03.md 重写完成，0 lint 错误。以下是完成的全部改动摘要：\n\n**文件**：`/Users/borfyqiu/Desktop/self/qiubohong.github.io/source/source/_posts/ailearn/aisdlc/03.md`\n\n**结构变化**：\n- 从 13 章合并为 12 章（反模式与小结合并为第 12 章），每章至少 2 个有意义的 H3\n- 所有 H2/H3 连续编号，仅文末 `## 参考与系列导航` 不编号\n- 全部 emoji 已移除（📖🎁💡🔮📚⬅️）\n- description 和 reading_time 已更新（20→25分钟）\n- title/date/tags 元数据保持不变\n\n**修复的不严谨事实**：\n1. **AGENTS.md 定位**：明确为建议性规则和约定，非确定性门禁（3.1节）\n2. **图谱不证明安全**：图谱增加可见性但不能替代测试和评审证明安全（4.2节）\n3. **图谱非唯一入口**：添加降级策略表（图谱可用/过期/不可用/高风险），图谱缺失≠停止开发，源码/测试可独立补证（4.2节）\n4. **读写权限区分**：Context Pack 新增 write_scope/read_scope/write_denied/denied_paths 四级权限，禁止写入不等于禁止读取（7.1、7.2节）\n5. **脏工作区检测**：code_graph 新增 index_file_hash、index_schema_version、coverage、on_dirty_worktree 字段；说明 max_commit_distance 不能检测未提交改动（4.3节）\n6. **增量更新完整性**：覆盖删除、重命名、反向依赖、分支/工作区、测试关联（4.3节）\n7. **语义检索可信度**：相关性得分不等于事实可信度；简单关键词也可起步（5.1节）\n8. **记忆三层管理**：附 source/owner/scope/validity；会话结束不必全删，可恢复摘要保留但不直接当事实；不存储自由推理/私人信息/生产原始数据；新 finding 经验证审批才入长期记忆（6.1、6.2节）\n9. **fail-open 不作为默认**：安全降级由业务和安全团队决策（8.5节、12.1节）\n10. **预算裁剪规则**：先删候选，必须约束不可省略；stale/unknown 状态的不同处理动作和 trace（7.3节）\n11. **Pack 有效性**：新增 validity 块含 pack_hash/raw_refs/assembler_version/snapshot_note；快照≠模型精确输出复现（7.1节）\n\n**YAML 逐字段说明**：\n- impact_query：7 个字段逐一解释（4.1节）\n- code_graph：16 个字段逐一解释含 coverage 子字段（4.3节）\n- memory：10 个字段逐一解释（6.1节）\n- context_pack：30+ 个字段逐一解释含 policy/structure/validity 子字段（7.1节）\n\n**与02一致性**：\n- Context Pack 改用 TASK-002@v1 / CTX-TASK-002@v1 / SPEC-001@v1 / PLAN-001@v1\n- 禁止 OAuth 和 TokenService 写入，测试和共享代码读取可授权\n- 假设设计声明在开篇和参考节均有标注\n\n**指标修正**（10节）：\n- 分母为所有尝试任务数（含失败），不仅成功任务\n- 前后对照锁定仓库/分支/模型/任务难度\n- 20-50 任务为建议区间，不保证统计显著性\n- 目标 diff 不作为绝对真值\n\n**四周试点**（11节）：\n- 每周添加验收/退出条件/回退方案/owner 表格\n- 11.5 退出与回退原则：四周是建议不是承诺，扩展前需完成指标基线和对照实验\n\n**导航**：沿用00格式，无emoji，00名\"AI时代下研发的瓶颈\"，03名保持一致\n\n**验证**：read_lints 返回 0 错误，无阻碍。",
+    "timestamp": "2026-11-13T04:46:58.520Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545237951-dvaudd",
+    "from": "context-refinement",
+    "to": "team-lead",
+    "type": "message",
+    "content": "03.md 重写已在上一轮完成落盘，read_lints 返回 0 错误，无阻碍。详细修改摘要已在上一条消息中发送。当前无待办任务，等待下一个分配。",
+    "timestamp": "2026-11-13T04:47:17.951Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545381033-pw7jt8",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "01.md 和 04.md 的全部修正已落盘并通过 read_lints（0 诊断）。以下是当前状态确认：\n\n---\n\n**01.md — 5 项修正均已在文件中：**\n\n1. L197：身份认证和读取授权必须在上下文检索之前或同时生效；确定身份后 L3/L7 可并行。\n2. L232/235：L4 加\"工具的读写范围由执行器强制\"；L7 改为\"Agent 身份已建立；文件读写边界由系统强制（不仅靠 Prompt）；shell、密钥和网络访问受控；分支保护开启\"。\n3. L114-115：L4 Owner = 工程师/技术负责人；L5 Owner = QA/工程师。\n4. L207-215：列名\"待核对项\"，内容为问句形式，L4 加注\"具体工具的能力边界因版本而异，需按团队实际核对\"。\n5. L217/266：盘点后根据待核对项决定补充或复用，不预设必须新建。\n\n**04.md — 8 项修正均已在文件中：**\n\n1. 无 sandbox:false；isolation 对象含 method/readonly_enforced/network_policy/secrets_accessible；1.2 节明确 worktree≠隔离，从第一天需系统级隔离，无隔离不可接受但也不声称绝不泄漏。\n2. 5.1 节：operation_key（TASK-002@v1+config_hash）、原子领取+租约、attempt_id/fencing token、可恢复检查点；明确 Git 写隔离≠幂等。\n3. 3.2 节：pre-commit 可 --no-verify 跳过、chmod 同用户可改回；三层强制 = OS/容器 + 服务端钩子 + 工具代理。\n4. YAML：task_ref=TASK-002@v1、spec_version=SPEC-001@v1、plan_version=PLAN-001@v1、context_pack.ref=CTX-TASK-002@v1；base_commit/head_commit 固定引用；diff_ref=abc1234..def5678；permissions 含 writable/read_only(含oauth)/no_access；逐字段表 38 行覆盖全部字段。\n5. 6.2 节：TASK-001 建 LockService、TASK-002 集成 AuthService，与 01-02 一致，无 TASK-003。\n6. 9.3 节：\"权限拦截有效性\"= 主动负向演练验证隔离 + 正常任务越界趋近于零。\n7. 取消 = 停止分发→尝试取消→查询结果(含不确定)→补偿→记录；预算由执行器硬性强制不靠对话；Agent 可新增测试不可削弱旧测试。\n8. 状态图用 self_checked 非 succeeded；含 blocked 状态（preparing/running→blocked→running/cancelled）；cancelled 可从任何活跃状态进入；开头说明 run≠Task 状态。\n\n---\n\n两文件 read_lints = 0 错误。无新增章节，可进入统一最终校验。",
+    "timestamp": "2026-11-13T04:49:41.033Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545424535-jbizjk",
+    "from": "verification-governance",
+    "to": "team-lead",
+    "type": "message",
+    "content": "已完成实际编辑，仅改 /Users/borfyqiu/Desktop/self/qiubohong.github.io/source/source/_posts/ailearn/aisdlc/05.md 与 06.md；未新建文件、未提交Git。\n05主章节（10个连续编号H2）：验证对象、风险矩阵、独立验证、验证协议、CI管道、Evidence、失效返工、配置回归、试点验收、小结衔接。保留并深化原稿核心：Test能验证安全/架构且Eval包含Test，任务Eval与配置回归区别；实现前独立验收基线；允许新增测试但拒绝削弱断言；只读verifier/受信执行器分离；同源错误与不可单看自评；协议YAML+逐字段表；head/base+产物/规则版本+环境绑定；保留失败/跳过/重试/豁免；防假绿、代码变化新证明义务、沿血缘选择性失效。\n06主章节（11个连续编号H2）：治理目标、独立身份、权限矩阵、强制控制、运行隔离、职责分离、外部审批、失败处置、审计链、任务落地、小结衔接。补齐读写分权/deny覆盖allow/托管优先，本地不可扩权；禁改OAuth/共享TokenService但允许授权只读；worktree≠沙箱，网络/secret/数据/预算；生产批准来自外部服务并绑定run+head/base+制品+环境+参数+有效期+单次使用，撤销/竞态/超时/幂等；kill switch与回滚分别负责未来动作与已有状态。\n两篇均保持meta title/date/tags，更新description/keywords/reading_time；移除emoji与未经核实数字/产品命令；统一认证假设及锁定/解锁/降级需批准Spec；schema/目录/动作名称明确标为假设设计；末尾唯一不编号H2为参考与系列导航，导航同00文本（含指定03名称），衔接04→05→06→07。\n检查：read_lints两文件0诊断；git diff --check通过；front matter与HEAD title/date/tags一致；H2/H3连续编号与围栏/导航检查通过；4个YAML代码块解析通过；使用项目已安装hexo-renderer-marked与配置在内存渲染，两篇表格/标题均成功，无构建产物。已核实Anthropic playbook、Hooks官方文档及MCP Authorization引用。\n限制：未运行完整hexo g，因它会写入其他文件，违反本子任务只能改05/06的边界；未安装markdownlint（仓库现有包也不可用），IDE诊断和格式/解析/渲染检查已完成。无剩余编辑阻碍。",
+    "timestamp": "2026-11-13T04:50:24.535Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545590971-j8wnnk",
+    "from": "verification-governance",
+    "to": "team-lead",
+    "type": "message",
+    "content": "收尾已实际完成，仅编辑05.md/06.md，未新增章节。05验证协议与Evidence、06身份表/任务授权/批准记录统一为TASK-002@v1、SPEC-001@v1、PLAN-001@v1、CTX-TASK-002@v1、EVAL-001@v1（YAML仍用id+version:1表达）；06正文和拒写路径均改为packages/auth/src/TokenService.ts，scope.branch改为agent/TASK-002。两篇分别在首个字段表前补统一root/container/leaf、斜杠字段分组、列表和id/version引用约定，覆盖其后第二张字段表。检查已完成：read_lints两文件0诊断；13处YAML产物引用全部v1，旧ID/旧路径无残留；4个YAML块解析通过；项目Markdown内存渲染通过且章节数量未变；git diff --check通过。未生成任何其他文件，未提交Git。",
+    "timestamp": "2026-11-13T04:53:10.971Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545637935-dixtun",
+    "from": "context-refinement",
+    "to": "team-lead",
+    "type": "message",
+    "content": "03.md 六项修正全部完成，read_lints 返回 0 错误。具体修改：\n\n**1. impact_query 表改为枚举值**\n- `ask.callers` 等 nested 字段名改为两张分离的表：第一张描述 `target` 和 `ask`（说明 ask 是枚举值列表），第二张 `ask 允许的枚举值` 表列出 callers/callees/direct_tests/shared_dependencies/impacted_packages/recent_changes 及各自说明。\n- `facts.spec`、`facts.task_constraints` 等在 Context Pack 中保留 nested 写法（facts 是结构化对象，非枚举列表）。\n\n**2. code_graph 源码新鲜度字段**\n- YAML 新增 `source_file_manifest`（源码文件聚合哈希）和 `indexed_diff_digest`（索引时脏改的 diff 摘要）。\n- `verify_file_hash` → `verify_source_hash`，明确校验源码而非索引文件。\n- `on_dirty_worktree` 改为 `compare_indexed_diff_digest`，引用 `indexed_diff_digest` 作为比较基准（不再是无基准的 `compare_diff_hash`）。\n- `index_file_hash` 说明只验证索引产物完整性，不验证源码状态。\n- 表拆为三组（身份与完整性 / 覆盖范围 / 新鲜度策略），每组有小标题。\n- 末尾加注：哈希校验不能证明索引生产者可信度，还需签名验证或可信流水线。\n\n**3. structure_confidence → structure_freshness 统一**\n- 全文 `structure_confidence` 重命名为 `structure_freshness`（共 6 处：YAML、表、降级表表头、两处正文引用、全篇要点）。\n- 值统一为 `fresh`/`degraded`/`unavailable`（原有 `low` 改为 `unavailable`）。\n- 表中补充说明：`structure_freshness` 反映图谱数据时效差距（新鲜度），与记忆的 `confidence`（证据质量）正交。\n- `freshness` 表项也补充说明与 `confidence`、`validity` 是不同维度。\n\n**4. 高风险无图谱处理**\n- 降级表增加 `structure_freshness` 列。\n- 高风险行从\"阻断自动写入，请求人工确认\"改为\"暂停自动写入；人工完成源码影响面分析并确认测试覆盖后，可继续执行。图谱新鲜不等于安全证明——即使图谱可用，高风险变更也应经人工确认。\"\n- 全篇要点对应更新。\n\n**5. memory confidence vs validity 分离**\n- YAML 新增 `validity: \"active\"` 字段。\n- 表新增 `validity` 行：`active`/`stale`/`retired` 描述时效状态，与 `confidence`（verified/provisional）正交。\n- `confidence` 表项改为\"证据质量\"而非\"置信度\"，补充\"不随时间自动变化\"。\n- 失效机制中\"降级为 `confidence: stale`\"改为\"降级为 `validity: stale`\"并补充说明即使 confidence 仍为 verified 也不可直接信任。\n- 全篇要点更新为明确说明二者正交关系。\n\n**6. fixture 一致性确认**\n- TASK-002@v1、SPEC-001@v1、PLAN-001@v1、CTX-TASK-002@v1 均未变动，与 02 一致。\n- title/date/tags 未变动。\n- 未创建任何新文件。\n\n**验证**：`structure_confidence`、`verify_file_hash`、`compare_diff_hash`、`confidence: stale` 全文 0 匹配，所有旧引用已清除。",
+    "timestamp": "2026-11-13T04:53:57.935Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545676448-7hzdat",
+    "from": "context-refinement",
+    "to": "team-lead",
+    "type": "message",
+    "content": "03.md 所有编辑已完成，已停止编辑。最终确认：\n\n**read_lints**: 0 错误。\n\n**旧引用清零验证**：`structure_confidence`、`verify_file_hash`、`compare_diff_hash`、`confidence: stale`、`ask.callers` 等嵌套枚举 → 全文 0 匹配。\n\n**新字段就位验证**（15 处匹配）：\n- `source_file_manifest`：YAML（L261）+ 表说明（L283）+ 查询协议引用（L316）\n- `indexed_diff_digest`：YAML（L262）+ 表说明（L284）+ on_dirty 引用（L304）\n- `verify_source_hash`：YAML（L270）+ 表说明（L302）\n- `structure_freshness`：降级表头（L240）+ 正文引用（L247, L316）+ Pack YAML（L481）+ Pack 表（L538）\n- `validity: active/stale`：memory YAML（L393）+ 表说明（L408）+ 失效规则（L425）+ 全篇要点（L818-819）\n\n**未做任何新增**：无新章节、无新文件、title/date/tags 未变动。\n\n可以进行最终批检。",
+    "timestamp": "2026-11-13T04:54:36.448Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545692199-pshhoy",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "fencing 语义已补，01 确认无误，两文件 read_lints = 0。到此停止，不再新增内容。\n\n**04.md 四处改动（fencing 语义）**\n\n5.1 节条目重写为两条：\n- attempt_id 与 fencing token：明确\"一个唯一 ID 本身不能让 Git 或 CI 拒绝旧执行者——Git 和 CI 不认识这个 token，它们只认分支引用和权限\"。真正的 fencing 依赖执行网关或状态库：原子保存当前持有的 lease epoch（单调递增）或现任 token，每次产生副作用前校验调用方是否仍是当前持有者；旧 attempt 的 epoch 过期时由网关拒绝，而不是把 token 交给 Git 判断。\n- 外部系统不支持时降级：外部系统既不能携带 epoch 也不能在写入前回调网关时，不假设 fencing 生效。改为串行化（同一 operation_key 同时只允许一个 run，旧 run 必须确认终止）或转人工恢复，并记录为已知限制。\n\nYAML：`attempt_id` 注释去掉\"用作 fencing token\"，新增 `lease_epoch: 7` 字段（网关原子保存的当前持有者世代号，副作用前校验）。\n\n字段表：`attempt_id` 改为\"用于日志关联；单独不能阻止旧执行者写入\"；新增 `lease_epoch` 行（单调递增，副作用前校验，过期被拒绝）。\n\n小结：改为\"lease epoch 做 fencing\"，并补\"唯一 ID 不足以拒绝旧执行者，必须由网关或状态库原子保存当前 epoch 并在副作用前校验；外部系统无法参与校验时改为串行或人工恢复\"。\n\n**01.md 确认（5 项均在位）+ 1 处补正**\n\n- L114/115：L4 Owner = 工程师/技术负责人，L5 Owner = QA/工程师\n- L197：身份认证和读取授权必须在上下文检索之前或同时生效；之后 L3 装配与 L7 写权限检查可并行\n- L207/217/266：\"待核对项\"，盘点后决定补充或复用，不预设必须新建\n- L232：L4 加\"工具的读写范围由执行器强制\"\n- L235：L7 = Agent 身份已建立 + 文件读写边界由系统强制（不仅靠 Prompt）+ shell/密钥/网络受控 + 分支保护\n- **补正 L229**：L1 可暂缓项原为\"容器化沙箱\"，与\"不能暂缓有效隔离\"冲突。改为\"容器平台化、多环境部署（有效隔离不可省，OS 只读挂载即可满足最低要求）\"——可暂缓的是容器产品化，不是隔离本身。\n\n两文件 lint 均 0 诊断，可复核。",
+    "timestamp": "2026-11-13T04:54:52.199Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545805276-jk7m96",
+    "from": "context-refinement",
+    "to": "team-lead",
+    "type": "message",
+    "content": "03.md 全部编辑已完成，已停止编辑。最终状态：\n\n- read_lints: 0 错误\n- 旧引用（structure_confidence / verify_file_hash / compare_diff_hash / confidence: stale / ask.X 嵌套枚举）全文 0 匹配\n- 六项修正新字段全部就位：source_file_manifest、indexed_diff_digest、verify_source_hash、structure_freshness、validity（active/stale/retired）、ask 枚举值表\n- 未新增章节、未新建文件、title/date/tags 未变动\n\n已停止编辑，可进行最终批检。",
+    "timestamp": "2026-11-13T04:56:45.276Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545811885-db3q20",
+    "from": "verification-governance",
+    "to": "team-lead",
+    "type": "message",
+    "content": "05/06 编辑已全部停止，不再做任何修改。上轮收尾结果仍然有效：\n\n1. 产物身份统一：TASK-002@v1、SPEC-001@v1、PLAN-001@v1、CTX-TASK-002@v1、EVAL-001@v1，共 13 处 YAML 引用均为 version:1，旧 ID（TASK-AUTH-003、SPEC-AUTH-001 等）已清除。\n2. 路径统一：共享服务改为 packages/auth/src/TokenService.ts，scope.branch 改为 agent/TASK-002，旧路径 packages/auth/shared/TokenService.ts 无残留。\n3. 字段表约定：05（verification_protocol 根）和 06（task_grant/approval_record 根）首张字段表前各补 root/container/leaf/列表/版本引用约定段落。\n4. 检查结果：read_lints 两文件 0 诊断；4 个 YAML 块解析通过；项目 hexo-renderer-marked 内存渲染通过且章节数量未变（05: 11 H2, 06: 12 H2）；git diff --check 通过。\n5. 未新增章节，未创建文件，未提交 Git。\n\n可以开始最终校验。",
+    "timestamp": "2026-11-13T04:56:51.885Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545840745-1rqq1f",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "01.md 与 04.md 全部修正确认完成，已停止编辑，read_lints 两文件均 0 诊断。逐项核对结果如下（均为文件中实际存在的行）：\n\n**01.md（6 处在位）**\n- L114 L4 Owner = 工程师/技术负责人；L115 L5 Owner = QA/工程师（Agent 不作为问责 owner）\n- L197 身份认证和读取授权必须在上下文检索之前或同时生效；确认身份后 L3 装配与 L7 写权限检查才可并行\n- L207 工具表列名 = \"待核对项\"，以问句形式陈述，不断言 Cursor/Claude Code 必然缺 worktree 或失败恢复\n- L217 / L266 盘点现有工具后据待核对项决定补充或复用，不预设必须新建\n- L229 L1 可暂缓项 = \"容器平台化、多环境部署（有效隔离不可省，OS 只读挂载即可满足最低要求）\"——可暂缓的是容器产品化，不是隔离\n- L235 L7 = Agent 身份已建立 + 文件读写边界由系统强制（不仅靠 Prompt）+ shell/密钥/网络受控 + 分支保护\n\n**04.md（9 处在位）**\n- L327-331 isolation 对象：method（os-mount|container|vm）、readonly_enforced、network_policy、secrets_accessible；无 `sandbox: false`\n- L225 fencing 据实描述：唯一 attempt_id 本身无法让 Git/CI 拒绝旧执行者；由网关/状态库原子保存 lease epoch 并在副作用前校验\n- L226 外部系统不支持校验时降级为串行或人工恢复，并记录为已知限制\n- L313-314 YAML 含 `lease_epoch` 与 `operation_key: \"TASK-002@v1:cfg-8f3e\"`\n- L390-391 字段表同步包含 lease_epoch / operation_key；L398-402 覆盖 base_commit/head_commit/isolation 四个子字段\n- L169 pre-commit 可 `--no-verify` 跳过、chmod 同用户可改回；强制依赖外部执行器与 OS 受控挂载/服务端 CI\n- L124 / L510 Agent 可新增测试，不得修改或削弱已有测试来通过自检\n- L233-241 取消 = 停止分发 -> 尝试取消 -> 查询结果（含 unknown）-> 补偿 -> 记录；L249-256 预算由执行器硬上限强制，不靠对话约定\n- L100-115 状态图含 blocked（可回 running 或转 cancelled），cancelled 可从任一活跃状态进入；全篇用 self_checked 而非 succeeded，并明确 run ≠ Task 状态\n\n样例编号与 02 一致：TASK-001 建 LockService、TASK-002 集成 AuthService，均 @v1；spec/plan/context 分别为 SPEC-001@v1 / PLAN-001@v1 / CTX-TASK-002@v1。未新增章节。文件可进入最终校验。",
+    "timestamp": "2026-11-13T04:57:20.745Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794545865341-usplru",
+    "from": "feedback-rollout",
+    "to": "team-lead",
+    "type": "message",
+    "content": "07.md 和 08.md 已按全部反馈深度修正完成。两文件 read_lints 通过，0 diagnostics。\n\n---\n\n## 07.md 修正摘要\n\n**结构**：10 个编号 H2 + 参考与系列导航（不编号）。\n\n**按反馈逐项修正**：\n\n1. **假设案例声明**：开头新增声明段，明确所有数值/时间线/YAML/工具名/协议为教学示例，非真实日志或现成脚本。\n\n2. **Deployment YAML 逐字段完整表**：从 3 行扩展到 17 个字段，新增 `environment`、`region`、`service`、`version`、`base_commit`、`spec.id`/`spec.version`、`pr`、`evidence`、`build_artifact`、`started_at`/`completed_at`、`scope`。每字段三列：字段/用途/注意点。\n\n3. **产物 ID 统一**：全文使用 `TASK-002@v1`、`SPEC-001@v1`（沿用 02.md），不再用 `TASK-AUTH-003`。\n\n4. **Control Band YAML 逐字段完整表**：新增 `scope.region`、`slo.target`/`slo.window`/`slo.source`（SLO 来源必须明确）、`baseline.min_sample`（最小样本量）、`tiers.emergency`（极端场景跳过冷却期）。每字段三列。\n\n5. **diagnosis_context YAML 逐字段完整表**：新增 `alert.tier`、`alert.slo_target`、`alert.burn_rate_1h`、`alert.sample_count`、`alert.triggered_at`、`recent_deployments[].base_commit`/`.spec`/`.scope`、`related_incidents`。全部 18 个字段逐一说明。\n\n6. **诊断结论 YAML 大幅重构**：\n   - `confidence` 改为 `medium`（68 分钟延迟无法解释+Redis 独立退化未排除）\n   - 新增 `confidence_basis` 结构：`supporting`/`weakening`/`alternative_not_ruled_out` 三组\n   - 每条 observed_fact 带 `source` 和 `report_ref`（原始报告引用）\n   - 新增说明段：high 不是独立来源多就成立，需要来源/时效/排除替代解释\n\n7. **ruled_out 写法谨慎**：原 \"其他区域同版本无此现象\" 改为附 report_ref 且写明排除条件的局限性（\"此排除仅基于同 Provider 的间接证据，不排除 Provider 对 auth-service 的特定限流或配额变化\"）。\n\n8. **Rollback scope 与部署范围一致**：`recommendation.action` 改为 `halt_and_rollback`、`target_scope` 改为 `full_production`（已全量部署无灰度可缩），`rationale` 说明原因。Runbook 配置说明段也更新。\n\n9. **稀疏流量/数据不足**：第 2.2 节末新增说明，`insufficient_data` 不能默认为 `normal`，冷却期不阻止高严重度升级。\n\n10. **6.1 Intent 逐字段表**：12 个字段完整说明，含 `source.diagnosis_session`、`problem.affected_task`/`.affected_spec`/`.severity`、`evidence_refs`、`open_questions`、`reviewers`。\n\n11. **6.2 production_evidence 逐字段表**：新增 `observation_window`（带 reason）、`sample`（含 min_required 和 sufficient）、`control`（对照方式/版本）、每项指标带 baseline 和 delta。`conclusion` 拆分 `met`/`not_met`/`next_action`。15+ 字段完整说明。\n\n12. **6.3 Eval 逐字段表**：新增 `objective`、`checks[].id`/`.type`/`.description`/`.expected`、`triggers`。12 字段完整说明。\n\n13. **M0-M5 成熟度编号**：替换 L0-L5 避免与七层混淆。每级新增\"产出\"和\"验收\"列。新增暂停退回条件段（5 条 M→M-1 触发条件）。新增运营指标表（误告警率、诊断时间、重复 Incident 率、MTTR、未授权处置数、Agent Session 成本、Finding 验证率）。\n\n14. **端到端示例更新**：止血段明确\"已全量部署无灰度可缩\"；效果验证段提到观察窗口/最小样本/对照版本；open_questions 明确需回 Spec 决定。\n\n---\n\n## 08.md 修正摘要\n\n**结构**：11 个编号 H2 + 参考与系列导航（不编号）。\n\n**按反馈逐项修正**：\n\n1. **主链路图加 Plan**：`flowchart` 新增 `PL[\"Plan\"]` 节点。说明段改为\"交付链的片段\"，不声称生产闭环已成立。\n\n2. **窄结构改为符号/调用/测试关系**：2.2 节第二条从\"关键词和文件搜索\"改为\"符号、调用和测试关系\"，举 `AuthService.checkAccountState CALLS LockService.get` 为例。试点配置 `context.structure` 改为 `symbol-and-call-graph`。\n\n3. **Evidence 去重与完整性（3.3 节重写）**：\n   - 去重键改为 `task_version + commit + eval_id + eval_config_version + environment`\n   - 明确失败也保留：每次运行（含失败）独立记录，不覆盖不删除\n   - 新增原子领取+租约防并发\n\n4. **Outbox 模式（3.4 节独立）**：明确 Git commit 不是事务消息表，状态变更与事件需同事务写入。\n\n5. **CI Artifact 不可篡改（3.5 节）**：明确不可篡改依赖存储配置（append-only bucket、签名校验），非天然保证。\n\n6. **可信 Enforcer（3.2 节）**：从\"外部 Enforcer\"改为\"可信 Enforcer\"，新增三条要求：Agent 无法修改策略、独立凭证、配置变更需审批。\n\n7. **权限和独立验证从第一天开始（3.6 节改名）**：新增 Agent 独立身份、最小权限凭证。强调即使没自动 Gate，手工 Review 也检查 Evidence。\n\n8. **阶段回退保留质量底线**：\n   - 阶段三回退：撤销 Agent 自动权限回人工，但 Gate 中的质量底线规则保留\n   - 每个阶段新增\"底线治理\"行\n   - 阶段四说明：生产诊断可延后，Agent 身份/最小权限已在阶段一完成\n\n9. **集成合同表删除\"阶段四再加 L7\"**：改为\"治理（L7）不是最后一个阶段才做的事\"，L7 底线从阶段一就位。\n\n10. **退出标准中的数字改为团队自选目标**：连续 N 个任务（建议 5 个起）、5 分钟关联时间改为\"团队自选的时间目标，如 5 分钟\"。含失败/负向演练。\n\n11. **试点配置 YAML 全字段表**：新增 `agent.identity`、`agent.credentials.scope`/`.lifetime`、`context.structure` 改为 `symbol-and-call-graph`、`context.context_pack`、`baseline.collection_period`、`baseline.metrics.evidence_coverage`、`gate.enforcer`/`gate.enforcer_config_owners`、`gate.hard_rules` 改为带 id/rule/check 的结构化列表、`governance.agent_identity`/`.agent_credentials`/`.enforcer_independent`。共 40+ 字段完整表。\n\n12. **端到端示例精简为产物引用表**：第 7.1 节用产物引用+操作记录表（INTENT-001@v1 → SPEC-001@v1 → PLAN-001@v1 → TASK-002@v1 → EVAL-001@v1 → EVD-001@v1），直接沿用 02.md ID，不重复 schema 细节。\n\n13. **Evidence Manifest 修正**：\n   - 新增 `EVAL-ARCH-001` 结果（与 Gate 硬规则四项一致）\n   - `coverage` 改为 `required_evals` 列表 + `passed`/`failed`/`missing` 计数\n   - 新增 Gate 校验说明：用 `coverage.required_evals` 与硬规则交叉校验\n   - `subject` 含 `base_commit` 和 `head_commit`\n\n14. **小结第一行**：从\"代码变快后瓶颈转移到了代码之外\"改为\"代码生成变快后，可以观察到瓶颈开始向代码之外转移\"（不绝对化）。\n\n---\n\n## 检查情况\n\n- read_lints 两文件均通过，0 diagnostics\n- H2 连续编号，H3 对应层级编号，仅文末参考与系列导航不编号\n- 无 emoji\n- 无虚构亲测/产品接口/提效数字\n- 产物 ID 统一为 02.md 体系：INTENT-001/SPEC-001/PLAN-001/TASK-001/TASK-002/EVAL-001/EVD-001/CTX-TASK-002 @v1\n- 文末导航统一为 00.md 文本，03 篇使用\"上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界\"\n- 来源 URL 均继承原稿，未新编来源\n\n**阻碍**：无。",
+    "timestamp": "2026-11-13T04:57:45.341Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794546006422-2msx5w",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "04.md YAML 权限与 evidence 已按要求修正，read_lints = 0。已停止编辑。改动如下：\n\n**permissions（原 writable=[\"packages/auth/**\"] 违反统一约束）**\n- 新增 `deny_overrides: true`：路径同时命中多条规则时 deny/no_access 优先于 writable\n- `writable` 收紧到文件级，只有两项：\n  - `packages/auth/src/AuthService.ts`（本 Task 唯一改动点）\n  - `packages/auth/src/__tests__/auth.lock.test.ts`（新增测试覆盖新行为）\n- `read_only` 明确列入：\n  - `packages/auth/src/TokenService.ts`（被 OAuth 共享，禁止改动）\n  - `packages/auth/src/LockService.ts`（TASK-001 产物，本 Task 只消费）\n  - `packages/shared/**`、`packages/oauth/**`\n  - `packages/auth/src/__tests__/acceptance/**`（受保护验收用例）\n  - `.github/workflows/**`（CI 门禁定义）\n  - `policy/**`（权限与审批策略）\n- `no_access` 不再为空列表，改为三类绝对禁止（既不读也不写）：`/run/secrets/prod/**` 生产凭证、`/var/log/audit/**` 审计日志、`infra/authorization/**` 授权策略库\n\n**workspace 补 root 与 container 字段**\n- `root: \"/srv/runs/run-20260910-002\"`：run 根目录，worktree/context/logs 都在其下，便于整体清理\n- `container.image: \"ci/node:20-bookworm-slim\"`（注明生产建议锁 digest 防镜像漂移）\n- `container.mount`：宿主机 worktree 挂到容器 /work\n- `container.user: \"1001:1001\"`：非 root，与其他 run 隔离\n\n**evidence 保留历史 attempt**\n- 新增 `attempts` 数组：att-001（failed，附独立 test_log 与失败原因）、att-002（self_checked，附 test_log）\n- `failures: []` 保留但明确注释\"仅列出本次最终自检的失败项，不含历史 attempt\"\n- `notes` 说明\"共 2 次 attempt；att-001 失败后修复，att-002 通过。历史失败见 attempts\"\n- `outcome` 注明\"仅指最终一次自检\"\n- 连带修正：原 att-001 失败原因为\"LockService 缺少 RedisClient import\"，与新约束（LockService.ts 只读、Agent 无法改）矛盾，改为 \"AuthService 注入 LockService 时参数类型不匹配（未引入 LockService 导出的类型）\"，失败点落在可写文件内\n\n**7.2 字段表同步**\n- 新增 `workspace.root`、`workspace.container.image/mount/user`\n- `permissions.writable` 说明改为\"应精确到文件而非整个包，避免连带修改 TokenService 或受保护测试\"\n- `permissions.read_only` 补 OAuth 共享模块、上游 Task 产物、受保护验收用例、CI 门禁与策略目录\n- `permissions.no_access` 注明\"不使用空列表占位\"\n- 新增 `evidence.attempts` 行；`evidence.failures` 说明改为\"本次最终自检失败项，不代表历史上没有失败\"\n\n另：1.1 工位目录树中 `packages/auth/` 注释由\"允许读写\"改为\"仅 AuthService.ts、LockService.ts 与授权测试可写，其余只读\"。此处措辞有个小出入——LockService.ts 现为只读，应为\"仅 AuthService.ts 与新增测试可写\"。若需要我一并改这一行注释，请示意；否则以此说明为准，不影响 YAML 语义。",
+    "timestamp": "2026-11-13T05:00:06.422Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794546032860-p9auog",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "message",
+    "content": "补记：上条报告末尾提到的目录树注释出入已一并修掉，无需再确认。\n\n1.1 节工位目录树中 `packages/auth/` 注释现为：\n\"仅 AuthService.ts 与新增测试可写，其余（含 LockService.ts、TokenService.ts）只读\"\n\n与 YAML 中 writable 两项、read_only 含 LockService.ts 与 TokenService.ts 完全一致。04.md read_lints 仍为 0。编辑已停止。",
+    "timestamp": "2026-11-13T05:00:32.860Z",
+    "read": true
+  },
+  {
+    "id": "resp-1794546040339-5a4two",
+    "from": "verification-governance",
+    "to": "team-lead",
+    "type": "shutdown_response",
+    "content": "{\"type\":\"shutdown_response\",\"request_id\":\"shutdown-1794546039789\",\"approve\":true,\"reason\":\"Auto-acknowledged by team-member runtime\",\"from\":\"verification-governance\",\"timestamp\":\"2026-11-13T05:00:40.339Z\"}",
+    "timestamp": "2026-11-13T05:00:40.339Z",
+    "read": true
+  },
+  {
+    "id": "resp-1794546040522-cqogef",
+    "from": "context-refinement",
+    "to": "team-lead",
+    "type": "shutdown_response",
+    "content": "{\"type\":\"shutdown_response\",\"request_id\":\"shutdown-1794546039764\",\"approve\":true,\"reason\":\"Auto-acknowledged by team-member runtime\",\"from\":\"context-refinement\",\"timestamp\":\"2026-11-13T05:00:40.522Z\"}",
+    "timestamp": "2026-11-13T05:00:40.522Z",
+    "read": true
+  },
+  {
+    "id": "resp-1794546041115-5gw3l4",
+    "from": "architecture-runtime",
+    "to": "team-lead",
+    "type": "shutdown_response",
+    "content": "{\"type\":\"shutdown_response\",\"request_id\":\"shutdown-1794546039645\",\"approve\":true,\"reason\":\"Auto-acknowledged by team-member runtime\",\"from\":\"architecture-runtime\",\"timestamp\":\"2026-11-13T05:00:41.115Z\"}",
+    "timestamp": "2026-11-13T05:00:41.115Z",
+    "read": true
+  },
+  {
+    "id": "resp-1794546089795-xkvv6o",
+    "from": "feedback-rollout",
+    "to": "team-lead",
+    "type": "shutdown_response",
+    "content": "{\"type\":\"shutdown_response\",\"request_id\":\"shutdown-1794546039791\",\"approve\":true,\"reason\":\"Auto-acknowledged by team-member runtime\",\"from\":\"feedback-rollout\",\"timestamp\":\"2026-11-13T05:01:29.795Z\"}",
+    "timestamp": "2026-11-13T05:01:29.795Z",
+    "read": true
+  },
+  {
+    "id": "msg-1794546089798-3cdbhi",
+    "from": "feedback-rollout",
+    "to": "team-lead",
+    "type": "message",
+    "content": "<system_reminder> Member 'feedback-rollout' was stopped by the system/runtime, not by the user (for example a shutdown handshake timeout or a team/runtime teardown). Any unreported deliverables may be missing; verify the workspace, then re-spawn/reassign that member or finish the work yourself. </system_reminder>",
+    "timestamp": "2026-11-13T05:01:29.798Z",
+    "read": true
+  }
+]

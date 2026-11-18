@@ -1,0 +1,669 @@
+<section style="max-width:677px;margin:0 auto;padding:8px;box-sizing:border-box;background:#fdfdf8;color:#4d4f46;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.75;">
+
+<section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;overflow:hidden;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+  <section style="padding:28px 24px 22px;">
+    <section style="display:flex;align-items:center;gap:8px;margin-bottom:22px;">
+      <span style="width:8px;height:8px;background:#1e1f23;border-radius:50%;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <span style="font-size:10px;font-weight:700;letter-spacing:3px;color:#65675e;"><span leaf="">AI NATIVE SDLC · 特辑</span></span>
+      <span style="flex:1;height:1px;background:#bfc1b7;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <span style="font-size:10px;color:#9ea096;font-weight:500;font-variant-numeric:tabular-nums;"><span leaf="">2026.09.03</span></span>
+    </section>
+    <section style="display:flex;align-items:stretch;gap:18px;">
+      <section style="flex:1;min-width:0;">
+        <p style="font-size:24px;font-weight:800;color:#23251d;margin:0 0 10px;line-height:1.15;letter-spacing:-0.75px;">
+          <span leaf="">重构 AI 研发流程</span><span style="color:#4d4f46;"><span leaf="">&nbsp;·&nbsp;</span></span><span style="border-bottom:3px solid #e5e7e0;"><span leaf="">第 01 篇</span></span>
+        </p>
+        <section style="display:flex;align-items:center;gap:4px;margin-bottom:12px;">
+          <span style="width:22px;height:3px;background:#1e1f23;border-radius:2px;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+          <span style="width:8px;height:3px;background:#bfc1b7;border-radius:2px;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+        </section>
+        <p style="font-size:13px;color:#65675e;margin:0;line-height:1.7;"><span leaf="">7 层架构：AI 研发平台的骨架</span></p>
+      </section>
+      <section style="flex-shrink:0;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eeefe9;border:1px dashed #bfc1b7;border-radius:6px;padding:8px;">
+        <p style="margin:0;font-size:34px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">01</span></p>
+        <span style="font-size:8px;font-weight:700;color:#9ea096;letter-spacing:1.5px;margin-top:6px;"><span leaf="">EPISODE</span></span>
+      </section>
+    </section>
+  </section>
+  <section style="background:#1e1f23;padding:11px 24px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <p style="font-size:12px;color:rgba(255,255,255,0.92);margin:0;font-weight:600;"><span leaf="">每层解决什么问题、输入输出是什么、哪些已有工具能覆盖。</span></p>
+    <section style="display:flex;gap:6px;flex-wrap:wrap;">
+      <span style="background:#e5e7e0;color:#23251d;padding:3px 8px;border-radius:4px;font-size:8px;font-weight:700;border:1px solid #bfc1b7;"><span leaf="">能力地图</span></span>
+      <span style="background:#e5e7e0;color:#23251d;padding:3px 8px;border-radius:4px;font-size:8px;font-weight:700;border:1px solid #bfc1b7;"><span leaf="">跨层协作</span></span>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;overflow:hidden;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="padding:10px 16px;background:#1e1f23;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <p style="margin:0;font-size:10px;font-weight:800;letter-spacing:2px;color:#ffffff;"><span leaf="">导读 / PREFACE</span></p>
+      <span style="font-size:10px;color:rgba(255,255,255,0.65);"><span leaf="">第 01 篇 · 共 9 篇</span></span>
+    </section>
+    <section style="padding:16px 18px 18px;background:#eeefe9;">
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.9;color:#4d4f46;text-align:justify;"><strong style="color:#23251d;"><span leaf="">系列难度说明</span></strong><span leaf="">：本篇为架构概览，适合想系统理解 AI Native 研发能力的开发者和技术负责人。有研发经验会更容易理解，但不是必须。</span></p><p style="margin:0 0 0px;font-size:14px;line-height:1.9;color:#4d4f46;text-align:justify;"><strong style="color:#23251d;"><span leaf="">核心收获</span></strong><span leaf="">：理解七层能力各自解决什么问题、需要什么输入输出，知道哪些能力已被现有工具覆盖，并拿到一份最小试点的能力清单。</span></p>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">第 00 篇诊断了瓶颈：编码提速没有带来交付提速，因为需求、上下文、验证、审批和反馈环节没有跟上。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">知道卡在哪里之后，下一步是画清</span><span style="border-bottom:2px solid #ed7b2f;font-weight:600;color:#23251d;"><span leaf="">能力地图</span></span><span leaf="">——哪些职责缺失、分别由谁承担、手上已有什么可以复用。先把地图画出来，再决定下一步补哪一块，而不是直接采购一套平台或多加几个 Agent。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">01</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">为什么先画能力地图</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">能力层不是阶段：一次任务可能同时涉及多层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">上一篇提到七层能力时用了 L1 到 L7 的编号。这些编号是组织讨论用的，不是执行顺序。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">一个工程任务在执行中，L7 的权限检查贯穿始终，L3 的上下文在 L4 执行过程中可能反复查询，L5 的验证在编码阶段就开始介入。把它们理解为“先做完 L1 再做 L2”会误导建设方向——你不会等基础设施全部完工才开始写 Spec。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">正确的理解方式：七层是</span><strong style="color:#23251d;"><span leaf="">职责分区</span></strong><span leaf="">，每个分区回答一类问题。检查团队能力时，逐层核对“这件事谁在做、做得是否可靠”，比按阶段排期更有用。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">这是本系列的参考模型，不是行业统一标准</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">这七层是基于 Anthropic、OpenAI、GitHub 等公开实践抽象出来的参考架构，目的是为本系列后续讨论提供一致的坐标系。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">不同团队的分层方式可能不同。有的把 L2 和 L3 合并，有的在 L5 和 L7 之间加入独立的安全层。一个工具也可能覆盖多层——CI 系统同时属于 L1 和 L5，Git 同时支撑 L1、L3 和 L4。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">重点不在层数是否正好是七，而在每项职责有没有被可靠承担。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">02</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">七层架构全景</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">ARCHITECTURE</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">架构图：左右两列看七对职责</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">下图展示能力层（左）与对应职责（右）的对应关系。箭头仅表示“这层负责这些事”，不表示跨层调用或数据流方向：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;background:#F6F8FA;border:1px solid #E5E7EB;border-left:3px solid #ed7b2f;">
+    <section style="padding:7px 14px;border-bottom:1px solid #E5E7EB;">
+      <span style="font-size:11px;color:#9CA3AF;font-family:'SF Mono',Consolas,Monaco,monospace;letter-spacing:1px;"><span leaf="">mermaid · 结构示意源码</span></span>
+    </section>
+    <section style="padding:11px 14px;">
+      <p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">flowchart LR</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    subgraph Layers["7 层能力"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        direction TB</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L7["L7 · 组织治理层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L6["L6 · 生产反馈层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L5["L5 · 质量验证与交付层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L4["L4 · Agent 运行与编排层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L3["L3 · 上下文工程层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L2["L2 · 规格与研发资产层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        L1["L1 · 代码与工程基础设施层"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    end</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">&nbsp;</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    subgraph Details["每层负责什么"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        direction TB</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D7["身份、权限、风险与审批&lt;br/&gt;限定 Agent 的行动边界"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D6["指标、事故与用户反馈&lt;br/&gt;让线上问题回到研发"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D5["Test、Eval、CI/CD 与 Evidence&lt;br/&gt;验证变更并提供交付依据"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D4["任务执行、工具与角色编排&lt;br/&gt;在受控环境中完成工作"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D3["地图、结构、语义与记忆&lt;br/&gt;装配任务所需的可信上下文"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D2["Intent、Spec、Plan 与 Task&lt;br/&gt;明确目标、验收和执行范围"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">        D1["Git、仓库、构建与运行环境&lt;br/&gt;提供可复现的工程基础"]</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    end</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">&nbsp;</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L7 --&gt; D7</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L6 --&gt; D6</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L5 --&gt; D5</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L4 --&gt; D4</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L3 --&gt; D3</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L2 --&gt; D2</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    L1 --&gt; D1</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">&nbsp;</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    classDef layer fill:#162235,stroke:#58a6ff,color:#e6edf3</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    classDef detail fill:#0f1724,stroke:#44546a,color:#c9d1d9</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    classDef agent fill:#0d4a2a,stroke:#3fb950,color:#e6edf3</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    classDef asset fill:#2d1b00,stroke:#f0883e,color:#e6edf3</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    class L1,L3,L5,L6,L7 layer</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    class L2 asset</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    class L4 agent</span></p><p style="margin:0;font-family:'SF Mono',Consolas,Monaco,monospace;font-size:12px;line-height:1.65;color:#24292F;"><span leaf="">    class D1,D2,D3,D4,D5,D6,D7 detail</span></p>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">各层职责、输入输出与 Owner</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L1</span></strong><span leaf=""> 工程基础设施</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">提供可复现的代码、构建与运行环境</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">仓库配置、CI 定义、运行时依赖</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">可用的 Git 仓库、构建产物、可执行环境</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">平台/基础设施工程师</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L2</span></strong><span leaf=""> 规格与资产</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">定义目标、范围与验收条件</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">业务意图、约束、历史决策</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">Intent、Spec、Plan、Task 的版本化产物</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">产品/技术负责人</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L3</span></strong><span leaf=""> 上下文工程</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">为任务装配可信的上下文</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">仓库结构、代码图谱、文档、记忆</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">Context Pack（带来源、版本和适用范围）</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">工程师/工具链</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L4</span></strong><span leaf=""> 运行与编排</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">在受控环境中执行任务</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">Task、Context Pack、工具清单、权限</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">代码变更、执行日志、自检结果</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">工程师/技术负责人</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L5</span></strong><span leaf=""> 验证与交付</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">验证变更正确且未越界</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">Diff、Test、Eval 规则、Spec</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">Evidence（验证记录、审批、发布依据）</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">QA/工程师</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L6</span></strong><span leaf=""> 生产反馈</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">观察线上效果，回链问题</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">监控指标、日志、事故报告、用户反馈</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">Incident 记录、新 Intent、回归 Eval</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">SRE/运维</span></section></section></section></section><section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:14px 16px;margin-bottom:10px;"><p style="margin:0 0 10px;font-size:13px;font-weight:800;color:#23251d;line-height:1.6;"><strong style="color:#23251d;"><span leaf="">L7</span></strong><span leaf=""> 组织治理</span></p><section style="border-top:1px solid #e5e7e0;padding-top:10px;"><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">核心职责</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">控制权限、风险与审批</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输入</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">角色定义、风险分级、合规要求</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">主要输出</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">权限策略、审批记录、审计日志</span></section></section><section style="display:flex;gap:10px;margin-bottom:6px;"><section style="width:32%;flex-shrink:0;font-size:11px;line-height:1.7;color:#65675e;font-weight:700;"><span leaf="">典型 Owner</span></section><section style="flex:1;min-width:0;font-size:13px;line-height:1.7;color:#4d4f46;text-align:justify;"><span leaf="">安全/管理层</span></section></section></section></section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">03</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">逐层解读</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">以下按从底到顶的顺序说明每层解决什么问题。每层只做概述——L2 的产物 schema 在第 02 篇展开，L3 的 Context Pack 在第 03 篇展开，L4 的执行协议在第 04 篇展开。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L1 代码与工程基础设施层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L1 在 AI 出现之前就有：Git 仓库、构建系统、CI/CD 流水线、运行时环境。AI Native 的变化在于，这些基础设施不再只供人操作，Agent 也要直接使用。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Agent 需要能 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">git clone</span></span><span leaf="">、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">git diff</span></span><span leaf="">、运行测试、构建镜像。如果 CI 命令没有标准化、构建在本地跑不起来、环境变量只在某台机器上有，Agent 会和新入职的工程师一样卡住——区别是它不会去问隔壁同事。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L1 的改造通常不需要新建系统，而是让现有基础设施对 Agent 可访问：标准化命令入口、提供沙箱环境、确保构建可复现。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L2 规格与研发资产层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">传统研发中，需求散落在工单系统、聊天记录、会议纪要和产品经理脑中。人能靠沟通拼起来，Agent 不行。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L2 把研发过程中的中间状态变成版本化产物：Intent 说明为什么做，Spec 定义做到什么程度算完成，Plan 描述怎么实施，Task 是可分配的执行单元。每个产物有身份、版本、状态和上下游关系。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">“Spec 已批准”应该是可追溯的状态变更，不是聊天里的一句“可以”。产物 schema、版本规则和返工机制在第 02 篇展开。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L3 上下文工程层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Agent 接到“修改登录逻辑，增加失败次数限制”的任务。仓库里搜 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">login</span></span><span leaf=""> 能找到若干文件，但搜索结果不能回答：</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">AuthService</span></span><span leaf=""> 被哪些路径调用、</span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TokenService</span></span><span leaf=""> 是否被 OAuth 共享、最近谁改过这块、相关测试在哪里。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L3 的职责是把仓库地图、代码结构、语义检索、历史记忆和已验证的事实，装配成一份 Context Pack——带来源、带版本、带适用范围的任务输入。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Task 中写“不得修改 OAuth”，并不代表 Agent 知道 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">TokenService</span></span><span leaf=""> 同时被 OAuth 使用。没有结构和共享依赖信息，文字边界仍可能在代码里被间接突破。第 03 篇详细展开 Context Pack 的装配方式。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L4 Agent 运行与编排层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">上下文齐了，Agent 可以动手。但完整的工程任务不是改一个文件——还要开分支、跑测试、处理失败、自检、提 PR。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L4 提供的是 Agent 的工作现场：独立工位（worktree/沙箱）、工具调用（Git、终端、MCP）、执行循环（Plan-Edit-Test-Verify）和失败恢复。OpenAI 把这个工作现场叫 Harness。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">一个 Agent 够用就不拆多个。只在任务够长、角色冲突或 DAG 允许并行时才引入 Subagent。第 04 篇展开执行状态机、工具协议和失败处置。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L5 质量验证与交付层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">测试通过不等于任务完成。Agent 可能把功能测试跑绿了，但同时修改了禁止路径、削弱了旧测试或引入了未批准依赖。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L5 在代码测试之上补全任务结果与执行边界的检查：Test 验证代码行为，Eval 检查 Agent 是否满足任务目标和范围约束，Evidence 记录检查执行了什么、针对哪个版本、还有哪些判断需要人工确认。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">三者不能互相替代。第 05 篇展开验证矩阵和 Evidence 记录方式。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L6 生产反馈层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">代码上线后，监控、告警和用户反馈构成生产信号。传统做法是人看 Dashboard、分析问题、创建工单。AI Native 的改造目标是让生产证据回链到需求和代码变更，触发新的 Intent 和回归 Eval。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">事故复盘如果停留在消息或报告里，类似问题会反复出现。L6 要把 Incident 和变更关联起来，让“这次故障和哪个 PR 有关”变成可查询的事实。第 07 篇展开生产闭环机制。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">L7 组织治理层</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">Agent 越来越强，权限边界问题越来越突出：它能读哪些代码、能改哪些文件、能否部署到生产环境、出了问题谁负责。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">L7 把权限体系从“人”扩展到“Agent”，按角色和风险级别控制工具调用和发布动作。Coder Agent 可以写 worktree 里的文件但不能直接 push 到 main；Deploy Agent 可以部署 staging 但生产需要人工批准。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">治理不是最后才补的安全审查。试点第一天就应有基本的权限边界和审计记录。第 06 篇展开风险分级和审批矩阵。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">04</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">一次任务怎样把七层连接起来</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">TASK</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">登录失败限制的跨层协作</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">用一个假设任务串起七层的协作关系：密码登录连续失败达到阈值时限制继续尝试，不修改 OAuth，复用现有 RedisClient，阈值和解锁规则由已批准 Spec 确定。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">步骤</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">涉及层</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">做什么</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">交出什么</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">1</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L2</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">产品提出 Intent；技术据此写 Spec 和 Plan，明确阈值、锁定时长、解锁条件，以及非目标（OAuth 不在范围内）。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">已批准的 Spec v1、Plan v1、Task 列表</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">2</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L3</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">按 Task 所涉模块，装配 Context Pack：AuthService 调用图、TokenService 共享关系、现有测试清单、RedisClient 用法示例。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Context Pack（带来源版本）</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">3</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L7</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">检查 Task 的工具权限：允许读写 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">packages/auth</span></span><span leaf="">，只读 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">packages/shared</span></span><span leaf="">，禁止写 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">packages/oauth</span></span><span leaf="">。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">权限策略</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">4</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L4+L1</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 在独立 worktree 中按 Plan 修改 AuthService，新增 LockService，运行 </span><span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">pnpm test packages/auth</span></span><span leaf="">；失败则读日志修复后重试。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">代码变更 + 执行日志</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">5</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L5</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">运行 auth 测试和 oauth 回归；Eval 检查 diff 是否进入禁止路径、是否引入新依赖；生成 Evidence。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Evidence（含通过项和失败项）</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">6</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L7</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">审批门禁：Evidence 满足要求则允许合并；高风险项需人工确认。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">审批记录</span></section></section><section style="display:flex;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">7</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">L6</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">上线后观察登录成功率和锁定误触率；异常回链到 L2 触发新 Intent。</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">监控数据 / Incident</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">注意第 3 步中的身份认证和读取授权必须在第 2 步的上下文检索之前或同时生效——Agent 的身份和可读范围先确定，L3 才知道哪些文件可以检索。确定身份后，上下文装配（L3）和写权限范围检查（L7）可以并行推进。第 4 步中 Agent 执行时，完整的权限策略已经生效，不是等编码完成才做安全审查。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">这份走查只展示协作关系。产物 schema 在第 02 篇展开，Context Pack 装配方式在第 03 篇展开，执行状态机在第 04 篇展开。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">05</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">现有工具能覆盖哪些能力</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SECTION</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">不必为七层分别新建系统。先盘点手上已有的，找到真正缺失的部分再补。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">层</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">已有工具举例</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">已经覆盖的能力</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">待核对项</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L1</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Git、GitHub/GitLab CI、Docker</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">版本控制、自动构建、容器化环境</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 是否有标准化命令入口；构建是否可复现</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L2</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Jira/Linear、Markdown 文档</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">需求记录、任务跟踪</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Spec/Plan 是否版本化；验收条件是否机器可读</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L3</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">IDE 索引、全文搜索、CLAUDE.md</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">代码导航、关键词搜索</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">是否有结构化依赖分析；上下文是否按任务装配</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L4</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Claude Code、Cursor、Codex</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">编码、对话式任务执行</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">执行是否有独立工位；失败后能否恢复而非丢弃（具体工具的能力边界因版本而异，需按团队实际核对）</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L5</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Jest/Vitest、ESLint、SonarQube</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">单元测试、lint、静态分析</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">是否有越界检查；验证结果是否作为 Evidence 保留</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L6</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Prometheus/Grafana、PagerDuty</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">监控、告警、Incident 管理</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">事故是否能回链到具体变更；是否自动生成回归 Eval</span></section></section><section style="display:flex;"><section style="width:28%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L7</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">GitHub 分支保护、CODEOWNERS</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">合并权限、代码审查要求</span></section><section style="width:24%;padding:9px 10px;font-size:12.5px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 的工具权限是否独立管控；是否有风险分级</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">大多数团队在 L1、L5（Test 部分）和 L6（监控部分）已有基础。盘点后根据待核对项的结果，决定哪些能力需要补充、哪些可以复用现有工具覆盖。不必预设“一定要新建某个系统”——先确认缺口，再决定补法。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">06</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">最小试点的能力清单与验收</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">ROLLOUT</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">试点至少覆盖哪些能力</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">第 00 篇建议从一个仓库、一类任务开始。在那个试点中，每层至少需要以下能力才能跑通闭环：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">层</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">试点最低要求</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">可以暂缓的部分</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L1</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">仓库可克隆、构建命令可在 CI 中运行、测试命令返回非零退出码表示失败</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">容器平台化、多环境部署（有效隔离不可省，OS 只读挂载即可满足最低要求）</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L2</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">用 Markdown 写出 Intent + Spec + Plan，有人批准并标记版本</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">自动化触发、schema 校验</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L3</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">仓库地图文件列出主入口、共享依赖和相关测试；Task 附带文件引用</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">代码图谱、语义检索、自动装配</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L4</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 在独立分支上编码并运行测试命令；工具的读写范围由执行器强制；失败信息可读</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Worktree 并行、Subagent 编排</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L5</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">测试和 lint 实际运行并保留日志；人工检查 diff 是否越界</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">自动化 Eval、Evidence 数据库</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L6</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">上线后有基本监控，异常能被人发现</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">自动回链到 Intent</span></section></section><section style="display:flex;"><section style="width:30%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">L7</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 身份已建立；文件读写边界由系统强制（不仅靠 Prompt）；shell、密钥和网络访问受控；分支保护开启</span></section><section style="width:35%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">自动化审批矩阵、per-tool 细粒度策略</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">试点的目标不是建成完整平台，而是用一个真实任务验证：产物链路能串起来、验证能阻断错误结论、人能看见做了什么。</span>
+    </p>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">验收标准与指标</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">试点完成后，用以下标准判断改造是否有效：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">验收项</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">怎样算通过</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">任务定义可传递</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">未参与讨论的人，仅凭 Spec 和 Plan 能说清目标、范围和完成条件。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">Agent 编辑前能说明范围</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">给出将修改和不修改的文件清单，以及还缺什么信息。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">验证能阻断错误结论</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">测试或 Eval 失败时，“任务完成”的结论被阻断，而不是只存在于日志中。</span></section></section><section style="display:flex;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">交付记录可追溯</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">PR 中关联了 Spec 版本、测试结果和审批记录，能回答“为什么允许发布”。</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">指标方面，延续第 00 篇的建议：</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;background:#fdfdf8;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;background:#eeefe9;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;"><span leaf="">指标</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#23251d;font-weight:800;line-height:1.55;border-left:1px solid #bfc1b7;"><span leaf="">想回答什么</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">端到端交付时间</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">从任务被接受到发布，总时间是否缩短？</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">首轮验证通过率</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 首次提交的变更，通过 Test + Eval 的比例。</span></section></section><section style="display:flex;border-bottom:1px solid #bfc1b7;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">越界修改次数</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">Agent 修改了禁止路径或引入未批准依赖的次数。</span></section></section><section style="display:flex;background:#fafaf4;"><section style="width:38%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;"><span leaf="">人工介入原因分布</span></section><section style="width:62%;padding:10px 12px;font-size:13px;box-sizing:border-box;color:#4d4f46;line-height:1.65;border-left:1px solid #bfc1b7;"><span leaf="">人是在判断风险，还是在反复补充同样的信息？</span></section></section></section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">07</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">小结</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">SUMMARY</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <ul style="margin:0;padding-left:22px;line-height:1.8;list-style-position:outside;"><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">七层架构是职责划分，不是依次执行的阶段，也不是行业统一标准。核对能力时逐层检查“这件事谁在做”，比按阶段排期更有用。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">每层有明确的输入、输出和典型 Owner。同一个工具可以覆盖多层，一个团队也可以用现有 Git、CI 和文档支撑多项能力。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">一次任务会同时涉及多层。L7 的权限贯穿始终，L3 的上下文在执行过程中反复使用，L5 的验证在编码阶段就开始介入。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">大多数团队在 L1 和 L5（Test）已有基础。盘点现有工具后，根据待核对项决定哪些能力需要补充，哪些可以复用已有工具覆盖。</span></section></li><li style="margin-bottom:7px;font-size:14px;color:#4d4f46;list-style-type:disc;text-align:justify;line-height:1.85;"><section><span leaf="">从最小试点开始：用一个仓库和一类任务跑通闭环，用交付时间、首轮通过率和越界修改次数判断效果。</span></section></li></ul>
+  </section>
+</section>
+
+<p style="margin:26px 0 12px;font-size:15px;font-weight:800;color:#23251d;line-height:1.5;border-left:4px solid #1e1f23;padding-left:12px;">
+  <span leaf=""><span leaf="">下一篇：把目标交接变成版本化产物</span></span>
+</p>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">下一篇进入 L2——产物链路。从 Intent 到 Evidence，每个产物的 schema 是什么，它们之间怎么触发交接和返工，以及怎么在不新建系统的前提下开始使用产物链路。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="display:flex;align-items:center;gap:14px;">
+      <section style="text-align:center;flex-shrink:0;">
+        <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">08</span></p>
+        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+      </section>
+      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <section>
+        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">参考与系列导航</span></p>
+        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">APPENDIX</span></p>
+      </section>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">本篇的七层划分参考 </span><span style="color:#ed7b2f;border-bottom:1px solid #ed7b2f;font-weight:600;"><span leaf="">Anthropic：The AI-Native SDLC playbook</span></span><span leaf=""> 与 </span><span style="color:#ed7b2f;border-bottom:1px solid #ed7b2f;font-weight:600;"><span leaf="">OpenAI：Harness engineering</span></span><span leaf=""> 的公开实践。能力层、职责映射和试点清单是本系列用于组织讨论的参考模型，不是对某家产品能力的承诺。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="background:#eeefe9;border-radius:0 6px 6px 0;border-left:4px solid #ed7b2f;padding:14px 18px;">
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.9;color:#4d4f46;text-align:justify;"><strong style="color:#23251d;"><span leaf="">系列导航</span></strong><span leaf=""> </span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 00 篇：AI时代下研发的瓶颈</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><strong style="color:#23251d;"><span leaf="">第 01 篇：7 层架构——AI Native 研发平台的骨架（本篇）</span></strong></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 03 篇：上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 05 篇：持续验证——从 Test 到 Eval 到 Evidence</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 06 篇：治理与边界——Agent 能做什么，不能做什么</span></p><p style="margin:0 0 5px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 07 篇：生产闭环——线上数据怎么反馈回研发流程</span></p><p style="margin:0 0 0px;padding-left:15px;text-indent:-9px;font-size:13.5px;line-height:1.85;color:#4d4f46;text-align:justify;"><span style="color:#ed7b2f;font-weight:800;"><span leaf="">·</span></span><span leaf="">第 08 篇：落地方案——从 0 到 1 搭建 AI Native 研发平台</span></p>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="background:#eeefe9;border:1px solid #bfc1b7;border-radius:6px;overflow:hidden;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <section style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <p style="margin:0;font-size:13px;line-height:1.7;color:#23251d;font-weight:700;"><span leaf="">七层各司其职，缺口比工具选型更值得先看。</span></p>
+      <span style="font-size:10px;color:#65675e;font-weight:800;letter-spacing:2px;"><span leaf="">TAKEAWAY</span></span>
+    </section>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="margin:0;font-size:14px;line-height:1.9;text-align:justify;color:#4d4f46;">
+      <span leaf="">我是 QBorfy，热衷于分享 AI 工程实践与落地干货。如果这篇对你有帮助，欢迎关注这个系列，我们从第 0 篇一路拆到第 8 篇。</span>
+    </p>
+  </section>
+</section>
+
+<section style="margin-top:24px;">
+  <section style="background:#fdfdf8;border:1px solid #bfc1b7;border-radius:6px;padding:22px 16px;text-align:center;font-family:'IBM Plex Sans',-apple-system,system-ui,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+    <p style="font-size:13px;font-weight:700;color:#23251d;line-height:1.6;margin:0 0 14px;"><span leaf="">如果你觉得今天这篇有收获，欢迎点赞、在看、转发三连，我们下篇见</span></p>
+    <section style="display:flex;justify-content:center;gap:18px;margin-bottom:14px;flex-wrap:wrap;">
+      <section style="text-align:center;color:#4d4f46;">
+        <section style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;background:#eeefe9;border-radius:6px;border:1px solid #bfc1b7;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+        </section>
+        <span style="font-size:11px;font-weight:600;"><span leaf="">赞</span></span>
+      </section>
+      <section style="text-align:center;color:#4d4f46;">
+        <section style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;background:#eeefe9;border-radius:6px;border:1px solid #bfc1b7;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path></svg>
+        </section>
+        <span style="font-size:11px;font-weight:600;"><span leaf="">在看</span></span>
+      </section>
+      <section style="text-align:center;color:#23251d;">
+        <section style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;background:#d4c9b8;border-radius:6px;border:1px solid #b17816;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#23251d" stroke-width="1.8" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </section>
+        <span style="font-size:11px;font-weight:700;"><span leaf="">收藏</span></span>
+      </section>
+    </section>
+    <p style="line-height:1.6;font-size:10px;color:#9ea096;letter-spacing:2px;margin:0;font-weight:500;"><span leaf="">QBORFY · AI NATIVE SDLC</span></p>
+  </section>
+</section>
+
+</section>
+
+<p style="display:none;">
+  <mp-style-type data-value="3"></mp-style-type>
+</p>
