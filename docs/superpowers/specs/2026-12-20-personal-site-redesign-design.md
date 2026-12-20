@@ -51,7 +51,7 @@ qiubohong.github.io/
 │   │   ├── config/            # profile.ts / projects.ts / series.ts / theme.ts / now.md
 │   │   ├── content.config.ts  # 读取 ../source/source/_posts
 │   │   ├── lib/               # 纯函数：路径映射、统计、命令解析等（可单测）
-│   │   ├── plugins/           # remark/rehype 插件：diagramsnet、pullquote、mermaid 标记
+│   │   ├── plugins/           # remark/rehype 插件：diagramsnet、mindmap、mermaid、未知标签
 │   │   ├── styles/            # tokens.css + 四个场景主题 theme-{tech,minimal,journal,terminal}.css
 │   │   ├── components/        # Hero、ProjectCard、Heatmap、CommandPalette、SeriesProgress、TimeCapsule …
 │   │   ├── layouts/           # BaseLayout + 四个场景 Layout
@@ -161,18 +161,19 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 
 ### 5.1 内容集合
 
-- `content.config.ts` 使用 glob loader，读取 `../source/source/_posts/**/*.md`。**收录范围与 Hexo 完全一致**：跳过 `_` 开头的文件和目录，以及 Hexo 的 `skip_render` 规则；最终以 URL 对比测试为准。
-- frontmatter schema（zod，宽松模式）：
-  - `title`：string，必填
-  - `date`：日期，必填，解析失败时**中断构建**并报出文件路径
-  - `tags`：string 或 string[]，统一转成数组，可选
-  - `toc`：boolean，可选
-  - `top`：number，可选
-  - `permalink`：string，可选
-  - `capsule`：boolean 或 string，可选
-  - 其他字段原样透传
-- 带 `hide` 标签的文章：仍然生成文章页，但不出现在首页、分页列表、归档、RSS、热力图统计中；可以被 sitemap 收录；不建立搜索索引。
-- `_posts/` 下的非 Markdown 资源（图片、pptx 等）按 Hexo 现在的行为原样复制到对应路径，由对比测试保证一致。
+- `content.config.ts` 使用 glob loader，读取 `../source/source/_posts/**/*.md`，跳过 `.` 开头的文件和目录（例如 `ailearn/.workbuddy/`，与 Hexo 一致）。最终收录范围以 URL 对比测试为准。
+- frontmatter 不做严格 schema 校验，原始数据交给 `lib/frontmatter.ts` 统一规范化（实测 413 篇中 59 篇没有 frontmatter、58 篇缺 `date`、54 篇缺 `title`，Hexo 对这些都是静默兜底）：
+  - `date`，按顺序取值：
+    1. frontmatter 中可以解析的日期。不带时区的时间一律按 `Asia/Shanghai` 解释，与 Hexo 使用系统时区的行为一致。js-yaml 会把 `2024-04-06 15:00:00` 当作 UTC 解析，这里要做校正。
+    2. 只写了年份（如 `date: 2025`）时，按当年 1 月 1 日 00:00 处理。
+    3. 缺失，或是无法解析的占位符（如 `2026-12-{日期}`）时，用该文件在 git 中首次提交的时间；如果文件尚未提交，用文件修改时间。这两种情况都记一条警告。
+    4. 只有当以上全部拿不到时，才**中断构建**。
+  - `title`：取 frontmatter 中的值；没有时取正文第一个 `# ` 标题；仍然没有时取文件名。从后两处取值时记警告。
+  - `tags`：字符串转为单元素数组；数组中的非字符串元素用 `String()` 转换（与 Hexo 行为一致，会产生 `[object Object]` → `object-Object` 这类标签）。
+  - `toc`：boolean；`top`：number；`permalink`：string；`capsule`：boolean 或 string。均为可选。
+  - 其他字段原样透传。
+- **不进入列表的文章**（`listed = false`），满足任一条件即可：带 `hide` 标签，或没有 frontmatter。这类文章仍然生成文章页、标签页，也会被 sitemap 收录；但不出现在首页、分页列表、归档、RSS、热力图统计中，也不建立搜索索引。
+- `_posts/` 下的非 Markdown 文件（png、pptx、slide 等）**不输出**。实测 Hexo 也不输出这些文件。
 - 文章中引用的 `/assets/...` 路径不变。`source/source/assets/` 的同步方式改为：新站只把其中的文件**新增或覆盖**到根目录 `assets/`，从不删除；构建时检查文章引用的 `/assets/` 文件是否存在。
 
 ### 5.2 Markdown 扩展
@@ -182,8 +183,9 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 | 代码块 | Shiki 在构建时高亮，有行号和复制按钮 | 复制失败时提示用户手动选择复制 |
 | ` ```mermaid ` | 自定义 remark 插件把它标记为 `<pre class="mermaid">`，只在用到它的页面动态加载 mermaid，配色跟随当前场景风格 | 渲染失败时保留原始代码块 |
 | `{% diagramsnet path %}` | 自定义 remark 插件，参数格式与 hexo-diagrams-net 保持一致，转换为 draw.io viewer 嵌入，同时保留指向 `.drawio` 文件的链接 | 参数解析失败时报警告，并输出原始文本 |
-| `{% pullquote %}…{% endpullquote %}` | 自定义 remark 插件，转换为 `<blockquote class="pullquote">` | — |
-| `$…$` / `$$…$$` | `remark-math` + `rehype-katex`，只在用到公式的页面引入 KaTeX CSS | — |
+| `{% pullquote mindmap mindmap-md %}…{% endpullquote %}` | 实际用途是 hexo-simple-mindmap 脑图（4 处）。自定义 remark 插件把中间的列表包进 `<div class="mindmap">`，由客户端用 markmap 渲染成脑图 | 脚本未加载时显示为普通嵌套列表 |
+| `$$…$$` | `remark-math`（关闭单个 `$` 的行内公式，避免金融类文章里的美元符号被误识别）+ `rehype-katex`，只在用到公式的页面引入 KaTeX CSS | — |
+| 单个换行 | `remark-breaks`，与 hexo-renderer-marked 默认的 `breaks: true` 一致 | — |
 | 其他不认识的 `{% %}` | 原样输出并报警告 | — |
 | 外部链接 | 自动加上 `target="_blank" rel="noopener"`（与 Hexo `external_link: true` 一致） | — |
 
@@ -207,22 +209,31 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 
 | 类型 | 示例 | 行为 |
 |---|---|---|
-| 致命错误（中断构建或同步） | frontmatter 日期无法解析；两篇文章生成相同 URL；sync 要写入保护目录；URL 对比测试发现旧链接缺失 | 退出码非 0，输出文件路径和原因 |
-| 警告（写入 `site/build-report.txt`，位于 dist 之外，不会被同步） | 内链或图片失效（包括 49 处 `/posts/...` 和 45 处 `/2026/...` 形式的历史链接）；不认识的 `{% %}` 标签；diagramsnet 参数异常 | 继续构建，最后汇总条数 |
+| 致命错误（中断构建或同步） | frontmatter YAML 语法错误；日期按 5.1 的全部兜底规则都拿不到；两篇文章生成相同 URL；sync 要写入保护目录；URL 对比测试发现旧文章或旧标签链接缺失 | 退出码非 0，输出文件路径和原因 |
+| 警告（写入 `site/build-report.txt`，位于 dist 之外，不会被同步） | 日期或标题走了兜底规则；内链或图片失效（包括 49 处 `/posts/...` 和 45 处 `/2026/...` 形式的历史链接）；不认识的 `{% %}` 标签；diagramsnet 引用的文件不存在 | 继续构建，最后汇总条数 |
 | 运行时降级 | mermaid 渲染失败；Pagefind 索引加载失败；不支持 View Transitions；开启了 reduced-motion | 见 5.2 和 4.3：⌘K 退回到标题匹配（基于构建时内联的标题清单），动画关闭 |
 
 ### 6.2 测试
 
 - **单元测试（Vitest）**，放在 `site/tests/unit/`：
   - `lib/permalink`：普通路径、子目录、frontmatter `permalink` 覆盖、中文文件名
-  - `lib/frontmatter`：`tags` 为字符串或数组、缺少日期、日期格式非法
-  - `plugins/diagramsnet`、`plugins/pullquote`、`plugins/mermaid`：输入 Markdown 片段，对比输出 HTML 快照
+  - `lib/frontmatter`、`lib/dates`：`tags` 为字符串、数组或含对象；日期的各类格式与兜底链；标题兜底；`listed` 判定
+  - `plugins/diagramsnet`、`plugins/mindmap`、`plugins/mermaid`、`plugins/unknown-tags`：输入 Markdown 片段，断言输出 HTML
   - `lib/stats`：热力图分桶、字数统计（排除代码块）、写作年数
   - `lib/command`：每个命令解析正确、未知命令的处理、空输入
   - `lib/series`：排序、上一篇/下一篇的边界情况
   - `lib/capsule`：刚好 2 年的边界、`capsule` 为 false 或字符串
   - `scripts/sync`：保护目录拦截、按 manifest 计算增删、首次同步不删除任何文件
-- **URL 对比测试**（`site/tests/url-parity.test.ts`）：新站 `dist/` 中的文章 URL 集合必须**包含**现有 `baidusitemap.xml` 的 353 条 URL，以及当前根目录下所有 Hexo 生成的文章 html 路径（用 `content.json` 和文件扫描交叉确认），并检查 `page/`、`tags/`、`archives/` 的路径结构。只要缺一条，测试就失败。
+- **URL 对比测试**（`site/tests/url-parity.test.ts`）：
+  - 切换前，先用脚本把当前根目录的 Hexo 产物冻结成基线文件 `site/tests/fixtures/legacy-urls.json`。切换后根目录会被新站覆盖，因此测试只依赖这份基线。
+  - **必须通过的检查**（缺一条就失败）：
+    - 基线中所有“有对应 md 源文件”的文章 URL（实测 352 条）都要出现在 `dist/` 中
+    - `baidusitemap.xml` 中的全部 URL 都要出现在 `dist/` 中
+    - 所有标签页 `tags/{slug}/index.html` 都要出现在 `dist/` 中
+  - **只报告、不失败的检查**：
+    - `archives/`、`page/` 下的分页路径（只含隐藏文章的月份、`archives/1970/` 这类错误归档会消失）
+    - 基线中没有 md 源文件的孤立文章页（实测 1 条：`study/promise-face.html`）。这类文件由 sync 保留，不会被删除
+- 标签 slug 规则与 hexo-util `slugize` 一致：空白和特殊字符替换为 `-`，连续的 `-` 合并为一个，去掉首尾的 `-`，大小写保持不变。
 - **端到端测试（Playwright）**，放在 `site/tests/e2e/`：
   - 首页、文章页（mermaid、数学公式、diagramsnet 各选一篇）、专栏页、关于页、Now 页、404 页都能正常渲染
   - ⌘K 能打开，搜索“harness”能命中并跳转，`cd ailearn` 能跳转
@@ -236,7 +247,7 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 1. **并行开发**：新站只构建到 `site/dist/`，Hexo 流程继续可用，两边互不影响。
 2. **上线前检查**：单元测试、URL 对比测试、端到端测试全部通过，并人工抽查各场景页面。
 3. **首次切换**：执行 `scripts/deploy.sh`，sync 首次只写不删，生成 manifest，然后提交（单独一个 commit）并部署。
-4. **清理（观察一周后，单独提交）**：删除 `source/` 下的 Hexo 配置、`themes/yilia-plus`、`db.json`，以及根目录的旧主题产物（`main.*.js/css`、`mobile.*.js`、`slider.*.js`、`css/`、`js/`、`fonts/`、`fancybox/`、`live2d_models/`、`plugins/`、`lib/`、`gitment/`、`search/`、`search.xml`、`content.json`、`test.html`、`2017/`、`2019/` 等）。删除前逐个确认不被子站或文章引用。同时轮换泄露的 token，删除 `depoly1.sh`。
+4. **清理（观察一周后，单独提交）**：删除 `source/` 下的 Hexo 配置、`themes/yilia-plus`、`db.json`，以及根目录的旧主题产物（`main.*.js/css`、`mobile.*.js`、`slider.*.js`、`css/`、`js/`、`fonts/`、`fancybox/`、`live2d_models/`、`plugins/`、`lib/`、`gitment/`、`search/`、`search.xml`、`content.json`、`test.html` 等）。`2017/`、`2019/` 是更早的日期格式旧链接，**保留不删**。删除前逐个确认不被子站或文章引用。同时轮换泄露的 token，删除 `depoly1.sh`。
    - 文章源 `source/source/_posts/` 和 `source/source/assets/` 保留在原位，不移动。
 5. **回滚**：`git revert` 掉首次切换的 commit 并重新部署，即可回到 Hexo 产物。
 
@@ -251,4 +262,14 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 
 - **霞鹜文楷体积**：完整字体约 10MB+，需要按页面子集化或使用 CDN 分片版本；具体选型放在实现计划中给出。
 - **Pagefind 中文分词**：Pagefind 默认支持中文，但效果需要实测；如果命中率不理想，退回到构建时生成“标题 + 摘要 + 标签”的 JSON，客户端用 fuse.js 做模糊匹配。
-- **非 Markdown 资源的复制行为**：需要先确认 Hexo 对 `_posts/` 下 pptx、png 等文件的实际产出，新站对齐，由 URL 对比测试兜底。
+- **Astro 版本**：锁定 `astro@5.18.x`。目前最新的是 7.x，升级作为后续独立任务。
+- **git 首次提交时间**：浅克隆（如 CI 中的 `--depth 1`）下拿到的时间不准，部署必须基于完整历史。读取 git 输出时要加 `-c core.quotePath=false`，否则中文路径会被转义。
+
+## 10. 实现计划拆分
+
+按以下 4 个计划依次实施，每个计划完成后都可以独立验证：
+
+1. 内容管线与 URL 一致性：搭建 Astro、读取并规范化内容、实现 Markdown 扩展、生成朴素页面、URL 对比测试、失效链接检查
+2. 视觉与页面：设计令牌、四种场景布局、首页、文章页、专栏页、关于页、Now 页、RSS 与 sitemap
+3. 标志性交互：⌘K 命令面板、写作热力图、页面切换动画、专栏进度、时间胶囊、终端彩蛋、mermaid 与 markmap 的客户端渲染
+4. 同步、部署与上线：sync 脚本、`deploy.sh`、端到端测试、Lighthouse 检查、上线切换
