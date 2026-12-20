@@ -213,7 +213,8 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 | 语法 | 实现 | 降级 |
 |---|---|---|
 | 代码块 | Shiki 在构建时高亮，有行号和复制按钮 | 复制失败时提示用户手动选择复制 |
-| ` ```mermaid ` | 自定义 remark 插件把它标记为 `<pre class="mermaid">`，只在用到它的页面动态加载 mermaid，配色跟随当前场景风格 | 渲染失败时保留原始代码块 |
+| ` ```mermaid ` | 自定义 remark 插件把它标记为 `<pre class="mermaid">`，只在用到它的页面动态加载 mermaid，配色跟随当前场景风格。**这是图表的兜底层**，268 段全部保证可见 | 渲染失败时保留原始代码块 |
+| `{% archify <id> %}` | 可交互图表与概念讲解，见 5.5 | 找不到图表数据时报警告；紧跟其后的 mermaid 代码块照常渲染 |
 | `{% diagramsnet path %}` | 自定义 remark 插件，参数格式与 hexo-diagrams-net 保持一致，转换为 draw.io viewer 嵌入，同时保留指向 `.drawio` 文件的链接 | 参数解析失败时报警告，并输出原始文本 |
 | `{% pullquote mindmap mindmap-md %}…{% endpullquote %}` | 实际用途是 hexo-simple-mindmap 脑图（4 处）。自定义 remark 插件把中间的列表包进 `<div class="mindmap">`，由客户端用 markmap 渲染成脑图 | 脚本未加载时显示为普通嵌套列表 |
 | `$$…$$` | `remark-math`（关闭单个 `$` 的行内公式，避免金融类文章里的美元符号被误识别）+ `rehype-katex`，只在用到公式的页面引入 KaTeX CSS | — |
@@ -234,6 +235,44 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 - `projects.ts`：`[{ key: 'ailearn', name: 'AI 从零开始', href: '/series/ailearn/', … }, { key: 'fullstack', name: '全栈学习手册', href: '/fedlearn/', … }]`
 - `series.ts`：专栏 key、显示名称、对应的目录前缀、排序方式（`filename` 或 `date`），初始包含 ailearn、finlearn、today、study、face100、lowcode、framework、ideas、share、translate、ainews、today_2024、wx、money。
 - `now.md`：Now 页的 Markdown。
+
+### 5.5 Archify 可交互图表（两层方案）
+
+**它是什么**：Archify（tt-a1i/archify，Apache-2.0）是给 AI 助手用的作图 Skill，已按项目级安装到 `.codebuddy/skills/archify` 和 `.agents/skills/archify`（Cursor 与通用目录共用），`doctor` 检查通过。流程是：AI 助手读懂内容，写出一份带类型的图表数据（JSON），或者写一份 `.archify.md` 概念讲解稿；再由 CLI **确定性地**校验、布局、渲染，**这一步不需要 AI、不需要联网**。支持 10 种图表：`architecture`、`workflow`、`sequence`、`dataflow`、`lifecycle`、`erd`、`class`、`tree`、`timeline`、`waterfall`，以及一页式概念讲解（explainer）。交互包括点击聚焦、追踪上下游、高亮路径，支持深浅主题和中文。
+
+**它不是什么**：不是能把 Mermaid 原样转过去的转换器，每张图都要 AI 理解后重写；也不是网站运行时的渲染库。所以采用两层方案：
+
+| 层 | 负责 | 覆盖范围 |
+|---|---|---|
+| 兜底层 | mermaid 客户端渲染（5.2） | 全部 268 段 mermaid，原样保留在文章里 |
+| 增强层 | Archify 可交互图表和概念讲解 | 新写的概念讲解；逐步迁移的高价值旧图，优先 `ailearn` 系列 |
+
+**写作约定**
+- 图表数据放在 `source/source/_archify/<专栏>/<名称>.<类型>.json`，概念讲解稿放在 `source/source/_archify/<专栏>/<名称>.archify.md`。`_` 开头的目录 Hexo 和新站都不会把它当文章。
+- 文章中单独一段写 `{% archify ailearn/harness-loop %}`，类型由文件名后缀决定。
+- 迁移旧图时，**原 mermaid 代码块保留，紧贴在标签下一段**。增强层渲染成功时，这段 mermaid 折叠成“查看 Mermaid 源”；找不到图表数据时，照常作为图表显示。
+- 生成图表数据：在 AI 助手里调用 archify Skill，给它文章段落或 mermaid 源码，用 `--locale zh-CN`。生成后执行 `archify preview` 人工核对，确认无误再提交。**未经人工核对的图表数据不允许提交**，由 PR 描述清单和抽查保证，不靠工具。
+
+**构建方式**（`site/src/integrations/archify.ts`）
+- 构建开始时扫描 `_archify/`，对每份图表数据执行 `archify validate`，失败就**中断构建**。然后生成三样东西：
+  - 可交互页面 `dist/diagrams/<id>.html`，用 `finalize` 命令
+  - 浅色和深色两张静态海报 `dist/diagrams/<id>-light.svg`、`<id>-dark.svg`，用 `export-svg --theme both` 命令
+- **缓存**：以“图表数据内容 + Archify 版本 + 风格预设”的 sha256 作为键，产物缓存在 `site/.archify-cache/`，没有变化就跳过。实测单张图渲染约 1 秒，几十张图不缓存也能接受，缓存是为了以后图多了也不变慢。
+- CLI 路径固定为 `../.codebuddy/skills/archify/bin/archify.mjs`，要求 Node ≥ 18。找不到 CLI 时：已有缓存就用缓存产物并报警告；没有缓存则**中断构建**，避免线上页面引用不存在的图表。
+
+**页面呈现**（性能是硬约束）
+- 实测单个可交互页面 1.2MB（gzip 后 318KB），单张海报 218KB（gzip 后 114KB，内嵌了字体），**不能直接放进正文**。
+- 正文里放一个 `<figure>`，内含 `<picture>`：根据当前浅色或深色主题选择对应海报，`loading="lazy"`，并写明宽高，避免布局跳动。下方放一个“交互查看”按钮。
+- 点击按钮后打开 `<dialog>`，此时才把 `iframe src` 设为 `/diagrams/<id>.html`。关闭对话框时清空 `src`，释放内存。
+- 没有 JS 时，按钮是指向 `/diagrams/<id>.html` 的普通链接，在新标签页打开。
+- 打开对话框的动画用 4.5 的动效预设，iframe 内部不做任何动效。
+
+**风格对应**：A 极简场景（文章页）默认用 `editorial` 预设，D 手账场景（关于、Now）用 `notebook` 预设。预设名以 `archify export-svg --help` 的实际输出为准，也可以在图表数据里单独指定。
+
+**测试**
+- `remark-archify` 插件的单元测试：标签解析；图表数据存在或不存在时的输出；紧跟的 mermaid 代码块被折叠；不在 `_archify/` 下的路径（如 `../`）被拒绝。
+- 构建集成测试：用 Archify 自带的一份示例数据跑一次完整流程，断言 `dist/diagrams/` 下产出 HTML 和两张 SVG；修改数据后缓存失效，不修改则命中缓存。
+- 端到端测试：打开一篇带 Archify 图的文章，点击“交互查看”，iframe 加载完成；首屏网络请求中**不包含** `/diagrams/*.html`。
 
 ## 6. 出错处理与测试
 
@@ -297,13 +336,15 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 - **Pagefind 中文分词**：Pagefind 默认支持中文，但效果需要实测；如果命中率不理想，退回到构建时生成“标题 + 摘要 + 标签”的 JSON，客户端用 fuse.js 做模糊匹配。
 - **Astro 版本**：锁定 `astro@5.18.x`。目前最新的是 7.x，升级作为后续独立任务。
 - **git 首次提交时间**：浅克隆（如 CI 中的 `--depth 1`）下拿到的时间不准，部署必须基于完整历史。读取 git 输出时要加 `-c core.quotePath=false`（否则中文路径会被转义）和 `--no-renames`（否则移动过的文章拿不到时间）。
+- **Archify 的维护和安全**：它以 Skill 形式运行，拥有 AI 助手的全部权限。安装时 GitHub 安全评估因请求限流被跳过，所以升级前要先查看差异。构建只调用本地 CLI 的 `validate`、`finalize`、`export-svg` 三个命令，不调用任何需要联网或 AI 的子命令。版本以 `skills-lock.json` 中记录的 commit 为准。
 - **anime.js 版本变动**：v4 到 v5 的 API 有变化，网上的示例很多还是旧版本写法。对策：精确锁定版本，计划 2 先写导出名称的冒烟测试，并且所有调用都收在 `src/motion/` 里。
 
 ## 10. 实现计划拆分
 
-按以下 4 个计划依次实施，每个计划完成后都可以独立验证：
+按以下计划依次实施，每个计划完成后都可以独立验证：
 
 1. 内容管线与 URL 一致性：搭建 Astro、读取并规范化内容、实现 Markdown 扩展、生成朴素页面（含标签和归档分页）、URL 与元数据对比测试、失效链接检查
 2. 视觉、页面与动效基础：设计令牌、四种场景布局、`src/motion/` 动效模块与各场景预设、首页、文章页、专栏页、关于页、Now 页、RSS 与 sitemap
-3. 标志性交互：⌘K 命令面板、写作热力图、页面切换动画、专栏进度、时间胶囊、终端彩蛋、mermaid 与 markmap 的客户端渲染。这些交互的动效都调用计划 2 的预设
+3. 标志性交互与图表：⌘K 命令面板、写作热力图、页面切换动画、专栏进度、时间胶囊、终端彩蛋、mermaid 与 markmap 的客户端渲染、Archify 构建集成与 `{% archify %}` 插件（5.5）。这些交互的动效都调用计划 2 的预设
+5. 图表迁移（内容工作，可与计划 3 之后的工作并行）：用 archify Skill 把 `ailearn` 系列中结构复杂的 mermaid 图逐篇迁移为 Archify 图表，每篇单独提交，人工核对后合并。每批迁移前先列出清单给用户确认
 4. 同步、部署与上线：sync 脚本、`deploy.sh`、端到端测试、Lighthouse 检查（含动效性能预算）、上线切换
