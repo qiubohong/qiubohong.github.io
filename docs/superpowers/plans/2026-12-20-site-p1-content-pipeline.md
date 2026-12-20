@@ -71,6 +71,7 @@ site/
 约定：
 - 所有命令都在 `site/` 目录下执行（`cd site`），除非另有说明。`src/lib/paths.ts` 依赖 `process.cwd()` 就是 `site/`。
 - 提交时**只 add 明确列出的路径**。工作区里本来就有用户未提交的改动（如 `source/db.json`），不要用 `git add -A` 或 `git add .`。
+- **暂存区里有用户自己暂存的文件**（2026-12-20 时约 7096 个：新文章、Skill 安装文件、`skills-lock.json`）。所以每次提交都要写成 `git commit -m "…" -- <路径>`，只提交列出的路径，其余暂存内容保持原样。提交后用 `git --no-pager show --stat HEAD` 核对，只能包含本任务的文件；多出任何文件，立即 `git reset --soft HEAD~1`，再按路径重新提交。
 
 ## 执行分组（子代理模式）
 
@@ -246,7 +247,7 @@ site/.astro
 ```bash
 cd ..
 git add .gitignore site/package.json site/pnpm-lock.yaml site/tsconfig.json site/vitest.config.ts site/astro.config.mjs site/src/pages
-git commit -m "feat(site): 初始化 Astro 项目并验证 preserve 输出格式"
+git commit -m "feat(site): 初始化 Astro 项目并验证 preserve 输出格式" -- .gitignore site/package.json site/pnpm-lock.yaml site/tsconfig.json site/vitest.config.ts site/astro.config.mjs site/src/pages
 ```
 
 ---
@@ -509,7 +510,7 @@ Expected（基于 2026-12-20 的实测数据）：`posts` 约 353（352 篇目�
 ```bash
 cd ..
 git add site/scripts/lib/walk.mjs site/scripts/lib/legacy.mjs site/scripts/snapshot-legacy-urls.mjs site/tests/unit/legacy.test.ts site/tests/fixtures/legacy-urls.json
-git commit -m "test(site): 冻结旧站 URL 基线 legacy-urls.json"
+git commit -m "test(site): 冻结旧站 URL 基线 legacy-urls.json" -- site/scripts/lib/walk.mjs site/scripts/lib/legacy.mjs site/scripts/snapshot-legacy-urls.mjs site/tests/unit/legacy.test.ts site/tests/fixtures/legacy-urls.json
 ```
 
 ---
@@ -676,7 +677,7 @@ Expected：7 个测试全部 PASS。
 ```bash
 cd ..
 git add site/src/lib/paths.ts site/src/lib/report.ts site/tests/unit/report.test.ts site/tests/unit/paths.test.ts
-git commit -m "feat(site): 增加路径常量与构建警告收集"
+git commit -m "feat(site): 增加路径常量与构建警告收集" -- site/src/lib/paths.ts site/src/lib/report.ts site/tests/unit/report.test.ts site/tests/unit/paths.test.ts
 ```
 
 ---
@@ -830,7 +831,7 @@ Expected：全部 PASS。如果“幂等”测试失败，说明旧站存在当�
 ```bash
 cd ..
 git add site/src/lib/slugize.ts site/src/lib/tags.ts site/tests/unit/slugize.test.ts site/tests/unit/tags.test.ts
-git commit -m "feat(site): 标签 slug（兼容 hexo-util）与分组"
+git commit -m "feat(site): 标签 slug（兼容 hexo-util）与分组" -- site/src/lib/slugize.ts site/src/lib/tags.ts site/tests/unit/slugize.test.ts site/tests/unit/tags.test.ts
 ```
 
 ---
@@ -1004,7 +1005,7 @@ Expected：全部 PASS。
 ```bash
 cd ..
 git add site/src/lib/dates.ts site/tests/unit/dates.test.ts
-git commit -m "feat(site): frontmatter 日期解析与兜底链（Asia/Shanghai）"
+git commit -m "feat(site): frontmatter 日期解析与兜底链（Asia/Shanghai）" -- site/src/lib/dates.ts site/tests/unit/dates.test.ts
 ```
 
 ---
@@ -1123,7 +1124,7 @@ Expected：5 个测试全部 PASS。
 ```bash
 cd ..
 git add site/src/lib/git-dates.ts site/tests/unit/git-dates.test.ts
-git commit -m "feat(site): 读取文章的 git 首次提交时间"
+git commit -m "feat(site): 读取文章的 git 首次提交时间" -- site/src/lib/git-dates.ts site/tests/unit/git-dates.test.ts
 ```
 
 ---
@@ -1248,7 +1249,7 @@ Expected：全部 PASS。
 ```bash
 cd ..
 git add site/src/lib/permalink.ts site/tests/unit/permalink.test.ts
-git commit -m "feat(site): 文章 URL 生成与冲突检查"
+git commit -m "feat(site): 文章 URL 生成与冲突检查" -- site/src/lib/permalink.ts site/tests/unit/permalink.test.ts
 ```
 
 ---
@@ -1470,7 +1471,7 @@ Expected：全部 PASS。
 ```bash
 cd ..
 git add site/src/lib/frontmatter.ts site/tests/unit/frontmatter.test.ts
-git commit -m "feat(site): 文章元数据规范化（标题、标签兜底，listed 判定）"
+git commit -m "feat(site): 文章元数据规范化（标题、标签兜底，listed 判定）" -- site/src/lib/frontmatter.ts site/tests/unit/frontmatter.test.ts
 ```
 
 ---
@@ -1585,7 +1586,7 @@ Expected：全部 PASS。
 ```bash
 cd ..
 git add site/src/lib/archive.ts site/tests/unit/archive.test.ts
-git commit -m "feat(site): 归档按月分组与分页"
+git commit -m "feat(site): 归档按月分组与分页" -- site/src/lib/archive.ts site/tests/unit/archive.test.ts
 ```
 
 ---
@@ -1715,7 +1716,7 @@ Expected：全部 PASS。
 ```bash
 cd ..
 git add site/src/plugins/html.ts site/src/plugins/hexo-tag.ts site/tests/helpers/md.ts site/tests/unit/hexo-tag.test.ts
-git commit -m "feat(site): Hexo 标签解析与 Markdown 测试辅助函数"
+git commit -m "feat(site): Hexo 标签解析与 Markdown 测试辅助函数" -- site/src/plugins/html.ts site/src/plugins/hexo-tag.ts site/tests/helpers/md.ts site/tests/unit/hexo-tag.test.ts
 ```
 
 ---
@@ -1787,7 +1788,7 @@ Expected：2 个测试 PASS。
 ```bash
 cd ..
 git add site/src/plugins/remark-mermaid.ts site/tests/unit/remark-mermaid.test.ts
-git commit -m "feat(site): mermaid 代码块 remark 插件"
+git commit -m "feat(site): mermaid 代码块 remark 插件" -- site/src/plugins/remark-mermaid.ts site/tests/unit/remark-mermaid.test.ts
 ```
 
 ---
@@ -1939,7 +1940,7 @@ Expected：4 个测试 PASS。
 ```bash
 cd ..
 git add site/src/plugins/remark-diagramsnet.ts site/tests/unit/remark-diagramsnet.test.ts
-git commit -m "feat(site): diagramsnet 标签 remark 插件"
+git commit -m "feat(site): diagramsnet 标签 remark 插件" -- site/src/plugins/remark-diagramsnet.ts site/tests/unit/remark-diagramsnet.test.ts
 ```
 
 ---
@@ -2098,7 +2099,7 @@ Expected：4 个测试 PASS。
 ```bash
 cd ..
 git add site/src/plugins/remark-mindmap.ts site/tests/unit/remark-mindmap.test.ts
-git commit -m "feat(site): pullquote mindmap 标签 remark 插件"
+git commit -m "feat(site): pullquote mindmap 标签 remark 插件" -- site/src/plugins/remark-mindmap.ts site/tests/unit/remark-mindmap.test.ts
 ```
 
 ---
@@ -2195,7 +2196,7 @@ Expected：全部 PASS。
 ```bash
 cd ..
 git add site/src/plugins/remark-unknown-tags.ts site/tests/unit/remark-unknown-tags.test.ts
-git commit -m "feat(site): 未知 Hexo 标签警告插件"
+git commit -m "feat(site): 未知 Hexo 标签警告插件" -- site/src/plugins/remark-unknown-tags.ts site/tests/unit/remark-unknown-tags.test.ts
 ```
 
 ---
@@ -2426,7 +2427,7 @@ Expected：构建成功，`build-report.txt` 已生成。由于冒烟测试页�
 ```bash
 cd ..
 git add site/src/content.config.ts site/src/lib/posts.ts site/src/integrations site/astro.config.mjs
-git commit -m "feat(site): 接入 posts 内容集合、Markdown 插件链与构建报告"
+git commit -m "feat(site): 接入 posts 内容集合、Markdown 插件链与构建报告" -- site/src/content.config.ts site/src/lib/posts.ts site/src/integrations site/astro.config.mjs
 ```
 
 ---
@@ -2783,7 +2784,7 @@ Expected：
 ```bash
 cd ..
 git add site/src/layouts site/src/components site/src/pages
-git commit -m "feat(site): 朴素的文章、标签、归档、分页页面"
+git commit -m "feat(site): 朴素的文章、标签、归档、分页页面" -- site/src/layouts site/src/components site/src/pages
 ```
 
 ---
@@ -2957,7 +2958,7 @@ Expected：最后一行输出 `[check-links] 失效内链 N 处`。报告中应�
 ```bash
 cd ..
 git add site/scripts/lib/links.mjs site/scripts/check-links.mjs site/tests/unit/links.test.ts site/package.json
-git commit -m "feat(site): 构建后检查失效内链并写入报告"
+git commit -m "feat(site): 构建后检查失效内链并写入报告" -- site/scripts/lib/links.mjs site/scripts/check-links.mjs site/tests/unit/links.test.ts site/package.json
 ```
 
 ---
@@ -3162,7 +3163,7 @@ Expected：没有输出。也就是说，除了 `site/` 和用户原有的未提
 
 ```bash
 git add site/src/pages/posts.json.ts site/src/lib/permalink.ts site/tests/fixtures/meta-exceptions.json site/tests/url-parity.test.ts
-git commit -m "test(site): 与旧站的 URL 和元数据对比测试"
+git commit -m "test(site): 与旧站的 URL 和元数据对比测试" -- site/src/pages/posts.json.ts site/src/lib/permalink.ts site/tests/fixtures/meta-exceptions.json site/tests/url-parity.test.ts
 ```
 
 - [ ] **Step 8：向用户汇报**

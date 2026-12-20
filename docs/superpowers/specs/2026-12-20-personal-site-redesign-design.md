@@ -107,13 +107,17 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 
 ### 4.1 设计令牌（`src/config/theme.ts` + `styles/tokens.css`）
 
-- 品牌强调色 `--accent`：**从选定的吉祥物身上取色**，不用 Tailwind 预设的 `#8b5cf6`（taste-skill 规则：颜色取自品牌素材，避免预设紫和霓虹色）。取色方法：对选定吉祥物 SVG 的主体色在 OKLCH 中降低彩度，保证与 A 极简的米白底对比度 ≥ 4.5:1，最终值写入 `src/config/theme.ts`。吉祥物选定之前，开发阶段临时使用墨紫 `#5b4b8a`，选定后只改这一处。
+- 品牌强调色 `--accent`：**从选定的吉祥物身上取色**，不用 Tailwind 预设的 `#8b5cf6`（taste-skill 规则：颜色取自品牌素材，避免预设紫和霓虹色）。取色方法：对选定吉祥物 SVG 的主体色在 OKLCH 中降低彩度，保证与 A 极简的米白底对比度 ≥ 4.5:1，最终值写入 `src/config/theme.ts`。已选定 B2 松鼠，主体色是赤橙（约 `#e98b3e`），它在米白底上对比度不够，所以要压暗。计划 2 实际取色之前，开发阶段临时使用焦橙 `#a4521b`，取色后只改这一处。
 - 字体：
   - 中文正文用霞鹜文楷（LXGW WenKai，按需子集化或从 CDN 加载）。taste-skill 要求衬线类字体须由用户明确要求，你选 A 极简时已满足。
   - 界面中的西文和数字用 Figtree（taste-skill 自带，OFL 许可，本地加载并保留 `OFL.txt`），中文界面文字用系统 sans。
   - 代码用 JetBrains Mono。
 - 间距、圆角、字号阶梯四种风格共用，每种风格只覆盖颜色、背景和字体族变量。
-- 品牌标志：**IP 吉祥物**，由 ip-as-logo Skill 生成，6 张候选在 `docs/brand/ip-logo-candidates/`，待用户选定。选定后转成 SVG（只描边转换，不改造型，候选图上的工具水印不带入），产出 favicon、深浅两个版本，以及给悬停动效用的分层版本。四种风格下自动适配颜色。
+- 品牌标志：**IP 吉祥物，已选定 B2 松鼠**（`docs/brand/ip-logo-candidates/B2.png`）。它由 ip-as-logo Skill 生成：胖脸颊、眯眼，大尾巴绕在背后，主体是赤橙和奶油两色，背景为灰紫。计划 2 中转成 SVG：
+  - 只描边转换，不改造型；候选图右下角生图工具加的“AI生成 WORKBUDDY”水印不带入。
+  - 尾巴、身体、脸、耳朵分成独立图层，导航中悬停探头的动效只动这些图层。
+  - 产出 favicon（32×32 下检查还能认出来）、浅色和深色两个版本。
+  - 正式上线前，建议用 Skill 推荐的模型（如 GPT Image 2）按同样的提示词重新生成一张高清版，作为 SVG 的描边底稿。
 
 ### 4.2 四种场景风格
 
