@@ -53,7 +53,7 @@ qiubohong.github.io/
 │   │   ├── lib/               # 纯函数：路径映射、统计、命令解析等（可单测）
 │   │   ├── plugins/           # remark/rehype 插件：diagramsnet、mindmap、mermaid、未知标签
 │   │   ├── styles/            # tokens.css + 四个场景主题 theme-{tech,minimal,journal,terminal}.css
-│   │   ├── components/        # Hero、ProjectCard、Heatmap、CommandPalette、SeriesProgress、TimeCapsule …
+│   │   ├── components/        # IssueCover、SeriesIndex、Heatmap、CommandPalette、SeriesProgress、TimeCapsule、Mascot …
 │   │   ├── layouts/           # BaseLayout + 四个场景 Layout
 │   │   └── pages/             # 路由（见 3.3）
 │   └── tests/                 # unit / e2e / url-parity
@@ -86,7 +86,7 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 
 | 路径 | 页面 | 场景风格 |
 |---|---|---|
-| `/index.html` | 首页：Hero、项目（2 个）、写作热力图与数据、精选文章、最新文章、Now 卡片 | C 科技感为主，Now/数据卡片用 D 手账风 |
+| `/index.html` | 首页：期刊式 8 个区块（见 4.4） | C 期刊为主，近况区块用 D 手账风 |
 | `/{相对路径}.html` | 文章详情（**旧 URL 原样**） | A 极简 |
 | `/page/{n}/index.html` | 文章分页列表（保留旧路径，每页 10 篇） | A |
 | `/archives/index.html`、`/archives/page/{n}/`、`/archives/{yyyy}/…` | 归档（保留旧路径结构，每页 8 篇） | A |
@@ -107,10 +107,13 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 
 ### 4.1 设计令牌（`src/config/theme.ts` + `styles/tokens.css`）
 
-- 品牌强调色：`--accent: #8b5cf6`（紫），四种风格共用。
-- 字体：中文正文用霞鹜文楷（LXGW WenKai，按需子集化或从 CDN 加载），代码用 JetBrains Mono，界面字体用系统 sans。
+- 品牌强调色 `--accent`：**从选定的吉祥物身上取色**，不用 Tailwind 预设的 `#8b5cf6`（taste-skill 规则：颜色取自品牌素材，避免预设紫和霓虹色）。取色方法：对选定吉祥物 SVG 的主体色在 OKLCH 中降低彩度，保证与 A 极简的米白底对比度 ≥ 4.5:1，最终值写入 `src/config/theme.ts`。吉祥物选定之前，开发阶段临时使用墨紫 `#5b4b8a`，选定后只改这一处。
+- 字体：
+  - 中文正文用霞鹜文楷（LXGW WenKai，按需子集化或从 CDN 加载）。taste-skill 要求衬线类字体须由用户明确要求，你选 A 极简时已满足。
+  - 界面中的西文和数字用 Figtree（taste-skill 自带，OFL 许可，本地加载并保留 `OFL.txt`），中文界面文字用系统 sans。
+  - 代码用 JetBrains Mono。
 - 间距、圆角、字号阶梯四种风格共用，每种风格只覆盖颜色、背景和字体族变量。
-- 品牌标志：Q 字 Logo（SVG），四种风格下自动适配颜色。
+- 品牌标志：**IP 吉祥物**，由 ip-as-logo Skill 生成，6 张候选在 `docs/brand/ip-logo-candidates/`，待用户选定。选定后转成 SVG（只描边转换，不改造型，候选图上的工具水印不带入），产出 favicon、深浅两个版本，以及给悬停动效用的分层版本。四种风格下自动适配颜色。
 
 ### 4.2 四种场景风格
 
@@ -118,10 +121,10 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 |---|---|---|
 | A 极简排版 | 米白底 `#fafaf7`，衬线/楷体正文，正文宽度约 68ch，大量留白 | 文章、列表、归档、标签、专栏 |
 | B 极客终端 | `#0d1117` 底，等宽字体，绿色提示符，光标闪烁 | 404、⌘K 面板、Konami 模式 |
-| C 现代科技 | 深色径向渐变、玻璃卡片、渐变标题、轻微视差 | 首页 Hero、项目区 |
-| D 温暖手账 | `#f5efe3` 纸感底、圆角白卡、下沉阴影、表情符号小标题 | 关于、Now、首页数据卡片、时间胶囊便签 |
+| C 期刊（edition） | 杂志封面式排版：“本期”封面占主导，旁边一列窄的专栏索引，往期沿基线排开；大字号标题配实拍或文章配图，无渐变、无玻璃、无发光 | 首页 |
+| D 温暖手账 | `#f5efe3` 纸感底、圆角白卡、下沉阴影 | 关于、Now、首页近况区块、时间胶囊便签 |
 
-所有风格都要支持 `prefers-reduced-motion`，文字对比度满足 WCAG AA。动效统一按 4.5 节实现。
+C 期刊替代了原来的“现代科技感”（深色渐变、玻璃卡片、渐变标题），后者属于 taste-skill 要避免的通用 AI 风格。所有风格都要支持 `prefers-reduced-motion`，文字对比度满足 WCAG AA。动效统一按 4.5 节实现，界面规则见 4.6 节。
 
 ### 4.3 标志性元素（全部在本期实现）
 
@@ -143,51 +146,77 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
    - 404 页是可交互终端，显示 `command not found: <path>`，支持 `ls`、`cd`、`search <kw>`、`home`，并基于路径相似度推荐最接近的 3 篇文章。
    - 浏览器控制台打印 ASCII 签名和招呼语。
    - 输入 Konami 秘籍（↑↑↓↓←→←→BA）会在当前会话中把全站临时切成 B 终端风，存在 `sessionStorage` 中。
-7. **统一品牌元素**：见 4.1。
+7. **统一品牌元素**：IP 吉祥物与取自吉祥物的强调色，见 4.1。
 
 ### 4.4 页面内容
 
-- **首页**依次为：
-  - Hero：姓名、一句话定位、社交链接
-  - 项目区：「AI 从零开始」链接到 `/series/ailearn/`；「全栈学习手册」链接到 `/fedlearn/`，只改展示名称和描述，子站本身不动
-  - 写作热力图与数据
-  - 精选文章：frontmatter 中有 `top` 的文章，按 `top` 值降序排列，最多 6 篇
-  - 最新文章：最近 6 篇，排除 `hide`
-  - Now 卡片：取 `now.md` 的摘要
+- **首页**按 taste-skill 生成的 edition 叙事顺序，共 8 个区块（导航和页脚不计）：
+  1. **本期封面**：最新一篇（排除 `hide`）作为“本期”，标题和一句话说明放在一起，主操作只有一个：“阅读本期”。左侧是吉祥物，右侧是窄的专栏索引（各专栏名称加最新一篇的链接）；手机上索引折叠到封面下方，保留当前链接。三秒内要让访客知道这是谁的站、可以做什么。
+  2. **AI 从零开始**：整屏展示这个专栏，放课程大纲和最新一讲，链接到 `/series/ailearn/`。
+  3. **全栈学习手册**：换一种距离和版式（比如目录式长列表），链接到 `/fedlearn/`。只改展示名称和描述，子站本身不动。
+  4. **一直在写**：写作热力图与数据（4.3 第 2 条），作为持续记录的证据。
+  5. **精选**：frontmatter 中有 `top` 的文章，按 `top` 值降序，最多 6 篇。只有一篇文章被放大展示，配一段说明为什么值得读。
+  6. **全部文章**：往期可以按封面（配图）或按标题浏览，默认最近 12 篇，下方链接到 `/archives/`。
+  7. **近况**：取 `now.md` 的摘要，D 手账风。
+  8. **联系**：社交链接与订阅（RSS），最后一个标题留足空间，操作紧挨着标题。
+  
+  每个区块回答一个新问题，避免整页重复同一种分栏结构；第 3 个区块起换一次尺度。
 - **文章页**依次为：时间胶囊（满足条件时）→ 标题与元信息（日期、标签、字数、阅读时长）→ 专栏进度（满足条件时）→ 正文 → 目录（`toc: true` 时显示在侧边栏并跟随滚动高亮）→ 打赏二维码 → 上一篇/下一篇。
 - **关于页**：读取 `profile.ts` 和一段 Markdown 自述，D 手账风。
 - **Now 页**：渲染 `src/config/now.md`。
 
 ### 4.5 动效系统（anime.js，参考 animejs.com）
 
-**参考对象**：animejs.com 首页的动效语言，包括网格点阵的交错波纹（stagger grid）、标题按字拆分逐个入场（splitText）、文字乱码揭示（scrambleText）、滚动同步的分段入场（onScroll）、SVG 描线（createDrawable）、可拖拽带弹性回弹的元素（createDraggable + spring），以及每个模块各有一个主题色。
+**参考对象**：animejs.com 首页的动效语言，包括滚动同步（onScroll）、交错（stagger）、SVG 描线（createDrawable）、可拖拽带弹性回弹的元素（createDraggable + spring）、布局重排过渡（Layout）。
+
+**取舍原则（taste-skill）**：动效只用来说明内容本身的变化，比如进度、筛选、状态切换；文字、控件和关键信息不放在动画层里。因此**不做**：首页标题逐字入场、简介乱码揭示、背景点阵波纹、列表和卡片的滚动入场、数字从 0 滚动、装饰性描线。乱码揭示只保留在 B 终端场景（404、Konami），因为那里是彩蛋，不承担阅读。
 
 **技术约束**
-- 依赖 `animejs`，版本**精确锁定**（写计划时为 5.1.0）。计划 2 第一步先写冒烟测试，确认要用的具名导出（`animate`、`createTimeline`、`stagger`、`onScroll`、`splitText`、`scrambleText`、`createDrawable`、`createDraggable`、`createScope`、`spring` 等）都存在，名称以实际版本为准。
+- 依赖 `animejs`，版本**精确锁定**（写计划时为 5.1.0）。计划 2 第一步先写冒烟测试，确认要用的具名导出（`animate`、`createTimeline`、`stagger`、`onScroll`、`scrambleText`、`createDrawable`、`createDraggable`、`createAnimatable`、`createScope`、`spring` 等）都存在，名称以实际版本为准。
 - **只有 `src/motion/` 能 import animejs**。对外只暴露按场景封装好的预设（`motion/presets/*.ts`），页面和组件只调用预设，不直接写动画参数。以后升级 anime.js 只需要改这一个目录。
 - **生命周期**：用 Astro ClientRouter。在 `astro:page-load` 时为当前页创建一个 `createScope({ root, mediaQueries: { reduce: '(prefers-reduced-motion: reduce)' } })`，在 `astro:before-swap` 时调用 `scope.revert()`，防止换页后动画和滚动监听泄漏。
 - **分工**：跨页面的元素过渡（卡片标题飞入文章标题、背景色过渡）交给 View Transitions（CSS）。anime.js 只负责页面内的动效，**不能操作带 `transition:name` 的元素**，避免两段动画叠在一起。
 - **不伤害首屏和阅读**：
   - 内容不能用 CSS 预先隐藏，没有 JS 时必须完整可见。
-  - 首屏元素（Hero 标题、文章标题）只动 `transform`，不从透明度 0 开始，避免闪烁和 LCP 推迟。
+  - 首屏没有入场动画，静止状态就是完整的最终状态。
   - 文章正文（Markdown 渲染区）不加任何动效。
-- **无障碍**：按字拆分的标题保留 `aria-label` 原文；用户开启了 reduced-motion 时，所有预设退化为直接显示最终状态，View Transitions 也通过 CSS 媒体查询关闭。
-- **性能预算**：文章页 anime.js 相关 JS ≤ 15KB（gzip），首页 ≤ 30KB；Lighthouse 目标不变（Performance、Accessibility ≥ 90）。
+- **无障碍**：用户开启了 reduced-motion 时，所有预设直接显示最终状态，View Transitions 也通过 CSS 媒体查询关闭。每个动效都要同时检查静止状态和 reduced-motion 下的表现。
+- **性能预算**：文章页 anime.js 相关 JS ≤ 15KB（gzip），首页 ≤ 20KB；Lighthouse 目标不变（Performance、Accessibility ≥ 90）。
 
-**场景与动效对应**
+**场景与动效对应**（只保留说明变化的动效和彩蛋）
 
-| 场景 | 动效 | anime.js 能力 |
-|---|---|---|
-| C 首页 Hero | 背景点阵从中心向外波纹扩散，鼠标移动时附近点位轻微偏移；标题按字逐个上浮入场；一句话定位用乱码揭示 | `stagger({ grid, from: 'center' })`、`createAnimatable`、`splitText` + `stagger`、`scrambleText` |
-| C 首页项目区 | 两张项目卡随滚动依次入场，卡片边框做 SVG 描线 | `onScroll`、`createDrawable` |
-| C/D 写作热力图 | 进入视口时格子按日期顺序交错点亮；数字从 0 滚动到实际值 | `onScroll` + `stagger`、数值动画 |
-| A 文章页 | 顶部阅读进度条与滚动同步；目录高亮项平滑滑动；代码复制按钮的反馈动画；专栏进度轨道入场描线 | `onScroll` sync、`createAnimatable`、`createDrawable` |
-| A 列表、标签、归档 | 列表项随滚动轻微交错入场（只动 transform）；专栏页按标签筛选时，列表重排有过渡 | `onScroll` + `stagger`、Layout API |
-| D 关于、Now | 手账贴纸可以拖拽并带弹性回弹；手写体下划线描线；时间胶囊便签以弹簧效果落下 | `createDraggable`、`spring`、`createDrawable` |
-| B 404、⌘K、Konami | 404 标题乱码揭示后逐字打出命令提示；⌘K 面板展开和结果列表交错出现；Konami 触发时全站色块按网格翻转切成终端风 | `scrambleText`、`createTimeline`、`stagger({ grid })` |
-| 全局 | 品牌 Q 字 Logo 悬停时 SVG 描线；页面进入时导航按顺序出现 | `createDrawable`、`createTimeline` |
+| 场景 | 动效 | 说明了什么变化 | anime.js 能力 |
+|---|---|---|---|
+| C 首页本期封面 | 悬停或聚焦专栏索引的某一项时，封面切换成该专栏的最新一篇，旧封面沿基线滑出 | “本期”内容换了 | `createTimeline` |
+| C 首页“一直在写” | 热力图进入视口时，格子按日期顺序点亮一次；数字始终是静态文本 | 时间推移中的写作量 | `onScroll` + `stagger` |
+| A 文章页 | 顶部阅读进度条与滚动同步；目录高亮项平滑滑到当前章节；代码复制按钮的“已复制”反馈 | 读到哪里、复制是否成功 | `onScroll` sync、`createAnimatable` |
+| A 专栏、标签、归档 | 按标签筛选时列表重排有过渡，被移除的条目淡出，留下的条目移到新位置 | 筛选结果变了 | Layout API |
+| D 关于、Now | 手账贴纸可以拖拽，松手带弹性回弹 | 可操作的物件 | `createDraggable`、`spring` |
+| B 404、⌘K、Konami | 404 标题乱码揭示后打出命令提示；⌘K 面板展开、结果随输入更新；Konami 触发时全站色块按网格翻转切成终端风 | 彩蛋与命令反馈 | `scrambleText`、`createTimeline`、`stagger({ grid })` |
+| 全局 | 吉祥物在导航中悬停时轻微探头（只动吉祥物 SVG 的分层，不动文字） | 可点击回首页 | `animate`、`spring` |
 
-每个场景一个主题色强调（沿用 4.1 的紫色作为主色，其他场景各取一个辅助色），对应 animejs.com 中各模块各有一个颜色的做法。
+不再给每个场景单独配一个主题色，全站只用 4.1 中取自吉祥物的一个强调色。
+
+### 4.6 界面规则与上线检查（taste-skill）
+
+`design-taste-frontend`（Leonxlnx/taste-skill v2.6，MIT）已按项目级安装到 `.codebuddy/skills/` 和 `.agents/skills/`。计划 2 实现页面时按它的规则做，并用它的浏览器检查工具验收。
+
+**设计方向的来源**：用 `style.mjs portfolio` 对网站简介抽取方向，候选为 imprint、library、edition、manifest、instrument，最终抽中 **edition**（种子 3775574458），首页叙事顺序见 4.4。
+
+**采纳的规则**
+- 首屏三秒内说清楚“这是谁的站、可以做什么”，只有一个主操作，最多一段短说明。
+- 首页至少 8 个不同区块，每个区块回答一个新问题。
+- 标题、标签、控件都用真实文字，不做成图片。跳转用带真实地址的链接，执行命令用按钮，禁用状态要说明原因。
+- 手机导航要短。导航菜单字号接近 16px，用默认字距。
+- **不用**：装饰性分割线、自造的标记、例行箭头、重复的巨大名字、强调用斜体、`01/02` 编号、栏目上方的小眉标、全大写等宽标签（只在 B 终端场景使用）、三卡并排、徽章、发光、玻璃效果、表情符号小标题。专栏进度“第 i / n 篇”是真实信息，不受此限制。
+- 图标只用单色。素材只用原创或已授权的；没有素材时标注为“示意”。不编造任何数据、功能或成果。
+
+**上线检查**
+- 计划 2 中每个页面模板（首页、文章页、专栏页、标签页、归档页、关于页、Now 页、404）都要用 `look.mjs <页面> --kind portfolio` 检查，覆盖 1440、1024、768、390、320 五种宽度，其中 320 宽度会同时检查 reduced-motion。
+- **FIX** 级问题必须修复；**REVIEW** 级问题逐条确认，并在计划的验收记录里写明处理结论。
+- 检查只针对本地构建产物（`pnpm preview` 的本地地址或 `dist/` 下的文件）。截图保留在本地，不提交。
+- 工具要求 Node 22 及以上和本地 Chrome，计划 2 的执行环境需要满足这一点；网站构建本身仍是 Node 20.19 即可。
+- 工具产物在 `.taste-skill/` 目录，已加入 `.gitignore`。SKILL.md 中的停止钩子只对 Claude Code 生效，CodeBuddy 和 Cursor 需要手动执行 `look.mjs`。
 
 ## 5. 内容处理
 
@@ -344,7 +373,7 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 按以下计划依次实施，每个计划完成后都可以独立验证：
 
 1. 内容管线与 URL 一致性：搭建 Astro、读取并规范化内容、实现 Markdown 扩展、生成朴素页面（含标签和归档分页）、URL 与元数据对比测试、失效链接检查
-2. 视觉、页面与动效基础：设计令牌、四种场景布局、`src/motion/` 动效模块与各场景预设、首页、文章页、专栏页、关于页、Now 页、RSS 与 sitemap
+2. 视觉、页面与动效基础：吉祥物 SVG 与取色、设计令牌、四种场景布局、`src/motion/` 动效模块与各场景预设、期刊式首页（8 个区块）、文章页、专栏页、关于页、Now 页、RSS 与 sitemap；每个页面模板通过 taste-skill `look.mjs` 五种宽度检查（4.6）。开始前需要用户选定吉祥物
 3. 标志性交互与图表：⌘K 命令面板、写作热力图、页面切换动画、专栏进度、时间胶囊、终端彩蛋、mermaid 与 markmap 的客户端渲染、Archify 构建集成与 `{% archify %}` 插件（5.5）。这些交互的动效都调用计划 2 的预设
 5. 图表迁移（内容工作，可与计划 3 之后的工作并行）：用 archify Skill 把 `ailearn` 系列中结构复杂的 mermaid 图逐篇迁移为 Archify 图表，每篇单独提交，人工核对后合并。每批迁移前先列出清单给用户确认
 4. 同步、部署与上线：sync 脚本、`deploy.sh`、端到端测试、Lighthouse 检查（含动效性能预算）、上线切换
