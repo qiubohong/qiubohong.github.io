@@ -35,7 +35,7 @@
 
 理由：内容型站点原生支持 Content Collections；页面默认零 JS，交互组件以 islands 方式按需加载；产出 `.html` 文件，能直接保持旧 URL；remark/rehype 生态可覆盖现有扩展语法；官方提供 View Transitions、RSS、sitemap 集成。
 
-主要依赖：`astro`、`@astrojs/rss`、`@astrojs/sitemap`、`shiki`（Astro 内置）、`mermaid`（客户端按需加载）、`remark-math` + `rehype-katex`、`pagefind`、`vitest`、`@playwright/test`。包管理器使用 pnpm。
+主要依赖：`astro`、`@astrojs/rss`、`@astrojs/sitemap`、`shiki`（Astro 内置）、`mermaid`（客户端按需加载）、`remark-math` + `rehype-katex`、`pagefind`、`animejs`（全站动效，见 4.5）、`vitest`、`@playwright/test`。包管理器使用 pnpm。
 
 ## 3. 架构
 
@@ -89,8 +89,9 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 | `/index.html` | 首页：Hero、项目（2 个）、写作热力图与数据、精选文章、最新文章、Now 卡片 | C 科技感为主，Now/数据卡片用 D 手账风 |
 | `/{相对路径}.html` | 文章详情（**旧 URL 原样**） | A 极简 |
 | `/page/{n}/index.html` | 文章分页列表（保留旧路径，每页 10 篇） | A |
-| `/archives/index.html`、`/archives/{yyyy}/…` | 归档（保留旧路径结构） | A |
-| `/tags/{tag}/index.html` | 标签页（保留旧路径） | A |
+| `/archives/index.html`、`/archives/page/{n}/`、`/archives/{yyyy}/…` | 归档（保留旧路径结构，每页 8 篇） | A |
+| `/tags/{tag}/index.html`、`/tags/{tag}/page/{n}/` | 标签页（保留旧路径，每页 8 篇） | A |
+| `/posts.json` | 全部文章的元数据清单（对比测试与 ⌘K 降级使用） | — |
 | `/series/{key}/index.html` | 专栏页（新增） | A |
 | `/about/index.html` | 关于我 | D 手账 |
 | `/now/index.html` | 近况 / 目标（新增） | D |
@@ -120,7 +121,7 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 | C 现代科技 | 深色径向渐变、玻璃卡片、渐变标题、轻微视差 | 首页 Hero、项目区 |
 | D 温暖手账 | `#f5efe3` 纸感底、圆角白卡、下沉阴影、表情符号小标题 | 关于、Now、首页数据卡片、时间胶囊便签 |
 
-所有风格都要支持 `prefers-reduced-motion`，文字对比度满足 WCAG AA。
+所有风格都要支持 `prefers-reduced-motion`，文字对比度满足 WCAG AA。动效统一按 4.5 节实现。
 
 ### 4.3 标志性元素（全部在本期实现）
 
@@ -156,6 +157,37 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 - **文章页**依次为：时间胶囊（满足条件时）→ 标题与元信息（日期、标签、字数、阅读时长）→ 专栏进度（满足条件时）→ 正文 → 目录（`toc: true` 时显示在侧边栏并跟随滚动高亮）→ 打赏二维码 → 上一篇/下一篇。
 - **关于页**：读取 `profile.ts` 和一段 Markdown 自述，D 手账风。
 - **Now 页**：渲染 `src/config/now.md`。
+
+### 4.5 动效系统（anime.js，参考 animejs.com）
+
+**参考对象**：animejs.com 首页的动效语言，包括网格点阵的交错波纹（stagger grid）、标题按字拆分逐个入场（splitText）、文字乱码揭示（scrambleText）、滚动同步的分段入场（onScroll）、SVG 描线（createDrawable）、可拖拽带弹性回弹的元素（createDraggable + spring），以及每个模块各有一个主题色。
+
+**技术约束**
+- 依赖 `animejs`，版本**精确锁定**（写计划时为 5.1.0）。计划 2 第一步先写冒烟测试，确认要用的具名导出（`animate`、`createTimeline`、`stagger`、`onScroll`、`splitText`、`scrambleText`、`createDrawable`、`createDraggable`、`createScope`、`spring` 等）都存在，名称以实际版本为准。
+- **只有 `src/motion/` 能 import animejs**。对外只暴露按场景封装好的预设（`motion/presets/*.ts`），页面和组件只调用预设，不直接写动画参数。以后升级 anime.js 只需要改这一个目录。
+- **生命周期**：用 Astro ClientRouter。在 `astro:page-load` 时为当前页创建一个 `createScope({ root, mediaQueries: { reduce: '(prefers-reduced-motion: reduce)' } })`，在 `astro:before-swap` 时调用 `scope.revert()`，防止换页后动画和滚动监听泄漏。
+- **分工**：跨页面的元素过渡（卡片标题飞入文章标题、背景色过渡）交给 View Transitions（CSS）。anime.js 只负责页面内的动效，**不能操作带 `transition:name` 的元素**，避免两段动画叠在一起。
+- **不伤害首屏和阅读**：
+  - 内容不能用 CSS 预先隐藏，没有 JS 时必须完整可见。
+  - 首屏元素（Hero 标题、文章标题）只动 `transform`，不从透明度 0 开始，避免闪烁和 LCP 推迟。
+  - 文章正文（Markdown 渲染区）不加任何动效。
+- **无障碍**：按字拆分的标题保留 `aria-label` 原文；用户开启了 reduced-motion 时，所有预设退化为直接显示最终状态，View Transitions 也通过 CSS 媒体查询关闭。
+- **性能预算**：文章页 anime.js 相关 JS ≤ 15KB（gzip），首页 ≤ 30KB；Lighthouse 目标不变（Performance、Accessibility ≥ 90）。
+
+**场景与动效对应**
+
+| 场景 | 动效 | anime.js 能力 |
+|---|---|---|
+| C 首页 Hero | 背景点阵从中心向外波纹扩散，鼠标移动时附近点位轻微偏移；标题按字逐个上浮入场；一句话定位用乱码揭示 | `stagger({ grid, from: 'center' })`、`createAnimatable`、`splitText` + `stagger`、`scrambleText` |
+| C 首页项目区 | 两张项目卡随滚动依次入场，卡片边框做 SVG 描线 | `onScroll`、`createDrawable` |
+| C/D 写作热力图 | 进入视口时格子按日期顺序交错点亮；数字从 0 滚动到实际值 | `onScroll` + `stagger`、数值动画 |
+| A 文章页 | 顶部阅读进度条与滚动同步；目录高亮项平滑滑动；代码复制按钮的反馈动画；专栏进度轨道入场描线 | `onScroll` sync、`createAnimatable`、`createDrawable` |
+| A 列表、标签、归档 | 列表项随滚动轻微交错入场（只动 transform）；专栏页按标签筛选时，列表重排有过渡 | `onScroll` + `stagger`、Layout API |
+| D 关于、Now | 手账贴纸可以拖拽并带弹性回弹；手写体下划线描线；时间胶囊便签以弹簧效果落下 | `createDraggable`、`spring`、`createDrawable` |
+| B 404、⌘K、Konami | 404 标题乱码揭示后逐字打出命令提示；⌘K 面板展开和结果列表交错出现；Konami 触发时全站色块按网格翻转切成终端风 | `scrambleText`、`createTimeline`、`stagger({ grid })` |
+| 全局 | 品牌 Q 字 Logo 悬停时 SVG 描线；页面进入时导航按顺序出现 | `createDrawable`、`createTimeline` |
+
+每个场景一个主题色强调（沿用 4.1 的紫色作为主色，其他场景各取一个辅助色），对应 animejs.com 中各模块各有一个颜色的做法。
 
 ## 5. 内容处理
 
@@ -230,8 +262,9 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
     - 基线中所有“有对应 md 源文件”的文章 URL（实测 352 条）都要出现在 `dist/` 中
     - `baidusitemap.xml` 中的全部 URL 都要出现在 `dist/` 中
     - 所有标签页 `tags/{slug}/index.html` 都要出现在 `dist/` 中
+  - **元数据对比**：冻结基线时同时从每篇已发布的 Hexo 文章页提取标题、日期、标签。新站构建出的 `posts.json` 与之逐篇比对，不一致就失败。以下属于有意差异，自动跳过：Hexo 标题为空的文章，以及 frontmatter 只写了年份或缺日期的文章。其他经确认可以接受的单篇差异，登记在 `site/tests/fixtures/meta-exceptions.json` 并写明原因。
   - **只报告、不失败的检查**：
-    - `archives/`、`page/` 下的分页路径（只含隐藏文章的月份、`archives/1970/` 这类错误归档会消失）
+    - `archives/`、`page/`、`tags/*/page/` 下的分页路径（只含隐藏文章的月份、`archives/1970/` 这类错误归档会消失，分页数也会随之变化）
     - 基线中没有 md 源文件的孤立文章页（实测 1 条：`study/promise-face.html`）。这类文件由 sync 保留，不会被删除
 - 标签 slug 规则与 hexo-util `slugize` 一致：空白和特殊字符替换为 `-`，连续的 `-` 合并为一个，去掉首尾的 `-`，大小写保持不变。
 - **端到端测试（Playwright）**，放在 `site/tests/e2e/`：
@@ -263,13 +296,14 @@ _posts/**/*.md → site (Astro) → site/dist/ → pagefind 索引 → scripts/s
 - **霞鹜文楷体积**：完整字体约 10MB+，需要按页面子集化或使用 CDN 分片版本；具体选型放在实现计划中给出。
 - **Pagefind 中文分词**：Pagefind 默认支持中文，但效果需要实测；如果命中率不理想，退回到构建时生成“标题 + 摘要 + 标签”的 JSON，客户端用 fuse.js 做模糊匹配。
 - **Astro 版本**：锁定 `astro@5.18.x`。目前最新的是 7.x，升级作为后续独立任务。
-- **git 首次提交时间**：浅克隆（如 CI 中的 `--depth 1`）下拿到的时间不准，部署必须基于完整历史。读取 git 输出时要加 `-c core.quotePath=false`，否则中文路径会被转义。
+- **git 首次提交时间**：浅克隆（如 CI 中的 `--depth 1`）下拿到的时间不准，部署必须基于完整历史。读取 git 输出时要加 `-c core.quotePath=false`（否则中文路径会被转义）和 `--no-renames`（否则移动过的文章拿不到时间）。
+- **anime.js 版本变动**：v4 到 v5 的 API 有变化，网上的示例很多还是旧版本写法。对策：精确锁定版本，计划 2 先写导出名称的冒烟测试，并且所有调用都收在 `src/motion/` 里。
 
 ## 10. 实现计划拆分
 
 按以下 4 个计划依次实施，每个计划完成后都可以独立验证：
 
-1. 内容管线与 URL 一致性：搭建 Astro、读取并规范化内容、实现 Markdown 扩展、生成朴素页面、URL 对比测试、失效链接检查
-2. 视觉与页面：设计令牌、四种场景布局、首页、文章页、专栏页、关于页、Now 页、RSS 与 sitemap
-3. 标志性交互：⌘K 命令面板、写作热力图、页面切换动画、专栏进度、时间胶囊、终端彩蛋、mermaid 与 markmap 的客户端渲染
-4. 同步、部署与上线：sync 脚本、`deploy.sh`、端到端测试、Lighthouse 检查、上线切换
+1. 内容管线与 URL 一致性：搭建 Astro、读取并规范化内容、实现 Markdown 扩展、生成朴素页面（含标签和归档分页）、URL 与元数据对比测试、失效链接检查
+2. 视觉、页面与动效基础：设计令牌、四种场景布局、`src/motion/` 动效模块与各场景预设、首页、文章页、专栏页、关于页、Now 页、RSS 与 sitemap
+3. 标志性交互：⌘K 命令面板、写作热力图、页面切换动画、专栏进度、时间胶囊、终端彩蛋、mermaid 与 markmap 的客户端渲染。这些交互的动效都调用计划 2 的预设
+4. 同步、部署与上线：sync 脚本、`deploy.sh`、端到端测试、Lighthouse 检查（含动效性能预算）、上线切换

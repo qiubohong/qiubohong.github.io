@@ -4,13 +4,13 @@
 
 **Goal：** 在 `site/` 下搭建 Astro 5 项目。它直接读取 `source/source/_posts/**/*.md`，规范化 frontmatter，处理 Hexo 扩展语法，生成朴素的（无样式）文章页、标签页、归档页和分页页，并用 URL 对比测试证明旧链接一个都不少。
 
-**Architecture：** Astro Content Layer 用 glob loader 读取文章目录，不移动任何文件。所有业务规则（日期、标题、标签、URL、归档分组）放在 `src/lib/` 下的纯函数里，用 Vitest 做单元测试。Hexo 标签语法用自定义 remark 插件处理。警告通过 `globalThis` 上的共享存储收集，构建结束时写入 `site/build-report.txt`。旧站 URL 先冻结成基线文件 `tests/fixtures/legacy-urls.json`，再用它和 `dist/` 做对比。
+**Architecture：** Astro Content Layer 用 glob loader 读取文章目录，不移动任何文件。所有业务规则（日期、标题、标签、URL、归档分组）放在 `src/lib/` 下的纯函数里，用 Vitest 做单元测试。Hexo 标签语法用自定义 remark 插件处理。警告通过 `globalThis` 上的共享存储收集，构建结束时写入 `site/build-report.txt`。旧站的 URL **以及每篇文章的标题、日期、标签**先从已发布的 Hexo 页面冻结成基线 `tests/fixtures/legacy-urls.json`，再和 `dist/` 及 `dist/posts.json` 逐条对比。日期、标签、slug 这些规则不靠猜测，由 353 篇真实结果兜底；有意的差异必须登记在 `meta-exceptions.json` 里并写明原因。
 
 **Tech Stack：** Astro 5.18.2、TypeScript、Vitest 3、unified/remark/rehype（remark-breaks、remark-math、rehype-katex、rehype-external-links）、pnpm、Node 20.19。
 
 **设计文档：** `docs/superpowers/specs/2026-12-20-personal-site-redesign-design.md`（第 3、5、6 节）
 
-**本计划不包含：** 视觉样式、首页设计、专栏页、关于页、Now 页、RSS/sitemap（计划 2）；⌘K、热力图、mermaid/markmap 的客户端渲染（计划 3）；sync 与部署（计划 4）。本计划**不会修改仓库根目录下的任何站点文件**。
+**本计划不包含：** 视觉样式、anime.js 动效模块、首页设计、专栏页、关于页、Now 页、RSS/sitemap（计划 2）；⌘K、热力图、mermaid/markmap 的客户端渲染（计划 3）；sync 与部署（计划 4）。本计划**不会修改仓库根目录下的任何站点文件**。
 
 ---
 
@@ -57,10 +57,12 @@ site/
 │       ├── index.astro
 │       ├── [...slug].astro
 │       ├── page/[n]/index.astro
-│       ├── tags/[tag]/index.astro
-│       └── archives/index.astro, archives/[year]/index.astro, archives/[year]/[month]/index.astro
+│       ├── posts.json.ts             # 文章元数据清单（对比测试 + ⌘K 降级）
+│       ├── tags/[tag]/index.astro, tags/[tag]/page/[n]/index.astro
+│       └── archives/index.astro, archives/page/[n]/index.astro, archives/[year]/index.astro, archives/[year]/[month]/index.astro
 └── tests/
-    ├── fixtures/legacy-urls.json
+    ├── fixtures/legacy-urls.json     # 旧站 URL + 每篇元数据基线（切换前冻结）
+    ├── fixtures/meta-exceptions.json # 经确认的有意差异
     ├── helpers/md.ts
     ├── unit/*.test.ts
     └── url-parity.test.ts
@@ -69,6 +71,22 @@ site/
 约定：
 - 所有命令都在 `site/` 目录下执行（`cd site`），除非另有说明。`src/lib/paths.ts` 依赖 `process.cwd()` 就是 `site/`。
 - 提交时**只 add 明确列出的路径**。工作区里本来就有用户未提交的改动（如 `source/db.json`），不要用 `git add -A` 或 `git add .`。
+
+## 执行分组（子代理模式）
+
+任务仍按 TDD 粒度编写、逐个提交，但派发子代理时按下表合并成 9 批，评审轮次从 19 次减少到 9 次。每批结束后由主代理检查：测试通过、提交只包含列出的文件、没有违反设计文档。
+
+| 批次 | 任务 | 内容 | 批末检查 |
+|---|---|---|---|
+| 1 | 0、1 | 建分支、搭建项目、验证输出路径 | Task 1 Step 7 的 6 个文件存在且文件名是中文 |
+| 2 | 2 | 冻结旧站基线（URL + 元数据） | 基线数量与 Step 7 的预期一致 |
+| 3 | 3、4 | 路径、警告收集、slug、标签分组 | slug 对旧站 91 个标签名幂等 |
+| 4 | 5、6 | 日期解析、git 首次提交时间 | 全部单元测试通过 |
+| 5 | 7、8、9 | URL、元数据规范化、归档分页 | 全部单元测试通过 |
+| 6 | 10–14 | Hexo 标签与 4 个 remark 插件 | 全部单元测试通过 |
+| 7 | 15 | 内容集合与 Astro 配置 | `astro sync` 能解析全部文件 |
+| 8 | 16、17 | 页面、失效链接检查 | Task 16 Step 10 的抽查全部通过 |
+| 9 | 18 | URL 与元数据对比、全量验收 | 对比测试全部通过，例外清单已汇报 |
 
 ---
 
@@ -244,7 +262,7 @@ git commit -m "feat(site): 初始化 Astro 项目并验证 preserve 输出格式
 
 ```ts
 import { describe, expect, it } from 'vitest';
-import { buildLegacySnapshot } from '../../scripts/lib/legacy.mjs';
+import { buildLegacySnapshot, extractPostMeta } from '../../scripts/lib/legacy.mjs';
 
 const baiduXml = `<?xml version="1.0"?><urlset>
 <url><loc>https://www.qborfy.com/ailearn/jev/01.html</loc></url>
@@ -271,8 +289,9 @@ describe('buildLegacySnapshot', () => {
     expect(snapshot.orphans).toEqual(['study/promise-face.html']);
   });
 
-  it('只收录标签首页', () => {
+  it('标签首页与标签分页分开收录', () => {
     expect(snapshot.tags).toEqual(['tags/AI-Agent/index.html']);
+    expect(snapshot.tagPages).toEqual(['tags/AI-Agent/page/2/index.html']);
   });
 
   it('解码百度 sitemap 中的 URL，并把目录 URL 映射为 index.html', () => {
@@ -282,6 +301,28 @@ describe('buildLegacySnapshot', () => {
   it('归档和分页原样保留', () => {
     expect(snapshot.archives).toEqual(['archives/2026/index.html', 'archives/index.html']);
     expect(snapshot.pages).toEqual(['page/2/index.html']);
+  });
+});
+
+describe('extractPostMeta（从已发布的 Hexo 文章页提取元数据，作为对比基准）', () => {
+  const html = `<html><head><title>A &amp; B：测试 | Qborfy知识库</title></head><body>
+<time datetime="2023-01-22T13:51:01.000Z" itemprop="datePublished">2023-01-22</time>
+<a class="article-tag-list-link color3">置顶</a>
+<a class="article-tag-list-link color5">技术分享</a>
+<a class="article-tag-list-link color4">低代码</a>
+<time datetime="2024-01-01T00:00:00.000Z">更新</time>
+</body></html>`;
+
+  it('提取标题（去掉站点后缀并解码实体）、第一个 datetime、标签（去掉主题注入的“置顶”）', () => {
+    expect(extractPostMeta(html)).toEqual({
+      title: 'A & B：测试',
+      date: '2023-01-22T13:51:01.000Z',
+      tags: ['技术分享', '低代码'],
+    });
+  });
+
+  it('缺少字段时返回 null 或空数组', () => {
+    expect(extractPostMeta('<title>Qborfy知识库</title>')).toEqual({ title: null, date: null, tags: [] });
   });
 });
 ```
@@ -337,6 +378,7 @@ export function buildLegacySnapshot(input) {
   for (const file of input.rootLevelHtml) if (expected.has(file)) posts.push(file);
 
   const tags = input.tagsHtml.filter((file) => /^tags\/[^/]+\/index\.html$/.test(file));
+  const tagPages = input.tagsHtml.filter((file) => /^tags\/[^/]+\/page\/\d+\/index\.html$/.test(file));
 
   const baidu = [...input.baiduXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => {
     let rel = decodeURIComponent(new URL(match[1].trim()).pathname).replace(/^\/+/, '');
@@ -349,10 +391,41 @@ export function buildLegacySnapshot(input) {
     posts: uniqSorted(posts),
     orphans: uniqSorted(orphans),
     tags: uniqSorted(tags),
+    tagPages: uniqSorted(tagPages),
     baidu: uniqSorted(baidu),
     archives: uniqSorted(input.archivesHtml),
     pages: uniqSorted(input.pagesHtml),
   };
+}
+
+const SITE_SUFFIX = ' | Qborfy知识库';
+const THEME_INJECTED_TAGS = new Set(['置顶']);
+
+/** @param {string} s */
+function decodeEntities(s) {
+  return s
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&amp;/g, '&');
+}
+
+/**
+ * 从 Hexo（yilia-plus 主题）生成的文章页中提取元数据，作为新管线的对比基准。
+ * @param {string} html
+ * @returns {{ title: string | null, date: string | null, tags: string[] }}
+ */
+export function extractPostMeta(html) {
+  const rawTitle = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
+  const title = rawTitle.endsWith(SITE_SUFFIX) ? decodeEntities(rawTitle.slice(0, -SITE_SUFFIX.length)).trim() : null;
+  const date = /<time[^>]*\sdatetime="([^"]+)"/.exec(html)?.[1] ?? null;
+  const tags = [...html.matchAll(/class="article-tag-list-link[^"]*"[^>]*>([^<]+)</g)]
+    .map((m) => decodeEntities(m[1]).trim())
+    .filter((t) => t && !THEME_INJECTED_TAGS.has(t));
+  return { title: title || null, date, tags: [...new Set(tags)] };
 }
 ```
 
@@ -362,14 +435,14 @@ export function buildLegacySnapshot(input) {
 pnpm test -- legacy
 ```
 
-Expected：5 个测试全部 PASS。
+Expected：7 个测试全部 PASS。
 
 - [ ] **Step 6：创建 `site/scripts/snapshot-legacy-urls.mjs`**
 
 ```js
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { buildLegacySnapshot } from './lib/legacy.mjs';
+import { buildLegacySnapshot, extractPostMeta } from './lib/legacy.mjs';
 import { walkFiles } from './lib/walk.mjs';
 
 const SITE = process.cwd();
@@ -407,11 +480,17 @@ const snapshot = buildLegacySnapshot({
   baiduXml: readFileSync(path.join(REPO, 'baidusitemap.xml'), 'utf8'),
 });
 
+/** 每篇旧文章的标题、日期、标签，作为计划 1 Task 18 元数据对比测试的基准 */
+const meta = Object.fromEntries(
+  snapshot.posts.map((rel) => [rel, extractPostMeta(readFileSync(path.join(REPO, rel), 'utf8'))]),
+);
+
 mkdirSync(path.dirname(OUT), { recursive: true });
-writeFileSync(OUT, `${JSON.stringify({ generatedAt: new Date().toISOString(), ...snapshot }, null, 2)}\n`);
+writeFileSync(OUT, `${JSON.stringify({ generatedAt: new Date().toISOString(), ...snapshot, meta }, null, 2)}\n`);
 console.log(
   `[snapshot] posts=${snapshot.posts.length} orphans=${snapshot.orphans.length} tags=${snapshot.tags.length} ` +
-    `baidu=${snapshot.baidu.length} archives=${snapshot.archives.length} pages=${snapshot.pages.length}`,
+    `tagPages=${snapshot.tagPages.length} baidu=${snapshot.baidu.length} archives=${snapshot.archives.length} ` +
+    `pages=${snapshot.pages.length} metaWithDate=${Object.values(meta).filter((m) => m.date).length}`,
 );
 ```
 
@@ -421,7 +500,9 @@ console.log(
 pnpm snapshot:legacy
 ```
 
-Expected（基于 2026-12-20 的实测数据）：`posts` 约 353（352 篇目录内文章加上根目录的 `test.html`），`orphans=1`（`study/promise-face.html`），`tags=91`，`baidu=353`。如果数字偏差很大，先检查根目录是否被其他操作改过，确认后再继续。
+Expected（基于 2026-12-20 的实测数据）：`posts` 约 353（352 篇目录内文章加上根目录的 `test.html`），`orphans=1`（`study/promise-face.html`），`tags=91`，`tagPages=98`，`baidu=353`，`archives=160`，`pages=35`，`metaWithDate` 等于 `posts`。如果数字偏差很大，先检查根目录是否被其他操作改过，确认后再继续。
+
+**这份基线是切换前唯一的机会。** 切换后根目录会被新站覆盖，基线无法重新生成，所以 Step 1 的单元测试必须保留，它保证生成逻辑本身是对的。
 
 - [ ] **Step 8：提交**
 
@@ -1017,7 +1098,9 @@ export function readGitAddedDates(repoRoot: string, prefix: string): Map<string,
   try {
     const output = execFileSync(
       'git',
-      ['-c', 'core.quotePath=false', 'log', '--diff-filter=A', '--format=%x00%at', '--name-only', '--', prefix],
+      // --no-renames：git 默认开启改名检测，被移动过的文章会显示为 R 而不是 A，导致拿不到时间；
+      // 关闭后移动操作会记为新路径的一次添加，至少能拿到移动时的时间，而不是退回到文件修改时间
+      ['-c', 'core.quotePath=false', 'log', '--no-renames', '--diff-filter=A', '--format=%x00%at', '--name-only', '--', prefix],
       { cwd: repoRoot, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
     );
     return parseGitAddedLog(output, prefix);
@@ -1206,6 +1289,11 @@ describe('resolveTitle', () => {
     expect(resolveTitle({}, body, 'a/b')).toEqual({ title: '真正的标题', source: 'heading' });
   });
 
+  it('标题末尾紧贴文字的 # 不是闭合符号', () => {
+    expect(resolveTitle({}, '# C#', 'a/b').title).toBe('C#');
+    expect(resolveTitle({}, '# F# 入门 ##', 'a/b').title).toBe('F# 入门');
+  });
+
   it('最后使用文件名', () => {
     expect(resolveTitle({}, '正文', 'ailearn/loop/DESIGN')).toEqual({ title: 'DESIGN', source: 'filename' });
   });
@@ -1308,7 +1396,8 @@ export interface PostMeta {
 }
 
 const FENCE_RE = /^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
-const HEADING_RE = /^#[ \t]+(.+?)[ \t]*#*[ \t]*$/m;
+// CommonMark：闭合的 # 序列前必须有空格，所以 `# C#` 的标题是 `C#`
+const HEADING_RE = /^#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/m;
 
 export function normalizeTags(raw: unknown): string[] {
   if (raw == null) return [];
@@ -1396,7 +1485,7 @@ git commit -m "feat(site): 文章元数据规范化（标题、标签兜底，li
 
 ```ts
 import { describe, expect, it } from 'vitest';
-import { INDEX_PER_PAGE, groupByMonth, paginate } from '../../src/lib/archive';
+import { INDEX_PER_PAGE, LIST_PER_PAGE, groupByMonth, paginate } from '../../src/lib/archive';
 
 const item = (id: string, iso: string) => ({ id, date: new Date(iso) });
 
@@ -1430,8 +1519,9 @@ describe('paginate', () => {
     expect(() => paginate([1], 0)).toThrow();
   });
 
-  it('首页每页 10 篇，与 Hexo index_generator 一致', () => {
+  it('首页每页 10 篇（index_generator.per_page），标签和归档每页 8 篇（全局 per_page），与 Hexo 一致', () => {
     expect(INDEX_PER_PAGE).toBe(10);
+    expect(LIST_PER_PAGE).toBe(8);
   });
 });
 ```
@@ -1449,7 +1539,10 @@ Expected：FAIL，提示找不到模块。
 ```ts
 import { pad2, shanghaiParts } from './dates';
 
+/** 首页与 /page/n/：Hexo `index_generator.per_page` */
 export const INDEX_PER_PAGE = 10;
+/** 标签页与归档页的分页：Hexo 全局 `per_page` */
+export const LIST_PER_PAGE = 8;
 
 export interface MonthGroup<T> {
   year: string;
@@ -1862,6 +1955,7 @@ git commit -m "feat(site): diagramsnet 标签 remark 插件"
 - [ ] **Step 1：编写失败的测试 `site/tests/unit/remark-mindmap.test.ts`**
 
 ```ts
+import remarkBreaks from 'remark-breaks';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clearReport, getEntries } from '../../src/lib/report';
 import { remarkMindmap } from '../../src/plugins/remark-mindmap';
@@ -1894,6 +1988,15 @@ describe('remarkMindmap', () => {
     expect(html).toContain('pullquote');
     expect(html).not.toContain('class="mindmap"');
     expect(getEntries()[0]?.kind).toBe('mindmap');
+  });
+
+  it('与 remark-breaks 串联（与 astro.config 中的顺序一致）时仍能识别懒续行里的结束标签', async () => {
+    const html = await renderMarkdown(
+      '{% pullquote mindmap mindmap-md %}\n- 根\n  - 子\n{% endpullquote %}\n',
+      [remarkMindmap, remarkBreaks],
+    );
+    expect(html).toMatch(/<div class="mindmap">\s*<ul>/);
+    expect(html).not.toContain('pullquote');
   });
 });
 ```
@@ -1988,7 +2091,7 @@ export function remarkMindmap() {
 pnpm test -- remark-mindmap
 ```
 
-Expected：3 个测试 PASS。
+Expected：4 个测试 PASS。
 
 - [ ] **Step 5：提交**
 
@@ -2333,9 +2436,11 @@ git commit -m "feat(site): 接入 posts 内容集合、Markdown 插件链与构�
 **Files：**
 - Create: `site/src/layouts/PlainLayout.astro`, `site/src/components/PlainPostList.astro`
 - Replace: `site/src/pages/index.astro`, `site/src/pages/[...slug].astro`, `site/src/pages/tags/[tag]/index.astro`
-- Create: `site/src/pages/page/[n]/index.astro`, `site/src/pages/archives/index.astro`, `site/src/pages/archives/[year]/index.astro`, `site/src/pages/archives/[year]/[month]/index.astro`
+- Create: `site/src/pages/page/[n]/index.astro`, `site/src/pages/tags/[tag]/page/[n]/index.astro`, `site/src/pages/archives/index.astro`, `site/src/pages/archives/page/[n]/index.astro`, `site/src/pages/archives/[year]/index.astro`, `site/src/pages/archives/[year]/[month]/index.astro`
 
 这些页面只验证数据和路由，不加样式。计划 2 会替换布局，但保留路由和数据接口。
+
+分页规则与 Hexo 一致：首页和 `/page/n/` 每页 10 篇；标签页和 `/archives/` 每页 8 篇，第 2 页起为 `.../page/n/`（旧站有 98 个标签分页和 `archives/page/2…45`）。年、月归档页不分页，因为旧站的年月分页不在 sitemap 中，Task 18 只报告这部分差异。
 
 - [ ] **Step 1：创建 `site/src/layouts/PlainLayout.astro`**
 
@@ -2473,6 +2578,7 @@ const { posts, n, total } = Astro.props;
 ---
 import PlainPostList from '../../../components/PlainPostList.astro';
 import PlainLayout from '../../../layouts/PlainLayout.astro';
+import { LIST_PER_PAGE, paginate } from '../../../lib/archive';
 import { getAllPosts, type Post } from '../../../lib/posts';
 import { groupByTag, type TagGroup } from '../../../lib/tags';
 
@@ -2484,23 +2590,66 @@ interface Props {
   group: TagGroup<Post>;
 }
 const { group } = Astro.props;
+const pages = paginate(group.items, LIST_PER_PAGE);
 ---
 <PlainLayout title={`标签：${group.name}`}>
   <h1>#{group.name}（{group.items.length}）</h1>
-  <PlainPostList posts={group.items} />
+  <PlainPostList posts={pages[0]} />
+  {pages.length > 1 && <a href={`/tags/${encodeURIComponent(group.slug)}/page/2/`}>下一页</a>}
 </PlainLayout>
 ```
 
-- [ ] **Step 7：创建 `site/src/pages/archives/index.astro`**
+再创建 `site/src/pages/tags/[tag]/page/[n]/index.astro`：
+
+```astro
+---
+import PlainPostList from '../../../../../components/PlainPostList.astro';
+import PlainLayout from '../../../../../layouts/PlainLayout.astro';
+import { LIST_PER_PAGE, paginate } from '../../../../../lib/archive';
+import { getAllPosts, type Post } from '../../../../../lib/posts';
+import { groupByTag } from '../../../../../lib/tags';
+
+export async function getStaticPaths() {
+  return groupByTag(await getAllPosts()).flatMap((group) => {
+    const pages = paginate(group.items, LIST_PER_PAGE);
+    return pages.slice(1).map((posts, i) => ({
+      params: { tag: group.slug, n: String(i + 2) },
+      props: { name: group.name, slug: group.slug, posts, n: i + 2, total: pages.length },
+    }));
+  });
+}
+
+interface Props {
+  name: string;
+  slug: string;
+  posts: Post[];
+  n: number;
+  total: number;
+}
+const { name, slug, posts, n, total } = Astro.props;
+const base = `/tags/${encodeURIComponent(slug)}/`;
+---
+<PlainLayout title={`标签：${name} · 第 ${n} 页`}>
+  <h1>#{name} 第 {n} / {total} 页</h1>
+  <PlainPostList posts={posts} />
+  <a href={n === 2 ? base : `${base}page/${n - 1}/`}>上一页</a>
+  {n < total && <a href={`${base}page/${n + 1}/`}>下一页</a>}
+</PlainLayout>
+```
+
+- [ ] **Step 7：创建 `site/src/pages/archives/index.astro` 与 `site/src/pages/archives/page/[n]/index.astro`**
+
+`site/src/pages/archives/index.astro`：
 
 ```astro
 ---
 import PlainPostList from '../../components/PlainPostList.astro';
 import PlainLayout from '../../layouts/PlainLayout.astro';
-import { groupByMonth } from '../../lib/archive';
+import { LIST_PER_PAGE, groupByMonth, paginate } from '../../lib/archive';
 import { getListedPosts } from '../../lib/posts';
 
-const groups = groupByMonth(await getListedPosts());
+const pages = paginate(await getListedPosts(), LIST_PER_PAGE);
+const groups = groupByMonth(pages[0]);
 ---
 <PlainLayout title="归档">
   <h1>归档</h1>
@@ -2510,8 +2659,48 @@ const groups = groupByMonth(await getListedPosts());
       <PlainPostList posts={g.items} />
     </section>
   ))}
+  {pages.length > 1 && <a href="/archives/page/2/">下一页</a>}
 </PlainLayout>
 ```
+
+`site/src/pages/archives/page/[n]/index.astro`：
+
+```astro
+---
+import PlainPostList from '../../../../components/PlainPostList.astro';
+import PlainLayout from '../../../../layouts/PlainLayout.astro';
+import { LIST_PER_PAGE, groupByMonth, paginate } from '../../../../lib/archive';
+import { getListedPosts, type Post } from '../../../../lib/posts';
+
+export async function getStaticPaths() {
+  const pages = paginate(await getListedPosts(), LIST_PER_PAGE);
+  return pages.slice(1).map((posts, i) => ({
+    params: { n: String(i + 2) },
+    props: { posts, n: i + 2, total: pages.length },
+  }));
+}
+
+interface Props {
+  posts: Post[];
+  n: number;
+  total: number;
+}
+const { posts, n, total } = Astro.props;
+---
+<PlainLayout title={`归档 · 第 ${n} 页`}>
+  <h1>归档 第 {n} / {total} 页</h1>
+  {groupByMonth(posts).map((g) => (
+    <section>
+      <h2>{g.year}-{g.month}</h2>
+      <PlainPostList posts={g.items} />
+    </section>
+  ))}
+  <a href={n === 2 ? '/archives/' : `/archives/page/${n - 1}/`}>上一页</a>
+  {n < total && <a href={`/archives/page/${n + 1}/`}>下一页</a>}
+</PlainLayout>
+```
+
+注意：`archives/page/[n]` 与 `archives/[year]` 是同级路由。Astro 中静态段 `page` 的优先级高于动态段 `[year]`，而且 `groupByMonth` 只产生四位数字年份，所以两者不会冲突。
 
 - [ ] **Step 8：创建 `site/src/pages/archives/[year]/index.astro`**
 
@@ -2573,7 +2762,7 @@ const { group } = Astro.props;
 
 ```bash
 pnpm build
-ls dist/ailearn/ai-learn00.html dist/lowcode/index.html dist/face100/3-event-bus.html dist/study/front-stack.html dist/tags/AI-Agent/index.html dist/archives/index.html dist/page/2/index.html
+ls dist/ailearn/ai-learn00.html dist/lowcode/index.html dist/face100/3-event-bus.html dist/study/front-stack.html dist/tags/AI-Agent/index.html dist/tags/AI-Agent/page/2/index.html dist/archives/index.html dist/archives/page/2/index.html dist/page/2/index.html
 grep -c 'class="mxgraph"' dist/face100/3-event-bus.html
 grep -c 'class="mindmap"' dist/study/front-stack.html
 grep -c 'class="mermaid"' dist/ainews/20260828.html
@@ -2585,7 +2774,7 @@ Expected：
 - 所有 `ls` 的文件都存在
 - `mxgraph` ≥ 1，`mindmap` ≥ 1，`mermaid` ≥ 1
 - 输出 `dot-dir excluded`
-- `build-report.txt` 中 `frontmatter` 类警告约 58 条，对应缺日期和缺标题的文件
+- `build-report.txt` 中 `frontmatter` 类警告约 110 条：缺日期约 58 条、缺标题约 54 条，同一个文件两者都缺时会记两条
 
 在浏览器打开 `pnpm preview` 的地址，人工抽查 `/face100/3-event-bus.html`（draw.io 图）和 `/ailearn/ai-learn00.html`（图片要等 assets 同步后才能在 preview 中显示，这里只确认正文结构正确）。
 
@@ -2773,12 +2962,54 @@ git commit -m "feat(site): 构建后检查失效内链并写入报告"
 
 ---
 
-### Task 18：URL 对比测试与全量验收
+### Task 18：URL 与元数据对比测试，全量验收
 
 **Files：**
+- Create: `site/src/pages/posts.json.ts`（文章元数据清单；计划 3 的 ⌘K 在搜索索引加载失败时也用它按标题匹配）
+- Create: `site/tests/fixtures/meta-exceptions.json`
 - Create: `site/tests/url-parity.test.ts`
 
-- [ ] **Step 1：创建 `site/tests/url-parity.test.ts`**
+- [ ] **Step 1：创建 `site/src/pages/posts.json.ts`**
+
+```ts
+import type { APIRoute } from 'astro';
+import { getAllPosts } from '../lib/posts';
+
+export interface PostsJsonItem {
+  permalink: string;
+  title: string;
+  date: string;
+  dateSource: string;
+  tags: string[];
+  listed: boolean;
+}
+
+export const GET: APIRoute = async () => {
+  const items: PostsJsonItem[] = (await getAllPosts()).map((p) => ({
+    permalink: p.permalink,
+    title: p.title,
+    date: p.date.toISOString(),
+    dateSource: p.dateSource,
+    tags: p.tags,
+    listed: p.listed,
+  }));
+  return new Response(JSON.stringify(items), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+};
+```
+
+同时在 `site/src/lib/permalink.ts` 的 `RESERVED_FILES` 中加入 `'posts.json'`。
+
+- [ ] **Step 2：创建 `site/tests/fixtures/meta-exceptions.json`**
+
+有意与 Hexo 不同、经确认可以接受的单篇差异写在这里，每条都要写明原因。初始为空：
+
+```json
+{}
+```
+
+格式：`{ "ailearn/x.html": { "field": "title" | "date" | "tags", "reason": "……" } }`。
+
+- [ ] **Step 3：创建 `site/tests/url-parity.test.ts`**
 
 ```ts
 import { existsSync, readFileSync } from 'node:fs';
@@ -2786,14 +3017,32 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { walkFiles } from '../scripts/lib/walk.mjs';
 
+interface LegacyMeta {
+  title: string | null;
+  date: string | null;
+  tags: string[];
+}
+
 interface LegacyFixture {
   posts: string[];
   orphans: string[];
   tags: string[];
+  tagPages: string[];
   baidu: string[];
   archives: string[];
   pages: string[];
+  meta: Record<string, LegacyMeta>;
 }
+
+interface NewMeta {
+  permalink: string;
+  title: string;
+  date: string;
+  dateSource: 'frontmatter' | 'year' | 'git' | 'mtime';
+  tags: string[];
+}
+
+type Exceptions = Record<string, { field: 'title' | 'date' | 'tags'; reason: string }>;
 
 const DIST = path.resolve('dist');
 const fixture = JSON.parse(readFileSync(path.resolve('tests/fixtures/legacy-urls.json'), 'utf8')) as LegacyFixture;
@@ -2825,28 +3074,73 @@ describe('与旧 Hexo 站点的 URL 一致性', () => {
     expect(bad).toEqual([]);
   });
 
-  it('归档与分页覆盖情况（只报告，不失败）', () => {
-    const missing = [...fixture.archives, ...fixture.pages].filter((p) => !inDist(p));
-    console.info(`[parity] archives/page 缺失 ${missing.length} 条（只报告）\n${missing.slice(0, 50).join('\n')}`);
+  it('归档、分页、标签分页覆盖情况（只报告，不失败）', () => {
+    const missing = [...fixture.archives, ...fixture.pages, ...fixture.tagPages].filter((p) => !inDist(p));
+    console.info(`[parity] archives/page/tagPages 缺失 ${missing.length} 条（只报告）\n${missing.slice(0, 50).join('\n')}`);
     console.info(`[parity] 孤立旧页面 ${fixture.orphans.length} 条，由 sync 保留：${fixture.orphans.join(', ')}`);
+  });
+});
+
+describe('与旧 Hexo 站点的元数据一致性（以已发布页面为基准）', () => {
+  const items = JSON.parse(readFileSync(path.join(DIST, 'posts.json'), 'utf8')) as NewMeta[];
+  const byPermalink = new Map(items.map((m) => [m.permalink, m]));
+  const exceptions = JSON.parse(
+    readFileSync(path.resolve('tests/fixtures/meta-exceptions.json'), 'utf8'),
+  ) as Exceptions;
+  const isExcepted = (rel: string, field: string) => exceptions[rel]?.field === field;
+
+  it('标题一致（Hexo 标题为空的文章跳过：新站按规则兜底）', () => {
+    const diffs = Object.entries(fixture.meta)
+      .filter(([rel, old]) => old.title !== null && !isExcepted(rel, 'title'))
+      .filter(([rel, old]) => byPermalink.get(rel)?.title !== old.title)
+      .map(([rel, old]) => `${rel}: hexo=${JSON.stringify(old.title)} new=${JSON.stringify(byPermalink.get(rel)?.title)}`);
+    expect(diffs).toEqual([]);
+  });
+
+  it('日期一致（只比较 frontmatter 中写了完整日期的文章；只写年份、缺日期属于有意差异）', () => {
+    const diffs = Object.entries(fixture.meta)
+      .filter(([rel, old]) => old.date !== null && !isExcepted(rel, 'date'))
+      .filter(([rel]) => byPermalink.get(rel)?.dateSource === 'frontmatter')
+      .filter(([rel, old]) => byPermalink.get(rel)?.date !== old.date)
+      .map(([rel, old]) => `${rel}: hexo=${old.date} new=${byPermalink.get(rel)?.date}`);
+    expect(diffs).toEqual([]);
+  });
+
+  it('标签集合一致', () => {
+    const key = (tags: string[]) => [...new Set(tags)].sort().join('|');
+    const diffs = Object.entries(fixture.meta)
+      .filter(([rel]) => !isExcepted(rel, 'tags'))
+      .filter(([rel, old]) => key(byPermalink.get(rel)?.tags ?? []) !== key(old.tags))
+      .map(([rel, old]) => `${rel}: hexo=${key(old.tags)} new=${key(byPermalink.get(rel)?.tags ?? [])}`);
+    expect(diffs).toEqual([]);
+  });
+
+  it('有意差异统计（只报告）', () => {
+    const count = (s: NewMeta['dateSource']) => items.filter((m) => m.dateSource === s).length;
+    console.info(`[meta] dateSource: frontmatter=${count('frontmatter')} year=${count('year')} git=${count('git')} mtime=${count('mtime')}`);
+    console.info(`[meta] 例外清单 ${Object.keys(exceptions).length} 条`);
   });
 });
 ```
 
-- [ ] **Step 2：完整构建并运行对比测试**
+- [ ] **Step 4：完整构建并运行对比测试**
 
 ```bash
 pnpm build && pnpm test:parity
 ```
 
-Expected：5 个检查 PASS，1 个报告项输出缺失数量。
+Expected：URL 的 5 个检查和元数据的 3 个检查 PASS，2 个报告项输出统计。`dateSource` 中 `mtime` 应为 0 或个位数；如果很多，说明 git 历史不完整（比如浅克隆），先排查再继续。
+
+元数据检查失败时：
+- **日期差 8 小时的整数倍**：时区处理有误，修 `lib/dates.ts`，**不要**加例外。
+- **标题或标签不一致**：先看原始 md 的写法。如果是新站的 bug，修代码并补单元测试；如果是新站有意的改进（例如 Hexo 的错误行为），把这篇加进 `meta-exceptions.json` 并写明原因，在汇报中列出来让用户确认。
 
 如果失败，按以下方式排查（**不要**为了让测试通过而修改基线文件）：
 - **文章 URL 缺失**：执行 `ls "dist/<缺失路径>"` 确认，再到 `../source/source/_posts/<对应 md>` 查看。常见原因是 frontmatter 里有 `permalink`，或者文件名中有 Astro 会转义的字符。修复 `lib/permalink.ts` 并补充单元测试。
 - **标签页缺失**：用 `grep -rn "<标签名>" ../source/source/_posts --include=*.md` 找到原始写法，对比 `slugize` 的结果。修复 `lib/slugize.ts` 并补充单元测试。
 - 如果无法判断该不该保留某个旧 URL，**停下来询问用户**。
 
-- [ ] **Step 3：运行全部单元测试和类型检查**
+- [ ] **Step 5：运行全部单元测试和类型检查**
 
 ```bash
 pnpm test && pnpm check
@@ -2854,7 +3148,7 @@ pnpm test && pnpm check
 
 Expected：单元测试全部 PASS；`astro check` 报告 0 errors。warnings 可以接受，但要记录下来。
 
-- [ ] **Step 4：确认没有改动仓库根目录的站点文件**
+- [ ] **Step 6：确认没有改动仓库根目录的站点文件**
 
 在仓库根目录执行：
 
@@ -2864,17 +3158,17 @@ git status --short | grep -v '^?? site/' | grep -v '^ M source/db.json' | grep -
 
 Expected：没有输出。也就是说，除了 `site/` 和用户原有的未提交改动，没有任何其他变化。
 
-- [ ] **Step 5：提交**
+- [ ] **Step 7：提交**
 
 ```bash
-git add site/tests/url-parity.test.ts
-git commit -m "test(site): 与旧站的 URL 对比测试"
+git add site/src/pages/posts.json.ts site/src/lib/permalink.ts site/tests/fixtures/meta-exceptions.json site/tests/url-parity.test.ts
+git commit -m "test(site): 与旧站的 URL 和元数据对比测试"
 ```
 
-- [ ] **Step 6：向用户汇报**
+- [ ] **Step 8：向用户汇报**
 
 汇报内容：
-- 单元测试数量和通过情况；URL 对比测试结果
+- 单元测试数量和通过情况；URL 与元数据对比测试结果；`meta-exceptions.json` 中的每一条及原因
 - `build-report.txt` 中各类警告的数量，特别是 `frontmatter`、`broken-links`、`unknown-tag`
 - archives/page 缺失多少条（只报告的项）
 - 下一步是计划 2（视觉与页面）
