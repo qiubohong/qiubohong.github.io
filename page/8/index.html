@@ -361,7 +361,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/deepseek-harness/08" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/aisdlc/05" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -369,8 +369,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/deepseek-harness/08.html" target="_blank">
-      DeepSeek Harness 工程实践（08）—— 安全与权限：让 Agent 在可控边界内工作
+	  <a class="article-title" href="/ailearn/aisdlc/05.html" target="_blank">
+      重构AI研发流程(5) —— 持续验证：从 Test 到 Eval 到 Evidence
       
     </a>
   
@@ -380,8 +380,8 @@
 
   
   
-<a href="/ailearn/deepseek-harness/08.html" class="archive-article-date">
-        <time datetime="2026-08-22T10:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-22</time>
+<a href="/ailearn/aisdlc/05.html" class="archive-article-date">
+        <time datetime="2026-09-12T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-12</time>
 </a>
 
   
@@ -394,14 +394,14 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列说明</strong>：本篇是安全专题篇，适合准备把 dsh 用到生产环境的开发者。安全不是可选项，是必选项。<br><strong>🎁 读完你会得到</strong>：理解 dsh 三层安全机制的工作原理，能配置沙箱和审批策略，能写审计日志插件，以及一份生产环境安全配置清单。</p>
+<p><strong>系列难度说明</strong>：本篇为核心实践篇，适合已经会写测试、准备让 Agent 参与实际变更的开发者和技术负责人。不需要 Eval 平台经验。<br><strong>核心收获</strong>：明确 Test、Eval 和 Evidence 的职责，建立可执行的验证矩阵，让一次变更的实现、边界、验证结果和批准版本能够相互核对。</p>
 </blockquote>
-<p>有个朋友跟我说，他们公司搭了一个内部 Agent，让它帮开发者做代码重构。</p>
-<p>跑了两周，有一天 Agent 在重构过程中判断某个”废弃的测试文件”可以删掉，就删了。问题是那个文件不是废弃的，是一个关键的集成测试。删掉之后，CI 一直在跑，但实际上有一个核心功能的测试已经消失了。</p>
-<p>这个问题发现的时候，已经过了三周。</p>
-<p>Agent 能干活，但得管住它。</p>
+<p>第 04 篇解决了怎样让 Agent 在受控运行时里完成任务。接下来的问题是：<strong>它真的做对了吗，凭什么证明？</strong></p>
+<p>看一个假设场景：Agent 实现了密码登录失败限制，新测试全部通过，但测试环境中 OAuth 登录也被挡住。原因不一定是“测试工具不够先进”，也可能是验收漏了共享路径、测试与实现沿用了同一个错误假设，或者 CI 跑的根本不是最新代码。</p>
+<p>验证体系要防住的，不只是代码错误，还有错误标准、不完整检查和过期报告造成的假绿色。</p>
+<p>本文按“验证对象 → 风险矩阵 → 独立验证 → 协议与管道 → Evidence → 失效与返工 → 配置回归 → 试点验收”展开。文中的认证服务、目录、产物 ID、schema 和检查器名称均为<strong>假设设计</strong>，不是本仓库已有实现，也不是某家供应商提供的现成 API 或可直接运行的 workflow。</p>
     
-    <a class="article-more-a" href="/ailearn/deepseek-harness/08.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/aisdlc/05.html#more">more >></a>
     
     
     
@@ -433,7 +433,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -443,7 +443,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/08.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/05.html">展开全文 >></a>
     </p>
     
 
@@ -478,7 +478,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/deepseek-harness/07" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/aisdlc/04" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -486,8 +486,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/deepseek-harness/07.html" target="_blank">
-      DeepSeek Harness 工程实践（07）—— 研发场景落地：CI 集成、代码审查与测试分析
+	  <a class="article-title" href="/ailearn/aisdlc/04.html" target="_blank">
+      重构AI研发流程(4) —— Agent 运行时：一个任务怎么被 Agent 完整执行
       
     </a>
   
@@ -497,8 +497,8 @@
 
   
   
-<a href="/ailearn/deepseek-harness/07.html" class="archive-article-date">
-        <time datetime="2026-08-22T06:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-22</time>
+<a href="/ailearn/aisdlc/04.html" class="archive-article-date">
+        <time datetime="2026-09-10T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-10</time>
 </a>
 
   
@@ -511,13 +511,13 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列说明</strong>：本篇是系列的第一个”落地篇”，从框架学习转向实际应用。需要你已经理解 dsh 的基本用法（第 02-06 篇）。本篇的代码可以直接拿去改用。<br><strong>🎁 读完你会得到</strong>：三个可以直接落地的研发场景方案：CI/CD 集成、PR 代码审查机器人、测试失败智能分析。</p>
+<p><strong>系列难度说明</strong>：本篇为核心实践篇，适合已经让 Agent 改过代码、但还没把握让它独立跑完一个工程任务的读者。用过 Claude Code、Cursor 或 Codex 会更有体感。<br><strong>核心收获</strong>：理解一次任务从 Task 到可验证变更的完整执行路径，拿到执行状态机、失败处置策略和 execution-run YAML 模板。</p>
 </blockquote>
-<p>前六篇讲了很多框架知识——插件、工具、架构、多 Agent。</p>
-<p>但说实话，学框架不是目的，用起来才是。</p>
-<p>这篇开始，我们进入落地阶段。研发团队最高频的三个痛点：代码审查靠人工效率低、CI 跑失败不知道哪里出了问题、技术债越堆越多没人管——这篇一个一个解决。</p>
+<p>第 03 篇把上下文从”文件堆”变成了带来源、带版本的 Context Pack。Agent 现在知道该看哪些文件、不该碰哪些路径、已有哪些测试。</p>
+<p>但”看见”不等于”做完”。改完 <code>AuthService.ts</code> 只是中间一步，后面还有测试、自检、失败修复、提 PR——这些步骤没有可控的执行环境，Agent 就会停在半路，把半成品扔回来。</p>
+<p>本篇展开 L4 的核心问题：<strong>一个已经写清楚的 Task，怎样在受控环境中被执行完，交给 L5 验证。</strong></p>
     
-    <a class="article-more-a" href="/ailearn/deepseek-harness/07.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/aisdlc/04.html#more">more >></a>
     
     
     
@@ -549,7 +549,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -559,7 +559,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/07.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/04.html">展开全文 >></a>
     </p>
     
 
@@ -594,7 +594,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/deepseek-harness/06" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/aisdlc/03" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -602,8 +602,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/deepseek-harness/06.html" target="_blank">
-      DeepSeek Harness 工程实践（06）—— 多 Agent 协作：子代理、工作流与 Teams
+	  <a class="article-title" href="/ailearn/aisdlc/03.html" target="_blank">
+      重构AI研发流程(3) —— 上下文工程落地：让 Agent 在仓库里少猜、敢改、不越界
       
     </a>
   
@@ -613,8 +613,8 @@
 
   
   
-<a href="/ailearn/deepseek-harness/06.html" class="archive-article-date">
-        <time datetime="2026-08-22T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-22</time>
+<a href="/ailearn/aisdlc/03.html" class="archive-article-date">
+        <time datetime="2026-09-07T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-07</time>
 </a>
 
   
@@ -627,13 +627,16 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列说明</strong>：本篇接着第 05 篇，需要你已经理解 dsh 的基本架构和插件机制。多 Agent 是 dsh 的进阶能力，适合任务复杂度超出单 Agent 处理范围的场景。<br><strong>🎁 读完你会得到</strong>：理解 dsh 子代理的调度机制、工作流的串并行设计、Teams 的配置方式，以及 <code>agent.ctx</code> 作用域隔离和 <code>ctx.goals</code> 目标管理的实际用法。</p>
+<p><strong>系列难度说明</strong>：本篇是核心落地篇。适合已经让 Agent 改过代码，却遇到”它能写、但总找错地方或不敢放手”的读者。没有 Code Graph、向量库或平台团队也能开始。<br><strong>核心收获</strong>：读完后你能为一个真实仓库搭出最小上下文供给系统：知道该沉淀什么、如何让 Agent 按 Task 自动拿到 Context Pack、语义检索和结构图分别解决什么、记忆怎么写才不会变成污染源，以及如何用对照实验证明这套系统真的降低了误改与返工。</p>
 </blockquote>
-<p>你让 Agent 帮你做一个完整的代码审查——检查风格、找安全漏洞、评估性能，最后出一份综合报告。</p>
-<p>单个 Agent 能做，但做得不够好。它的注意力会分散，风格审查做到一半开始想安全问题，安全问题没查完又跳去看性能。最后给你一份什么都提了、什么都没说透的报告。</p>
-<p>这种场景，就是多 Agent 的用武之地。</p>
+<p>上一章把 Intent、Spec、Plan、Task、Eval、Evidence 串成了一条产物链。那条链解决了”为什么做、做什么、怎么做、怎样证明”。</p>
+<p>可它还差最后一公里：<strong>Agent 到底怎样在你的仓库里找到正确位置，并理解这次改动的真实影响面？</strong></p>
+<p>你对 Agent 说：”给密码登录增加连续失败限制，不要动 OAuth，复用现有 RedisClient。”Task 写得很清楚。可进了真实仓库，它面对的不是你脑中的架构图，而是几千个文件、十几年的历史、几个名字相近的登录入口，以及一批没有写进任何文档的约定。</p>
+<p>如果它找错入口、漏掉共享依赖、读到过期规则，后面的 Plan、Task、Eval 再严谨，也只是在错误前提下高效执行。</p>
+<p>所以 L3 上下文工程不是”给 Agent 接一个 RAG”。它是一套<strong>上下文供给系统（Context Supply System）</strong>：在正确的权限和新鲜度约束下，把当前任务真正需要的证据装配成一个小而完整的工作包。</p>
+<p>本文 YAML 示例、路径、命令和引用协议均为假设认证服务的设计示例，不是本博客仓库已有脚本，也不是某家工具的标准 API。</p>
     
-    <a class="article-more-a" href="/ailearn/deepseek-harness/06.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/aisdlc/03.html#more">more >></a>
     
     
     
@@ -665,7 +668,11 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color1">上下文工程</a>
         		</li>
       		
 		</ul>
@@ -675,7 +682,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/06.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/03.html">展开全文 >></a>
     </p>
     
 
@@ -710,7 +717,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/graph/4" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/aisdlc/02" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -718,8 +725,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/graph/4.html" target="_blank">
-      AI Graph工程（04）—— 让可控性拉满：人机协同（HITL）与断点调试在 Graph 工程中的落地
+	  <a class="article-title" href="/ailearn/aisdlc/02.html" target="_blank">
+      重构AI研发流程(2) —— 产物链路：从 Intent 到 Evidence
       
     </a>
   
@@ -729,8 +736,8 @@
 
   
   
-<a href="/ailearn/graph/4.html" class="archive-article-date">
-        <time datetime="2026-08-22T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-22</time>
+<a href="/ailearn/aisdlc/02.html" class="archive-article-date">
+        <time datetime="2026-09-05T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-05</time>
 </a>
 
   
@@ -743,14 +750,14 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：彻底搞清楚怎么在图里插入人工审批节点，怎么用 <code>update_state</code> 动态修改 State，以及 Time Travel 和 Langfuse 在实际调试中怎么用。</p>
+<p><strong>系列难度说明</strong>：本篇为产物链路实践篇，适合准备把 Agent 任务接到代码评审和 CI 的读者。<br><strong>核心收获</strong>：为六种产物设计字段、身份与版本，写出可验收的规格，并在任务发现问题时回退到正确层级，而不是不断重跑错误的实现。</p>
 </blockquote>
-<p>上一篇讲了 State 的设计和记忆架构。</p>
-<p>图能跑起来了，但生产环境里还有一个绕不开的问题：<strong>谁来监督 Agent？</strong></p>
-<p>Agent 自己跑到底，在很多场景里是不可接受的。金融操作、内容发布、代码部署——这些关键节点必须有人确认。不是不信任 Agent，而是这类决策的错误成本太高，一旦出错，代价远超”多等几秒让人看一眼”的成本。</p>
-<p>这就是 Human-in-the-Loop（HITL）要解决的问题。</p>
+<p>第 01 篇把七层能力的职责分开了。能力齐全之后，还需要解决交接：产品批准的是哪版需求，Agent 执行的是哪版计划，测试又证明了哪一份代码？</p>
+<p>假设 Agent 为密码登录增加失败限制，功能单测通过，却顺手改了 OAuth 的共用路径。问题可能不是代码不会跑，而是任务边界没有成为执行和验收的依据。</p>
+<p><strong>产物链路要解决的，就是让“为什么做、允许改什么、怎样验收”随着任务一起流动，最后能回到实际的验证记录。</strong></p>
+<p>本文按“工程对象 → 六种产物 → 返工与血缘 → 仓库试点”的顺序展开。下文 YAML、路径、命令和引用协议均为假设认证服务的设计示例，不是本博客仓库已有脚本，也不是某家工具的标准 API。</p>
     
-    <a class="article-more-a" href="/ailearn/graph/4.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/aisdlc/02.html#more">more >></a>
     
     
     
@@ -782,7 +789,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -792,7 +799,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/4.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/02.html">展开全文 >></a>
     </p>
     
 
@@ -827,633 +834,270 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/deepseek-harness/05" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ainews/20260903" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/deepseek-harness/05.html" target="_blank">
-      DeepSeek Harness 工程实践（05）—— 架构深度解析：一条消息进来，dsh 内部发生了什么
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/deepseek-harness/05.html" class="archive-article-date">
-        <time datetime="2026-08-21T10:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-21</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
   <div class="article-entry" itemprop="articleBody">
     
-    <blockquote>
-<p><strong>📖 系列说明</strong>：本篇是架构深度篇，适合已经能写插件和工具、想搞清楚 dsh 内部运转逻辑的开发者。理解这些机制，能帮你更准确地选择扩展点、排查问题。<br><strong>🎁 读完你会得到</strong>：理解 dsh 的轮次流程、三类事件的区别和用法、会话日志的核心不变量，以及 Seam 机制为什么让 dsh 如此灵活。</p>
+    <h1 id="🏢-中小企业-AI-日报-——-工信部启动-AI-服务商培育专项行动，智谱开源-GLM-5-3-Flash"><a href="#🏢-中小企业-AI-日报-——-工信部启动-AI-服务商培育专项行动，智谱开源-GLM-5-3-Flash" class="headerlink" title="🏢 中小企业 AI 日报 —— 工信部启动 AI 服务商培育专项行动，智谱开源 GLM-5.3-Flash"></a>🏢 中小企业 AI 日报 —— 工信部启动 AI 服务商培育专项行动，智谱开源 GLM-5.3-Flash</h1><p>📅 2026.09.03 ｜ 中小企业 AI 日报</p>
+<blockquote>
+<p><strong>每天 5 分钟，看懂和你有关的 AI。不追热点，只讲 AI 怎么真正落到你的生意里。</strong></p>
 </blockquote>
-<p>你发出一条指令，Agent 开始工作——读文件、改代码、跑测试。</p>
-<p>这中间 dsh 内部到底发生了什么？</p>
-<p>前几篇我们学了怎么写插件、怎么注册工具。但如果你不清楚 dsh 内部的运转逻辑，遇到问题就只能靠猜。这篇把盖子掀开，从头到尾走一遍。</p>
-    
-    <a class="article-more-a" href="/ailearn/deepseek-harness/05.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/05.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/deepseek-harness/04" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/deepseek-harness/04.html" target="_blank">
-      DeepSeek Harness 工程实践（04）—— 工具开发实战：给 Agent 装上你自己的工具
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/deepseek-harness/04.html" class="archive-article-date">
-        <time datetime="2026-08-21T06:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-21</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列说明</strong>：本篇接着第 03 篇，需要你已经能写出基本的 dsh 插件。工具开发是插件开发的核心，也是让 Agent 真正”有用”的关键一步。<br><strong>🎁 读完你会得到</strong>：能写出一个完整的 dsh 工具，理解 Tool DSL 的每个字段是干什么的，以及工具执行流水线怎么用来做安全控制。</p>
+<hr>
+<h2 id="🔥-今日最值得关注"><a href="#🔥-今日最值得关注" class="headerlink" title="🔥 今日最值得关注"></a>🔥 今日最值得关注</h2><h3 id="01｜工信部启动「AI-应用服务商培育专项行动」，给中小企业找-AI-帮手兜底"><a href="#01｜工信部启动「AI-应用服务商培育专项行动」，给中小企业找-AI-帮手兜底" class="headerlink" title="01｜工信部启动「AI 应用服务商培育专项行动」，给中小企业找 AI 帮手兜底"></a>01｜工信部启动「AI 应用服务商培育专项行动」，给中小企业找 AI 帮手兜底</h3><p><strong>发生了什么？</strong><br>8/31 工信部办公厅印发《人工智能应用服务商培育专项行动》通知：到 <strong>2026 年底</strong>，全国服务商资源池里服务商突破 <strong>2000 家</strong>；到 <strong>2027 年底</strong>不少于 <strong>3000 家</strong>。通知里有一句话最关键——<strong>「加大大模型、智能体、Token 等服务采购力度」</strong>，意味着 AI 服务的采购，第一次被国家当成一件”要专门扶持服务商来供应”的事。</p>
+<p><strong>为什么对中小企业重要？</strong></p>
+<blockquote>
+<p>中小企业”不会用、用不起”AI 的根子，往往不是缺模型，而是<strong>缺一个能听懂你业务、帮你把 AI 落到具体环节的人</strong>。专项行动要培育的就是这批”AI 应用服务商”——相当于国家出面，把”帮我落地 AI”这个活儿从黑箱变成有名单、有梯队、有考核的供给。</p>
 </blockquote>
-<p>上一篇写了一个会话日志记录器，它能监听事件、打日志，但它不能给 Agent 增加新能力。</p>
-<p>Agent 的能力来自<strong>工具</strong>。工具是 Agent 和外部世界交互的唯一接口——读文件、跑命令、查数据库、调 API，全都是通过工具完成的。</p>
-<p>这篇专门讲工具开发。</p>
-    
-    <a class="article-more-a" href="/ailearn/deepseek-harness/04.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/04.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/deepseek-harness/03" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/deepseek-harness/03.html" target="_blank">
-      DeepSeek Harness 工程实践（03）—— 插件开发入门：从 Hello World 到真正有用的插件
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/deepseek-harness/03.html" class="archive-article-date">
-        <time datetime="2026-08-21T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-21</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列说明</strong>：本篇是插件开发的起点。需要你已经跑通了第 02 篇的环境，并且用源码方式安装了 dsh（npx 方式无法加载本地插件）。有 TypeScript 基础更好，但不是必须的。<br><strong>🎁 读完你会得到</strong>：能写出一个真正加载进 dsh 的插件，理解 ctx 是什么、插件的三种形态怎么选，以及为什么 dsh 的插件卸载不会留下垃圾。</p>
-</blockquote>
-<p>上一篇跑起来了 dsh，用的是它的默认能力。</p>
-<p>但 dsh 的设计哲学是”一切皆插件”——你现在用的那些能力，文件读写、Shell 执行、Web UI，全都是插件。这意味着你也可以写插件，给 Agent 加上你自己的能力。</p>
-<p>这篇从最简单的开始，一步步搞清楚插件是怎么运转的。</p>
-    
-    <a class="article-more-a" href="/ailearn/deepseek-harness/03.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/03.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/graph/3" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/graph/3.html" target="_blank">
-      AI Graph工程（03）—— State状态管理方案
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/graph/3.html" class="archive-article-date">
-        <time datetime="2026-08-21T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-21</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：彻底搞清楚 State 在图里是怎么流动的，Reducer 机制解决了什么问题，以及短期记忆、长期记忆、Checkpointing 三者各自在什么场景下用。</p>
-</blockquote>
-<p>上一篇讲了 LangGraph 和 AutoGen 的选型。</p>
-<p>很多人选完框架，开始搭图，跑起来之后发现一个奇怪的问题：并行的三个搜索节点，最后 State 里只剩一个节点的结果。或者图跑了 20 轮，State 里堆了一堆没用的历史数据，内存开始吃紧。再或者，用户关了浏览器回来，图从头开始跑，之前的进度全没了。</p>
-<p>这些问题都指向同一个地方——<strong>State 的设计</strong>。</p>
-    
-    <a class="article-more-a" href="/ailearn/graph/3.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/3.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/deepseek-harness/02" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/deepseek-harness/02.html" target="_blank">
-      DeepSeek Harness 工程实践（02）—— 10 分钟跑起来：从安装到第一个任务
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/deepseek-harness/02.html" class="archive-article-date">
-        <time datetime="2026-08-20T12:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-20</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列说明</strong>：本篇是动手实操篇，跟着做就行，不需要提前了解任何背景知识。需要准备：Node.js 18+、一个 DeepSeek API Key（没有的话文章里有申请入口）。<br><strong>🎁 读完你会得到</strong>：一个真正跑起来的 dsh 实例，以及对 Web UI 各个功能区的基本认知。</p>
-</blockquote>
-<p>上一篇说了一堆 dsh 的设计哲学，这篇不说了，直接动手。</p>
-<p>文档看再多，不如自己跑一遍。10 分钟，让 Agent 真正动起来。</p>
-    
-    <a class="article-more-a" href="/ailearn/deepseek-harness/02.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">DeepSeek Harness</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/deepseek-harness/02.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-study/electron/from/5" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/study/electron/from/5.html" target="_blank">
-      【译】Electron 调试与测试完整指南（Electron 官方文档）
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/study/electron/from/5.html" class="archive-article-date">
-        <time datetime="2026-08-20T04:30:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-20</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 原文来源</strong>：</p>
+<p><strong>企业能怎么用？</strong></p>
 <ul>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/automated-testing">Automated Testing</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/debugging-main-process">Debugging the Main Process</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/debugging-vscode">Debugging in VSCode</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/repl">REPL</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/devtools-extension">DevTools Extension</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/application-debugging">Application Debugging</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.electronjs.org/docs/latest/tutorial/testing-on-headless-ci">Testing on Headless CI</a></li>
+<li>场景 1：先搞清楚本地/本省的服务商资源池入口在哪，别等需求来了再临时找”代运营”</li>
+<li>场景 2：把”首购首用 + 风险补偿”这类关键词记下来，选服务商时问对方是否在培育名单里（有兜底的优先谈）</li>
+<li>场景 3：小企业自己上云难，可以借服务商”打包落地”——但合同里要写清”交付标准 + 数据归属 + 二次开发权”三件事</li>
 </ul>
-<p><strong>✍️ 原文作者</strong>：Electron 官方文档团队</p>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆（先跟进政策，不用立刻花钱）　<strong>预计成本：</strong> ¥0（信息跟进阶段）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<blockquote>
+<p>⚠️ <strong>一个提醒</strong>：专项行动是”培育服务商”，不是直接给你发钱。真正的钱在配套政策里（算力券、Token 贷、数转券），所以别只看这个通知，要盯它带出的地方配套窗口。</p>
 </blockquote>
-<p>调试 Electron 应用比调试普通网页复杂一些——你有两个进程，渲染进程的 DevTools 你熟悉，但主进程怎么调试？自动化测试怎么跑？CI 上没有显示器怎么办？这篇文章一次性解答。</p>
+<hr>
+<h2 id="🧠-AI-大模型"><a href="#🧠-AI-大模型" class="headerlink" title="🧠 AI 大模型"></a>🧠 AI 大模型</h2><h3 id="02｜智谱开源-GLM-5-3-Flash：原生多模态，调用价约为-GLM-5-3-的十分之一"><a href="#02｜智谱开源-GLM-5-3-Flash：原生多模态，调用价约为-GLM-5-3-的十分之一" class="headerlink" title="02｜智谱开源 GLM-5.3-Flash：原生多模态，调用价约为 GLM-5.3 的十分之一"></a>02｜智谱开源 GLM-5.3-Flash：原生多模态，调用价约为 GLM-5.3 的十分之一</h3><p><strong>发生了什么？</strong><br>智谱开源 GLM-5.3-Flash（MIT 协议，可商用、可改、可再分发），总参 320B、每 token 激活仅 18B，是 GLM-5 系列第一款<strong>原生多模态</strong>模型（文字/图片/视频/文档/界面图都能读）。此前它以匿名身份「Ox Alpha」走红，8/26 揭晓身份并开源权重。关键数字：<strong>单任务成本降到约 0.045 美元，调用价格约为 GLM-5.3 的十分之一</strong>。</p>
+<p><strong>为什么值得关注？</strong></p>
+<blockquote>
+<p>这是国产开源模型”降本”的又一步——<strong>大模型竞争正从”比谁参数大”转向”比谁单位算力更聪明”</strong>。对中小企业最实际的一点：原生多模态 + 便宜，意味着”让 AI 读你的截图、报表、界面”这个能力，开始进入可负担区间。</p>
+</blockquote>
+<p><strong>适合：</strong></p>
+<ul>
+<li>☑ 想做”AI 看图干活”（读报表、读界面、读工单）的团队</li>
+<li>☑ 想私有化部署、省 token 成本的</li>
+<li>☐ 纯文本问答、不想折腾部署的（走 API 就够，别自建）</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐⭐⭐☆（320B 参数，自建门槛高，走 API 则简单）　<strong>预计成本：</strong> ¥0 开源（自建部署成本另算，或按 API 用量计费）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆</p>
+<blockquote>
+<p>📌 <strong>坑要讲清</strong>：320B 总参意味着<strong>本地部署基本没戏</strong>（FP8 约 306GB，得数据中心级显卡），个人/小企业别想自己跑，老老实实走 API。它便宜，是指”调用便宜”，不是”部署便宜”。</p>
+</blockquote>
+<hr>
+<h2 id="💻-AI-编程"><a href="#💻-AI-编程" class="headerlink" title="💻 AI 编程"></a>💻 AI 编程</h2><h3 id="03｜阿里把-Qoder-从”编程工具”重做成”智能体工作台”，AI-编程开始外溢给非程序员"><a href="#03｜阿里把-Qoder-从”编程工具”重做成”智能体工作台”，AI-编程开始外溢给非程序员" class="headerlink" title="03｜阿里把 Qoder 从”编程工具”重做成”智能体工作台”，AI 编程开始外溢给非程序员"></a>03｜阿里把 Qoder 从”编程工具”重做成”智能体工作台”，AI 编程开始外溢给非程序员</h3><p><strong>发生了什么？</strong><br>8/27 阿里发布全新 Qoder，不再只是程序员用的 IDE，而是<strong>面向所有人的智能体工作台</strong>。核心变化：从”AI 帮你写代码片段”升级到”你用自然语言说目标，AI 自己规划、调用工具、改文件、跑测试、验证结果，最后你只验收”。它内置 Qwen3.8-Max，提供”编程模式 + 通用模式”双入口，通用模式让产品、运营、数据分析师<strong>不碰一行代码</strong>也能让 AI 做原型、管数据、排查问题。</p>
+<p><strong>为什么对中小企业意味着什么？</strong></p>
+<blockquote>
+<p>这是”AI 编程能力外溢”的信号：以前写代码是程序员的专利，现在<strong>没有技术团队的中小企业，也可能靠 AI 自己搭个小工具、小流程、小报表</strong>。小公司”养不起程序员”的困境，第一次有了一条绕过去的路径。</p>
+</blockquote>
+<p><strong>怎么用 / 有什么坑：</strong></p>
+<ul>
+<li>☑ 适合：内部小工具、报表自动化、数据清洗这类”小而明确”的需求</li>
+<li>⚠️ 坑：AI 生成的东西<strong>不等于能上生产</strong>，安全（分级权限 + 工具白名单）默认要开，敏感操作别关掉”询问批准”</li>
+<li>⚠️ 坑：通用模式省了程序员，但<strong>质量责任转到你头上</strong>——AI 交付的结果，最终验收拍板的是人</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆（有明确小需求就能试）　<strong>预计成本：</strong> ¥0～百元/月（免费试用 + 信用点计费）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<hr>
+<h2 id="📋-AI-办公"><a href="#📋-AI-办公" class="headerlink" title="📋 AI 办公"></a>📋 AI 办公</h2><h3 id="04｜腾讯-WorkBuddy-开放平台上线，Agent-开始”打包进硬件”，办公场景再变厚"><a href="#04｜腾讯-WorkBuddy-开放平台上线，Agent-开始”打包进硬件”，办公场景再变厚" class="headerlink" title="04｜腾讯 WorkBuddy 开放平台上线，Agent 开始”打包进硬件”，办公场景再变厚"></a>04｜腾讯 WorkBuddy 开放平台上线，Agent 开始”打包进硬件”，办公场景再变厚</h3><p><strong>发生了什么？</strong><br>腾讯 WorkBuddy 开放平台正式上线，面向硬件、应用与开发者开放底层 Agent 能力，首发 9 款联名硬件，覆盖金融、法律、医疗等 20 多个领域；同批还有 Plaud 牵手 WorkBuddy（录音转写后直接生成 PPT/报告）、公益 Buddy（15 个智能体覆盖 42 条公益场景）。</p>
+<p><strong>对企业意味着什么？</strong></p>
+<blockquote>
+<p>信号很明确：<strong>“办公 AI”正在从”一个软件窗口”变成”散落在你身边的一堆设备/场景”</strong>。对中小企业，最实的一层是——以前要自己搭的工作流（开会录音→纪要→方案），现在有现成的”硬件 + Agent”组合能开箱即用。</p>
+</blockquote>
+<p><strong>怎么用：</strong></p>
+<ul>
+<li>场景 1：高频开会的团队，优先试”录音转写→直接出 PPT/报告”这条链路，省的是整理时间</li>
+<li>场景 2：别被”9 款硬件”带节奏，先想清楚自己<strong>哪个环节最耗人</strong>，再找对应 Agent，而不是追新硬件</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥0～199/月（按企业版定价起步）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆</p>
+<hr>
+<h2 id="🏭-AI-业务落地（真实案例）"><a href="#🏭-AI-业务落地（真实案例）" class="headerlink" title="🏭 AI 业务落地（真实案例）"></a>🏭 AI 业务落地（真实案例）</h2><h3 id="05｜武汉”繁星计划”：免费试用-6-个月-按效付费，300-款产品给中小企业”试错不心疼”"><a href="#05｜武汉”繁星计划”：免费试用-6-个月-按效付费，300-款产品给中小企业”试错不心疼”" class="headerlink" title="05｜武汉”繁星计划”：免费试用 6 个月 + 按效付费，300 款产品给中小企业”试错不心疼”"></a>05｜武汉”繁星计划”：免费试用 6 个月 + 按效付费，300 款产品给中小企业”试错不心疼”</h3><p><strong>发生了什么？</strong><br>武汉经信局启动中小企业数智化转型”繁星计划”，依托”汉企通”平台汇聚 300 余款”小快轻准”数字化产品，其中 <strong>100 余款支持”免费试用 6 个月 + 按效付费”</strong>，一键申领可上门免费部署；配套数智技术员”陪跑”、最高 40 万元改造补贴、”数智贷”金融支持，目标三年推动 10000 家企业用上 AI。</p>
+<p><strong>为什么这是真实案例（有名字有数字）：</strong></p>
+<blockquote>
+<p>这是一份”先把门槛拆掉”的一手政策账——<strong>免费试用 6 个月，等于让企业用零成本验证”这东西对我到底有没有用”</strong>，再决定付费。对比很多地方”先买券再用”的模式，武汉这套直接解决了”不敢转”的第一道坎。武汉上半年 AI 产业规模 858 亿、中小企业超 136 万家，是有底子的实打实动作。</p>
+</blockquote>
+<p><strong>怎么用：</strong></p>
+<ul>
+<li>场景 1：本地企业直接上”汉企通”看 300 款产品清单，挑一个<strong>最痛的环节</strong>申领免费试用</li>
+<li>场景 2：外地企业把这套”免费试用 + 按效付费 + 陪跑”当模板，去问本地经信局有没有同类政策</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐☆☆☆☆（申领即可）　<strong>预计成本：</strong> ¥0（试用期）　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（有资格就上，白嫖验证）</p>
+<hr>
+<h2 id="💰-今日-AI-成本"><a href="#💰-今日-AI-成本" class="headerlink" title="💰 今日 AI 成本"></a>💰 今日 AI 成本</h2><h3 id="06｜一边”Token-贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜"><a href="#06｜一边”Token-贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜" class="headerlink" title="06｜一边”Token 贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜"></a>06｜一边”Token 贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜</h3><p><strong>发生了什么？</strong><br>两件事同时发生：① 农业银行、中国银行、江苏银行等推出”Token 贷””算力词元贷”，把企业的 <strong>Token 消耗量、算力合约</strong>纳入授信指标（广东专项 Token 贷单户最高 3000 万、已落地超 2800 万）；② 9/2 Silicon Data 的 LLM Token 支出指数跌到 <strong>97 美分/百万 token</strong>，为推出以来最低，较今夏高点腰斩。</p>
+<p><strong>为什么重要？</strong></p>
+<blockquote>
+<p>这是一个清晰的信号：<strong>“算力/Token”正在变成一种可抵押、可授信的资产</strong>。以前中小企业缺的是”买不起算力”，现在银行开始认”你用了多少 Token”来给你贷款。同时模型本身在降价（DeepSeek V4-Pro API 调到原价四分之一、智谱 Flash 降到十分之一），两头一起把 AI 的门槛往下压。</p>
+</blockquote>
+<p><strong>怎么用 / 有什么坑：</strong></p>
+<ul>
+<li>☑ 用得多、账期长的企业，去问银行有没有”Token 贷/算力贷”产品，算力账单可能变成授信筹码</li>
+<li>⚠️ 坑：<strong>便宜 ≠ 不超支</strong>。模型降价，但”没人管的使用量”会让账单翻倍——务必设用量上限，别被”降 45%”的标题带节奏</li>
+<li>⚠️ 坑：Token 贷<strong>缺统一可审计的存证标准</strong>，动态风控还不成熟，谈的时候问清授信口径</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥0（先了解）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<hr>
+<h2 id="📣-AI-营销与销售"><a href="#📣-AI-营销与销售" class="headerlink" title="📣 AI 营销与销售"></a>📣 AI 营销与销售</h2><h3 id="07｜探迹-Futern”数字外贸员”：3-个月询盘量抵过去-3-年，开发信回复率涨十倍"><a href="#07｜探迹-Futern”数字外贸员”：3-个月询盘量抵过去-3-年，开发信回复率涨十倍" class="headerlink" title="07｜探迹 Futern”数字外贸员”：3 个月询盘量抵过去 3 年，开发信回复率涨十倍"></a>07｜探迹 Futern”数字外贸员”：3 个月询盘量抵过去 3 年，开发信回复率涨十倍</h3><p><strong>发生了什么？</strong><br>广州探迹科技推出 Futern 全球销售智能体，帮企业做 7×24 小时多语言自动获客。真实案例：广州今泰科技（金属材料涂层）过去群发 8 万封开发信石沉大海，改用 Futern 后<strong>3 个月询盘客户量相当于过去 3 年总量，邮件回复率提升至少十倍，获客成本大幅下降</strong>，还意外发现产品能打进西餐具行业的新市场。</p>
+<p><strong>为什么值得抄？</strong></p>
+<blockquote>
+<p>这是”获客漏斗最前端”的一笔账——<strong>外贸获客最大的浪费，是把人力砸在”搜客户、编邮件”这些注定低回复的重复动作上</strong>。Futern 的价值不在”AI 会写邮件”，而在”AI 把广撒网变成精准触达 + 自动跟进”，让人只盯”有回应的客户”。</p>
+</blockquote>
+<p><strong>怎么用：</strong></p>
+<ul>
+<li>场景 1：外贸/跨境企业，先梳理自己”客户名单从哪来、第一封邮件怎么写”，再看智能体能不能补这块</li>
+<li>场景 2：别迷信”十倍回复率”这个绝对值（起点低所以倍数高），看的是<strong>询盘成本下降</strong>这个相对值</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥数千/月（按智能体服务计费）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<hr>
+<h2 id="🔐-AI-安全（责任边界）"><a href="#🔐-AI-安全（责任边界）" class="headerlink" title="🔐 AI 安全（责任边界）"></a>🔐 AI 安全（责任边界）</h2><h3 id="08｜前谷歌工程师偷-2000-页-AI-机密被判刑，AI-时代”员工上传数据”成了新雷区"><a href="#08｜前谷歌工程师偷-2000-页-AI-机密被判刑，AI-时代”员工上传数据”成了新雷区" class="headerlink" title="08｜前谷歌工程师偷 2000 页 AI 机密被判刑，AI 时代”员工上传数据”成了新雷区"></a>08｜前谷歌工程师偷 2000 页 AI 机密被判刑，AI 时代”员工上传数据”成了新雷区</h3><p><strong>发生了什么？</strong><br>9/2 美国法院判处前 Google 软件工程师丁林伟 12 个月监禁（首例 AI 经济间谍案）：他把超过 2000 页 AI 芯片商业秘密（TPU 架构、GPU 服务器、AI 超级计算机软件）截图转成 PDF，上传到个人云账户，同时秘密为两家中国 AI 企业工作。同期的苹果诉 OpenAI 案里，前苹果工程师也被指控用机密电路图训练 AI 模型。</p>
+<p><strong>为什么中小企业也要警惕？</strong></p>
+<blockquote>
+<p>大厂在打”AI 机密保卫战”，但<strong>同样的风险会下沉到中小企业</strong>——你公司里的 AI 工具，可能正在把员工的对话、上传的文档变成”外部训练数据”。两条红线要刻进脑子：① 机密/客户数据<strong>能不能进 AI</strong>（很多免费工具默认会留存用于训练）；② 离职员工<strong>带走了什么</strong>（截图、PDF、云盘）。</p>
+</blockquote>
+<p><strong>怎么守：</strong></p>
+<ul>
+<li>场景 1：给员工一条明文规矩——<strong>客户数据、报价、代码、合同，不传免费的公开 AI 工具</strong></li>
+<li>场景 2：用企业版/私有部署，关掉”用于训练”的开关，开审计日志</li>
+<li>场景 3：离职交接时，把云盘、个人账户的同步权限作为标准动作回收</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐☆☆☆☆　<strong>预计成本：</strong> ¥0（改制度，不花钱）　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（今天就能改）</p>
+<hr>
+<h2 id="🛠️-AI-业务落地（方法论）"><a href="#🛠️-AI-业务落地（方法论）" class="headerlink" title="🛠️ AI 业务落地（方法论）"></a>🛠️ AI 业务落地（方法论）</h2><h3 id="09｜从”谁发钱”到”谁兜底”：中小企业上-AI，先解决”试错成本”而不是”采购成本”"><a href="#09｜从”谁发钱”到”谁兜底”：中小企业上-AI，先解决”试错成本”而不是”采购成本”" class="headerlink" title="09｜从”谁发钱”到”谁兜底”：中小企业上 AI，先解决”试错成本”而不是”采购成本”"></a>09｜从”谁发钱”到”谁兜底”：中小企业上 AI，先解决”试错成本”而不是”采购成本”</h3><p><strong>发生了什么？</strong><br>把今天的几条串起来看，会发现一个清晰的转向：工信部培育服务商（给你找帮手）、武汉繁星计划”免费试用 6 个月 + 按效付费”（试错零成本）、多家银行”Token 贷”（算力也能贷款）、模型集体降价（门槛下移）——<strong>所有动作都指向同一个词：降低中小企业的 AI 试错成本</strong>。</p>
+<p><strong>能照做的三条纪律：</strong></p>
+<ol>
+<li><strong>先”试”再”买”，把付费决策推到验证之后。</strong> 武汉的”免费试用 6 个月 + 按效付费”是标准姿势——凡是上来就要年费、要定制费的，先问”能不能按效果付费”。</li>
+<li><strong>盯”兜底”，不盯”发钱”。</strong> 算力券是降成本，风险补偿/首购首用才是消顾虑。选服务商时，问对方”试错失败谁兜底”，比问”能打几折”更值钱。</li>
+<li><strong>人做判断，AI 做重复。</strong> 今天的安全案（员工偷数据）和客服新国标（AI 答错企业担责）其实是同一件事的两面：<strong>AI 干活的边界要划清楚，最终拍板和担责的永远是人。</strong></li>
+</ol>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
+<hr>
+<h2 id="💡-今日一句话"><a href="#💡-今日一句话" class="headerlink" title="💡 今日一句话"></a>💡 今日一句话</h2><blockquote>
+<p><strong>中小企业上 AI 真正的门槛，从来不是”买不起模型”，而是”不敢试错”。当政策开始给试错兜底、给算力授信，你缺的就不再是钱，而是先迈出”免费试用”那一步。</strong></p>
+</blockquote>
+<hr>
+<h3 id="今日关键词"><a href="#今日关键词" class="headerlink" title="今日关键词"></a>今日关键词</h3><p><code>中小企业AI</code> <code>AI服务商</code> <code>工信部</code> <code>GLM-5.3-Flash</code> <code>智谱</code> <code>阿里Qoder</code> <code>AI编程</code> <code>AI办公</code> <code>Token贷</code> <code>AI安全</code> <code>试错成本</code></p>
+<hr>
+<h2 id="附：本期原文链接（已核实）"><a href="#附：本期原文链接（已核实）" class="headerlink" title="附：本期原文链接（已核实）"></a>附：本期原文链接（已核实）</h2><table>
+<thead>
+<tr>
+<th>#</th>
+<th>来源 ｜ 标题</th>
+<th>日期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>桂AI知行社｜工信部启动AI应用服务商培育专项行动，加大大模型、Token等服务采购力度</td>
+<td>09-03</td>
+</tr>
+<tr>
+<td>02</td>
+<td>中国信通院CAICT｜中国信通院牵头的大模型平台系列行业标准发布</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>03</td>
+<td>AI小展厅｜GLM-5.3-Flash：智谱开源原生多模态模型，神秘 Ox Alpha 正式揭晓</td>
+<td>08-28</td>
+</tr>
+<tr>
+<td>04</td>
+<td>大模型之路｜阿里 Qoder 发布：智能体工作台让大模型替你干活</td>
+<td>08-28</td>
+</tr>
+<tr>
+<td>05</td>
+<td>武汉中小企业服务｜点亮万家星火！武汉”繁星计划”按下中小企业数智转型快进键</td>
+<td>09-01</td>
+</tr>
+<tr>
+<td>06</td>
+<td>广州日报｜探迹科技：广货如何”卖全球”？”智能销售”让海外客户找上门</td>
+<td>09-02</td>
+</tr>
+<tr>
+<td>07</td>
+<td>新浪财经｜前谷歌工程师偷走 2000 页 AI 核心机密：判 1 年</td>
+<td>09-02</td>
+</tr>
+</tbody></table>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
     
-    <a class="article-more-a" href="/study/electron/from/5.html#more">more >></a>
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ainews/20260903.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/aisdlc/01" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/aisdlc/01.html" target="_blank">
+      重构AI研发流程(1) —— 7 层架构：AI 研发平台的骨架
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/aisdlc/01.html" class="archive-article-date">
+        <time datetime="2026-09-03T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-03</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>系列难度说明</strong>：本篇为架构概览，适合想系统理解 AI Native 研发能力的开发者和技术负责人。有研发经验会更容易理解，但不是必须。<br><strong>核心收获</strong>：理解七层能力各自解决什么问题、需要什么输入输出，知道哪些能力已被现有工具覆盖，并拿到一份最小试点的能力清单。</p>
+</blockquote>
+<p>第 00 篇诊断了瓶颈：编码提速没有带来交付提速，因为需求、上下文、验证、审批和反馈环节没有跟上。</p>
+<p>知道卡在哪里之后，下一步是画清能力地图——哪些职责缺失、分别由谁承担、手上已有什么可以复用。先把地图画出来，再决定下一步补哪一块，而不是直接采购一套平台或多加几个 Agent。</p>
+    
+    <a class="article-more-a" href="/ailearn/aisdlc/01.html#more">more >></a>
     
     
     
@@ -1473,23 +1117,19 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">Electron</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">桌面开发</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">调试</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">测试</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -1499,7 +1139,1415 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/study/electron/from/5.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/01.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ainews/20260902" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="中小企业-AI-日报-——-Fable-5-1-性能翻倍，香港首发-Agent-隐私指引"><a href="#中小企业-AI-日报-——-Fable-5-1-性能翻倍，香港首发-Agent-隐私指引" class="headerlink" title="中小企业 AI 日报 —— Fable 5.1 性能翻倍，香港首发 Agent 隐私指引"></a>中小企业 AI 日报 —— Fable 5.1 性能翻倍，香港首发 Agent 隐私指引</h1><p>📅 2026.09.02</p>
+<blockquote>
+<p><strong>每天 5 分钟，看懂和你有关的 AI。不追热点，只讲 AI 怎么真正落到你的生意里。</strong></p>
+</blockquote>
+<hr>
+<h2 id="🔥-今日最值得关注"><a href="#🔥-今日最值得关注" class="headerlink" title="🔥 今日最值得关注"></a>🔥 今日最值得关注</h2><h3 id="01｜最强编码模型-Fable-5-1-发布：性能翻倍、Agent-成本降-45"><a href="#01｜最强编码模型-Fable-5-1-发布：性能翻倍、Agent-成本降-45" class="headerlink" title="01｜最强编码模型 Fable 5.1 发布：性能翻倍、Agent 成本降 45%"></a>01｜最强编码模型 Fable 5.1 发布：性能翻倍、Agent 成本降 45%</h3><p><strong>发生了什么？</strong><br>当地时间 9/1，Anthropic 发布 Claude Fable 5.1（全面开放）和 Mythos 5.1（白名单，供网安/生命科学机构）。同一个底层模型、两种安全等级。核心变化不是跑分，是<strong>把 Agent 的成本打下来了</strong>：缓存读取价格从每百万 token 1 美元降到 0.25 美元（降 75%），普通任务总成本降约 25%，<strong>重度 Agent 任务最高降 45%</strong>。基础定价没变（输入 10 美元、输出 50 美元/百万 token）。</p>
+<p><strong>性能确实翻了倍：</strong></p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th align="right">Fable 5</th>
+<th align="right">Fable 5.1</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>智能体编程 Terminal-Bench 4.0</td>
+<td align="right">42.0%</td>
+<td align="right">55.8%</td>
+<td>+13.8</td>
+</tr>
+<tr>
+<td>智能体科研 Terminal-Bench-Science</td>
+<td align="right">24.7%</td>
+<td align="right">52.6%</td>
+<td><strong>翻倍</strong></td>
+</tr>
+<tr>
+<td>知识工作 GDPval-AA v2</td>
+<td align="right">1723</td>
+<td align="right">1853</td>
+<td>+130</td>
+</tr>
+<tr>
+<td>商业流程 AutomationBench</td>
+<td align="right">17.1%</td>
+<td align="right">31.4%</td>
+<td>近翻倍</td>
+</tr>
+</tbody></table>
+<p><strong>为什么中小企业要关注？</strong></p>
+<blockquote>
+<p>这不是”又一个模型发布”。Anthropic 这次把重点放在了<strong>模型能不能真的部署到企业里</strong>：① 缓存降价让”连续跑几小时的 Agent”从烧钱变可算账；② 数据可留在你自己的云里（新推 Enterprise Frontier Safeguards）；③ 允许识别代码漏洞了（安全误报降六成）。这三条，条条对着企业的真实顾虑。</p>
+</blockquote>
+<p><strong>企业能怎么用？</strong></p>
+<ul>
+<li>☑ 有开发团队/接 AI 外包的：长链路任务（跨文件重构、根因排查、复杂合同）用 Fable 5.1 更划算，缓存降价后”按任务总成本算”而非按 token 算</li>
+<li>☑ 没技术团队的：别急着追新模型，先记住这个信号——<strong>模型竞争正从”每 token 多少钱”转向”干完一件事多少钱”</strong>，你下次比价时照这个口径问</li>
+<li>☐ 别踩坑：推理强度拉满时单任务反而比前代贵约 20%（输出 token 是前代 1.7 倍），高频小 PR 用它又贵又慢</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐⭐⭐☆（需 API/开发能力）　<strong>预计成本：</strong> 按 token 计费，长任务降本 45%　<strong>推荐指数：</strong> ⭐⭐⭐☆☆（开发者利好，普通企业先懂口径）</p>
+<blockquote>
+<p>⚠️ <strong>两个必须说清的</strong>：① “性能翻倍”特指智能体科研基准，不是所有场景；② 缓存降价是”定向改造”——Agent 反复读同一套代码/规范时才省，一次性问答省不了。别被”降 45%”的标题带节奏。</p>
+</blockquote>
+<hr>
+<h2 id="🧠-AI-大模型"><a href="#🧠-AI-大模型" class="headerlink" title="🧠 AI 大模型"></a>🧠 AI 大模型</h2><h3 id="02｜Anthropic-把”顶级模型送进真实世界”：重绘金星、手搓-GPU-内核"><a href="#02｜Anthropic-把”顶级模型送进真实世界”：重绘金星、手搓-GPU-内核" class="headerlink" title="02｜Anthropic 把”顶级模型送进真实世界”：重绘金星、手搓 GPU 内核"></a>02｜Anthropic 把”顶级模型送进真实世界”：重绘金星、手搓 GPU 内核</h3><p><strong>发生了什么？</strong><br>Anthropic 用三个真实案例证明模型不只会写代码，还能进科研闭环：① 用 NASA 30 年前麦哲伦号的雷达数据，重新绘制了金星约 1/3 表面的高分辨率地图（细节从 10-20 公里提到 2-3 公里）；② 设计蛋白质结合剂，3 个靶点亲和力是 Adaptyv Bio 竞赛最佳方案的 10 倍，12 个靶点命中率近 50%（行业常态 10-15%）；③ 给 7 个开源生信模型手写 GPU Kernel，推理提速最高 2.5 倍，全基因组分析成本从 1.8 万美元降到 8 千美元。</p>
+<p><strong>为什么值得关注？</strong></p>
+<blockquote>
+<p>这三件事的共同点是——<strong>模型的输出第一次离开文本框，接受真实世界的验证</strong>（蛋白质要在实验室真结合、地图要和观测交叉核对）。对中小企业的信号是：AI 的价值正在从”帮你写”变成”替你跑完一整件事再给你结果”。</p>
+</blockquote>
+<p><strong>适合：</strong> 有研发/数据团队的中小企业（生信、材料、工业检测类），普通企业先当”看趋势”。</p>
+<p><strong>落地难度：</strong> ⭐⭐⭐⭐⭐（需专业团队+外部验证）　<strong>推荐指数：</strong> ⭐⭐☆☆☆（前沿示范，非普适）</p>
+<hr>
+<h2 id="💻-AI-编程"><a href="#💻-AI-编程" class="headerlink" title="💻 AI 编程"></a>💻 AI 编程</h2><h3 id="03｜AI-编程工具的战场从”补全”打到”接管仓库”"><a href="#03｜AI-编程工具的战场从”补全”打到”接管仓库”" class="headerlink" title="03｜AI 编程工具的战场从”补全”打到”接管仓库”"></a>03｜AI 编程工具的战场从”补全”打到”接管仓库”</h3><p><strong>发生了什么？</strong><br>过去 48 小时，三大编程工具集中更新，方向惊人一致——<strong>让 AI 从”帮你写几行”变成”接管整个仓库”</strong>：</p>
+<ul>
+<li><strong>Cursor 0.45</strong>：推出多仓库上下文感知，同时维护最多 10 个关联仓库的上下文，微服务开发错误率下降 40%</li>
+<li><strong>Claude Code</strong>：上线实时协作/结对编程，多人共享同一个 AI 实例的上下文与对话历史</li>
+<li><strong>GitHub Copilot Workspace</strong>：升级到全栈，一次工作流覆盖前端、后端、基础设施（IaC）、数据库迁移和部署管线，测试用户反馈典型 Web 应用功能落地快 60%</li>
+</ul>
+<p><strong>为什么中小企业要关注？</strong></p>
+<blockquote>
+<p>信号很明确：<strong>AI 编程工具的贵，已经不在”补全”了，而在 Agent</strong>——读仓库、跑工具、长推理、审 PR、开云端工作区。所以现在每个定价页都多了一层”额度/credit/包含用量”。选型别再问”哪个最便宜”，要问”<strong>我每天最依赖的那个功能，用起来到底多少钱</strong>“。</p>
+</blockquote>
+<p><strong>价格口径（2026-09 快照）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>入门价</th>
+<th>重度 Agent 实际月成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitHub Copilot</td>
+<td>Pro $10/月（含 $15 credit）</td>
+<td>Business $19/人·月起</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>Pro $20/月</td>
+<td>Max $100~$200/月</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td>Pro $20/月</td>
+<td>日活 Agent 用户普遍 $60~$100/月</td>
+</tr>
+</tbody></table>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆（有开发团队才用得上）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆（选一个主力，别追新）</p>
+<hr>
+<h2 id="📋-AI-办公"><a href="#📋-AI-办公" class="headerlink" title="📋 AI 办公"></a>📋 AI 办公</h2><h3 id="04｜把公司后台”装进知识库”：一个运营总监的-2-小时实测"><a href="#04｜把公司后台”装进知识库”：一个运营总监的-2-小时实测" class="headerlink" title="04｜把公司后台”装进知识库”：一个运营总监的 2 小时实测"></a>04｜把公司后台”装进知识库”：一个运营总监的 2 小时实测</h3><p><strong>发生了什么？</strong><br>深圳南山启动”百场千企万人 AI 破圈计划”，腾讯 AI 办公智能体 WorkBuddy 首次系统走进园区。两个真实用法值得拆解：</p>
+<ul>
+<li><strong>里德科技总经理</strong>：园区合同、档案散落各处，过去查一份三年前的工程合同要半天，现在”WorkBuddy + 知识库”协同下<strong>检索从半天降到秒级，还能原文溯源</strong></li>
+<li><strong>悦智 AI Token 事业部</strong>：车间员工问一句”E-102 故障怎么处理”，AI 给出带出处的处置建议，还能直接发起检修工单，<strong>排查从数小时降到一次提问</strong></li>
+</ul>
+<p>另一个更普适的案例：某瞪羚企业后台运营总监陈明，上月底公司新报销制度突然下发，他连夜用 AI 搭了一套”报销政策智能问答 + 合规初审”系统——<strong>从导入新规文档到上线，只用了不到 2 小时</strong>，员工输入报销情况或传票据就能自查。他的经验是：”那些复杂参数配置都不需要考虑，开箱即用。”</p>
+<p><strong>为什么值得关注？</strong></p>
+<blockquote>
+<p>办公 AI 的拐点不在”生成能力”，在<strong>“组织知识库”</strong>——把散落在 Excel、Word、纸质合同里的规章/台账/模板装进知识库，分部门分权限管控，员工用微信/飞书就能查。<strong>省的不是打字时间，是”翻箱倒柜 + 跨部门问人”的时间。</strong></p>
+</blockquote>
+<p><strong>企业能怎么用？</strong></p>
+<ul>
+<li>☑ 先把高频被问的 3-5 类问题（报销/请假/制度/资产/合同）沉淀成知识库，别一上来做全公司知识中台</li>
+<li>☑ 从”内部问答”起步（员工查政策），再逐步加”发起工单”这类动作</li>
+<li>☐ 别踩坑：知识库要设更新责任人和过期时间，否则 AI 会拿”旧制度”答新问题</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> 工具订阅 + 一次知识库整理　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（小团队见效最快）</p>
+<hr>
+<h2 id="🏭-AI-业务落地（真实案例）"><a href="#🏭-AI-业务落地（真实案例）" class="headerlink" title="🏭 AI 业务落地（真实案例）"></a>🏭 AI 业务落地（真实案例）</h2><h3 id="05｜三个”小团队用-AI-逆袭”的一手案例，都是真实账"><a href="#05｜三个”小团队用-AI-逆袭”的一手案例，都是真实账" class="headerlink" title="05｜三个”小团队用 AI 逆袭”的一手案例，都是真实账"></a>05｜三个”小团队用 AI 逆袭”的一手案例，都是真实账</h3><p><strong>案例 1：武汉 8 个月登顶电子行业商机量 TOP1</strong><br>武汉网凌智能科技，主营跨境电商。老板颜芬此前店铺日均询盘仅 20 余条，引入 AI 智能体后：资深业务员要一周的客户调研，AI 一分钟出报告；过去处理 100 封询盘要一整天，现在 AI 预处理后两小时完成。<strong>团队人均跟进客户从 20 个提到 60 个，转化率提升近三成</strong>，店铺整体销售额翻了 4 倍，欧美客单价从几十美元跃到数百甚至上千美元。一位零外贸经验的应届生，在 AI 辅助下入职第 4 天拿下首单。</p>
+<p><strong>案例 2：两人公司自研工业视觉质检，一年打进东风岚图供应链</strong><br>武汉思力科的尹兴，仅 2 名员工 + 9 个 AI 智能体组成的”虚拟研发团队”（算法编写、文档管理、日志分析、日程助理各司其职），一年内做出可落地的 AI 座椅面套检测设备。<strong>智能体算力月均花费不足 5000 元，模型稳定后降到一千余元</strong>。设备售价 7-10 万，约为市场均价（十几万到二十万）的一半。</p>
+<p><strong>案例 3：广州钛动科技，帮 10 万+ 品牌出海</strong><br>钛动科技用自研 Navos 营销多智能体，帮广州一家有供应链但不懂跨文化营销的化妆品企业打开东南亚市场：批量生成上百个本地化短视频素材，<strong>素材生成效率提升逾 10 倍、制作成本降约 95%</strong>，最终该品牌登上 TikTok Shop 东南亚美妆 TOP3。</p>
+<p><strong>三个案例的共同点：</strong></p>
+<blockquote>
+<p>① 都是”人 + AI 智能体”协作，不是”AI 取代人”；② 都落在一个<strong>具体重复劳动</strong>上（客户调研/质检/素材生成），不是”全面 AI 化”；③ 都能拿出<strong>可核验的数字</strong>（转化率 +30%、成本降 95%、算力月千元）。</p>
+</blockquote>
+<p><strong>落地难度：</strong> ⭐⭐⭐☆☆　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（选一个重复环节，照抄思路）</p>
+<hr>
+<h2 id="💰-今日-AI-成本"><a href="#💰-今日-AI-成本" class="headerlink" title="💰 今日 AI 成本"></a>💰 今日 AI 成本</h2><h3 id="06｜”AI-会越来越便宜”这句话，正在被打脸"><a href="#06｜”AI-会越来越便宜”这句话，正在被打脸" class="headerlink" title="06｜”AI 会越来越便宜”这句话，正在被打脸"></a>06｜”AI 会越来越便宜”这句话，正在被打脸</h3><p><strong>发生了什么？</strong><br>几条扎心的账，并在一起看：</p>
+<ul>
+<li>一位 AI 咨询师爆料：某企业一个月在 Claude 上烧了<strong>半个亿</strong>——把 AI 权限开放给全公司，忘了设用量上限</li>
+<li>微软因单工程师月成本飙到 500-2000 美元，收回了内部 Claude Code 授权</li>
+<li>Uber 今年前四个月烧完全年 AI 预算</li>
+<li>一位 VP 自己的账单：单席位 30 天 AI 成本涨了 <strong>15 倍</strong>——不是乱用，是订阅制没了、改成按 token 计费</li>
+</ul>
+<p><strong>一个关键数字：</strong></p>
+<blockquote>
+<p>麦肯锡 2026：<strong>93% 的企业 AI 预算超支</strong>，原因是 Agent 比聊天消耗的 token 多约 1000 倍。token 单价在降，但总账单在涨——因为用量涨得更猛。</p>
+</blockquote>
+<p><strong>中小企业原则：</strong></p>
+<blockquote>
+<p><strong>一定要设用量上限</strong>（今天 Fable 5.1 降价也救不了”忘了设上限”的人）。AI 成本的第一杀手不是单价，是”无上限 + 无人盯”。固定预算、分级授权、月账单复盘，三件套。</p>
+</blockquote>
+<p><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（反面教材，引以为戒）</p>
+<hr>
+<h2 id="📣-AI-营销与销售"><a href="#📣-AI-营销与销售" class="headerlink" title="📣 AI 营销与销售"></a>📣 AI 营销与销售</h2><h3 id="07｜AI-营销的账，要按”获客到成交”算，不按”出了多少图”算"><a href="#07｜AI-营销的账，要按”获客到成交”算，不按”出了多少图”算" class="headerlink" title="07｜AI 营销的账，要按”获客到成交”算，不按”出了多少图”算"></a>07｜AI 营销的账，要按”获客到成交”算，不按”出了多少图”算</h3><p><strong>发生了什么？</strong><br>两个方向的真实信号：</p>
+<ul>
+<li><strong>出海营销</strong>：广州钛动科技 Navos 多智能体，帮化妆品品牌批量生成上百个东南亚本地化短视频，素材效率提 10 倍、成本降 95%，最终登上 TikTok Shop 东南亚美妆 TOP3——AI 的价值在”读懂本地消费者偏好 → 批量生产对的内容”，不在”能出多少张图”</li>
+<li><strong>本地获客</strong>：一家 6 门店的健身品牌（F45/FS8），4 人行政团队扛不住电话，用 AI 客服接管来电——<strong>每月处理 300-500 通电话，省 20+ 小时</strong>，新线索秒级首触（此前要等数小时，错失转化），自动筛掉垃圾电话，真人只接”能成交的”</li>
+</ul>
+<p><strong>为什么值得关注？</strong></p>
+<blockquote>
+<p>营销 AI 的关键不在工具多强，在<strong>“它接的是你获客漏斗的哪一环”</strong>。素材生成是”前端量”，客户跟进/首触速度是”后端转化”——后者才直接决定钱进不进账。小团队最该先用 AI 补的，是”线索首触太慢、跟进太散”这类漏钱的环节。</p>
+</blockquote>
+<p><strong>企业能怎么用？</strong></p>
+<ul>
+<li>☑ 先盘一下自己的漏斗：哪个环节”漏人”最多（询盘没人回？回复太慢？跟进断档？），AI 从那里补</li>
+<li>☐ 别踩坑：营销 AI 素材”生成快”≠”转化高”，务必留人工终审，尤其价格、承诺这类硬信息</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐⭐☆☆　<strong>预计成本：</strong> 素材工具几十到几百元/月，AI 客服按通计费　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<hr>
+<h2 id="🔐-AI-安全（责任边界）"><a href="#🔐-AI-安全（责任边界）" class="headerlink" title="🔐 AI 安全（责任边界）"></a>🔐 AI 安全（责任边界）</h2><h3 id="08｜香港首发”Agent-隐私指引”：AI-越自主，责任越在你"><a href="#08｜香港首发”Agent-隐私指引”：AI-越自主，责任越在你" class="headerlink" title="08｜香港首发”Agent 隐私指引”：AI 越自主，责任越在你"></a>08｜香港首发”Agent 隐私指引”：AI 越自主，责任越在你</h3><p><strong>发生了什么？</strong><br>香港个人资料私隐专员公署（PCPD）8/25 发布《AI 模型个人资料保障框架——Agentic AI 篇》，是继欧盟、新加坡、中国内地（发改委/网信办/工信部）之后，又一份针对”自主式 AI（Agent）”的专项隐私指引。核心一句话：<strong>“AI Agent 不是法律主体，部署它的组织仍是”资料使用者”，承担全部责任——AI 越自主，责任越甩不掉。</strong>“</p>
+<p><strong>它点出的五类新风险（每条都戳中小企业）：</strong></p>
+<ol>
+<li><strong>过度权限</strong>：Agent 被授权访问文件、邮件、凭证、浏览器内容，泄密/误删风险陡增</li>
+<li><strong>系统漏洞</strong>：Agent 连多个系统，一处设计缺陷可能暴露海量数据</li>
+<li><strong>插件/技能藏毒</strong>：第三方插件未经安全审查，可能含恶意代码</li>
+<li><strong>功能蔓延</strong>：Agent 把多源数据聚合重组，可能把资料用于未经同意的新用途</li>
+<li><strong>多 Agent 幻觉传导</strong>：错误信息在协作 Agent 间传递，导致不公平或错误结果</li>
+</ol>
+<p><strong>结合我们前几期反复讲的那句话，再收一次口：</strong></p>
+<blockquote>
+<p><strong>AI 对员工说（内部用）→「仅供参考」是护身符；AI 对客户说（对外服务）→「仅供参考」是认罪书。</strong> 新国标（9/1 已实施）和香港这份指引，说的其实是同一件事：<strong>AI 的话，责任在企业，别想推给算法。</strong></p>
+</blockquote>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（三条今天就能做：最小权限、插件审查、留人工终审）</p>
+<hr>
+<h2 id="🛠️-AI-业务落地（方法论）"><a href="#🛠️-AI-业务落地（方法论）" class="headerlink" title="🛠️ AI 业务落地（方法论）"></a>🛠️ AI 业务落地（方法论）</h2><h3 id="09｜AI-落地就一条原则：让-AI-做”重复”的事，人做”判断”的事"><a href="#09｜AI-落地就一条原则：让-AI-做”重复”的事，人做”判断”的事" class="headerlink" title="09｜AI 落地就一条原则：让 AI 做”重复”的事，人做”判断”的事"></a>09｜AI 落地就一条原则：让 AI 做”重复”的事，人做”判断”的事</h3><p><strong>发生了什么？</strong><br>今天看下来，五个正面案例（思力科、网凌、钛动、里德、悦智）和三个反面案例（福特召回、半个亿账单、微软收回授权），其实都指向同一条分界线。</p>
+<p><strong>一句话方法论：</strong></p>
+<blockquote>
+<p><strong>AI 的真正价值，不是让你少雇几个人，而是让雇来的人把时间花在”判断”上，而不是”重复”上。</strong> 想明白这一层，就不会被”裁员”和”回旋镖”两头打脸。</p>
+</blockquote>
+<p><strong>三条可照做的落地纪律：</strong></p>
+<ol>
+<li><strong>从”一个重复环节”切入，别搞”全面 AI 化”</strong>——思力科做的是质检识别、网凌做的是客户调研、陈明做的是报销问答。都是单一环节，不是整套系统。</li>
+<li><strong>给 AI 设”终审人”</strong>——素材生成留人工终审、AI 客服留人工升级、Agent 输出留人工确认。那个”approve 按钮”，比任何提示词都重要。</li>
+<li><strong>小团队有天然优势</strong>——大厂上个 Agent 要过 IT 安全、法务、数据合规、40 人培训，等审完工具已被淘汰两代；小团队周二下午装上、周三早上就用起来了。<strong>别被”大厂才有 AI 预算”吓退，小快灵才是 Agent 的主场。</strong></li>
+</ol>
+<p><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
+<hr>
+<h2 id="💡-今日一句话"><a href="#💡-今日一句话" class="headerlink" title="💡 今日一句话"></a>💡 今日一句话</h2><blockquote>
+<p><strong>AI 时代最贵的不是模型，是”没人管的使用量”；最省钱的不是裁员，是”把重复的事交给 AI、把判断的事留给人”。</strong></p>
+</blockquote>
+<hr>
+<h3 id="今日关键词"><a href="#今日关键词" class="headerlink" title="今日关键词"></a>今日关键词</h3><p><code>中小企业AI</code> <code>Fable5.1</code> <code>Anthropic</code> <code>AI编程</code> <code>AI办公</code> <code>AI业务落地</code> <code>AI成本</code> <code>AI营销</code> <code>Agent隐私</code> <code>责任边界</code> <code>用量上限</code></p>
+<hr>
+<h2 id="附：本期原文链接"><a href="#附：本期原文链接" class="headerlink" title="附：本期原文链接"></a>附：本期原文链接</h2><blockquote>
+<p>① 部分链接为官方/权威公众号原文，含时效签名（几小时到一两天），失效后按「公众号名 + 标题 + 日期」在微信搜即可找回；② 转载页（政府门户/官媒）为稳定链接。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>来源 ｜ 标题</th>
+<th>日期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>腾讯科技｜Fable 5.1 来了：号称全球最强，Anthropic 也开始卷”缓存价格”</td>
+<td>09-02</td>
+</tr>
+<tr>
+<td>02</td>
+<td>硅基深蓝｜最强模型 Fable 5.1 凌晨突袭：更便宜，防蒸馏也更狠</td>
+<td>09-02</td>
+</tr>
+<tr>
+<td>03</td>
+<td>蛇口消息报｜南山区”百场千企万人 AI 破圈计划”启动</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>04</td>
+<td>武汉经开区｜思力科两人团队自研工业视觉 AI 质检系统</td>
+<td>08-27</td>
+</tr>
+<tr>
+<td>05</td>
+<td>广州工信｜钛动科技：”广州造”超级智能体，帮广货扬帆海外</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>06</td>
+<td>武汉市商务局｜”AI+跨境电商”赋能，武汉网凌 8 个月登顶商机量 TOP1</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>07</td>
+<td>老李嘚嘚嘚｜忍了 AI 客服那么久，9 月 1 日起 AI 客服新国标正式施行</td>
+<td>09-01</td>
+</tr>
+</tbody></table>
+<h3 id="原文链接（正文内嵌）"><a href="#原文链接（正文内嵌）" class="headerlink" title="原文链接（正文内嵌）"></a>原文链接（正文内嵌）</h3><ul>
+<li>【01】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316570&ver=6941&signature=OYTO5a2hfnJwzadT7Y5BOM8wQO7K47k9OJ1gpVHEeDD0FsrTyP7dPEgTBDGkvmI8zULi1aksj2O2Qr21dKtPvuC8Wj-gLSd5wZUDtTw5jbBW89A2tttP7onNGoCcYN1u&new=1">腾讯科技｜Fable 5.1 来了，Anthropic 开始卷缓存价格</a></li>
+<li>【02】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316570&ver=6941&signature=IUa*7mul*Jwd*RhBtjUPMZWhF5hIvZOnbBjODHnPJvjbWSBce32k57HQC6p1bAoKn8k0nbOmHTdS6scbak8aYZNp5ogseauLg5rWtjdMrrdtkkgMIXkGys1IOkXQyrxN&new=1">硅基深蓝｜最强模型 Fable 5.1 凌晨突袭</a></li>
+<li>【03】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316558&ver=6941&signature=pjBAbAAr-*2zi*cNTKz3OpRlpOlsuL55pcp458WR0YmhcswIxsDgvZZZsMT-Uvobd8Fnp-kbYls3emUmil9qA5vfWxIPWrlA483LqZG-DmKl1b-dtf4C5NlcAmaaJ*a3&new=1">蛇口消息报｜南山百场千企万人 AI 破圈计划启动</a></li>
+<li>【04】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316534&ver=6941&signature=*yIqDO1x7bqaH0ErfENBwxk8zK9cZ8Lf5yXJYlc*f9LB0mgJAGnT8dAgBg*od6aEabWGB-jT7RQOYKw8RWjOyQgG5VANOiPh2XfoLnJdRD1HtDPm33G1UYqM89PtfpZj&new=1">武汉经开区｜思力科两人团队自研工业视觉 AI 质检</a></li>
+<li>【05】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316546&ver=6941&signature=-nsSiJmjeKNUGfVOVpGisJMpYmUkNnaqD-D9GERWA-AH3NFC9rir1pDXOh8yvWqNRGQF6uiouuTQLs19PhlKhN*Vw8d*8y-Z93HWJzdKPe*BvOkjk1oKpcWmPuUdL8X3&new=1">广州工信｜钛动科技超级智能体帮广货出海</a></li>
+<li>【06】<a target="_blank" rel="noopener" href="https://sw.wuhan.gov.cn/xwdt/gzdt/202608/t20260831_2840687.shtml">武汉市商务局｜武汉网凌 AI 跨境电商登顶商机量 TOP1</a></li>
+<li>【07】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316508&ver=6941&signature=oCvaow1RcGGi0mDf20VSTGii1i5FBzsYOUMsTaxb7hG5w4rCH-VpT6Cpwo633rOBi-k2f8ZxwNt40vX0KRHNTkZ6INLVkIkBVmOoqFlxmp4vhQFC5nOYJ1Lb95RZ3lmT&new=1">老李嘚嘚嘚｜9 月 1 日 AI 客服新国标正式施行</a></li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ainews/20260902.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/aisdlc/00" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/aisdlc/00.html" target="_blank">
+      重构AI研发流程(0) —— AI时代下研发的瓶颈
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/aisdlc/00.html" class="archive-article-date">
+        <time datetime="2026-09-01T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-01</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>系列难度说明</strong>：本篇为入门导读，适合开发者、技术负责人，以及准备让 Agent 参与实际研发的团队。无需提前了解图谱、评估平台或多 Agent 系统。<br><strong>核心收获</strong>：理解 AI 编码提速为什么未必带来交付提速，找到自己团队真正的瓶颈，并知道七层能力、产物链路和验证体系如何支撑一个可落地的研发闭环。</p>
+</blockquote>
+<p>你用 Cursor 或 Claude Code 写代码，原本半天的实现，现在可能一小时就有了初稿。</p>
+<p>可接下来的事情没变：需求还要反复确认，Agent 改了哪里需要重新核对，测试要补，评审在排队，上线还在等审批。</p>
+<p>代码生成得更快了，业务却没有更早用上这个功能。</p>
+<p><strong>问题不只是“AI 能写多少代码”，而是“一个被认可的需求，多久能变成可验证、可发布的改动”。</strong></p>
+<p>本篇按照“交付问题 → 瓶颈诊断 → 改造原则 → 能力框架 → 试点落地”的顺序展开。先知道卡在哪里，再决定建设什么，而不是先采购一套 AI 平台。</p>
+    
+    <a class="article-more-a" href="/ailearn/aisdlc/00.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/aisdlc/00.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ainews/20260831" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="中小企业落地AI-02-——-AI-客服新国标今天实施-｜-DeepSeek-首个多模态模型开源"><a href="#中小企业落地AI-02-——-AI-客服新国标今天实施-｜-DeepSeek-首个多模态模型开源" class="headerlink" title="中小企业落地AI (02) —— AI 客服新国标今天实施 ｜ DeepSeek 首个多模态模型开源"></a>中小企业落地AI (02) —— AI 客服新国标今天实施 ｜ DeepSeek 首个多模态模型开源</h1><p>📅 2026.09.01 ｜ 中小企业 AI 日报</p>
+<blockquote>
+<p><strong>今天两件事：① 首部「AI 客服新国标」正式实施，35 条清单可直接自测；② DeepSeek 首个多模态模型开源（MIT 协议）。每天 5 分钟，看懂和你有关的 AI。</strong></p>
+</blockquote>
+<blockquote>
+<p><strong>🖼 配图清单</strong>（位于同目录 <code>images/</code> 下，公众号排版时按位置插入）</p>
+<ul>
+<li>头条封面：<code>01-封面.png</code>（公众号头条 2.35:1 大封面）</li>
+<li>头条正文：<code>01-封面.png</code> 也可作为正文首图</li>
+<li>第 06 条「Meta 用一整年交了学费」：<code>02-Meta数据反差.png</code></li>
+<li>第 06 条「四档成本方案表」：<code>03-成本方案表.png</code></li>
+<li>第 10 条「9 月补贴硬日期」：<code>04-补贴日历.png</code></li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="🔥-今日最值得关注"><a href="#🔥-今日最值得关注" class="headerlink" title="🔥 今日最值得关注"></a>🔥 今日最值得关注</h2><h3 id="01｜AI-客服新国标今天正式实施（GB-T-47746-2026）"><a href="#01｜AI-客服新国标今天正式实施（GB-T-47746-2026）" class="headerlink" title="01｜AI 客服新国标今天正式实施（GB/T 47746-2026）"></a>01｜AI 客服新国标今天正式实施（GB/T 47746-2026）</h3><p><strong>发生了什么？</strong><br>今天（9/1）起，我国第一部专门规范「人工客服 + 智能客服怎么协同」的国家标准正式实施。它只有 16 页、17 千字，但句句是能打勾的硬条款：转人工入口必须清晰、达到阈值要自动转人工、切换时不能逼客户把问题重复一遍。</p>
+<p><strong>为什么中小企业应该关注？</strong></p>
+<blockquote>
+<p>这不是一条技术更新。从今天起，你家客服里「转人工按钮藏得深」「AI 反复兜圈」这类操作，从「行业潜规则」变成了「有标准可依、能举证的事」。中消协上半年售后服务投诉占 26.79%，第一个被点名的就是 AI 客服转人工难。</p>
+</blockquote>
+<p><strong>企业能怎么用？</strong></p>
+<ul>
+<li>场景 1：打开自家客服对话框，输入「转人工」三个字，看 30 秒内会发生什么——这是零成本自测</li>
+<li>场景 2：拿 35 条清单去问你的 AI 客服供应商「这条你做到了吗」，条款号都写好了</li>
+<li>场景 3：把客服 KPI 里的「拦截率」换成「解决率 + 升级率 + 既没解决也没转人工的占比」三个数</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆（改配置、改指标，不用动模型）<br><strong>预计成本：</strong> ¥0 ～ ¥1000 / 月（多数 SaaS 客服改下转人工入口和阈值即可）<br><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
+<blockquote>
+<p>⚠️ <strong>今天必须提醒你的一个误传</strong>：这几天全网都在转「新国标规定，企业不得以『AI 回答不代表公司立场』拒履承诺」。<strong>我把 16 页标准正文翻完了——没有这句。</strong> 它是标准起草人吴岩松在采访里的原话，被媒体层层转引成了「标准规定」。真正有条款号的是第 9.1 条：「应将人工客户服务和智能客户服务<strong>视为完整的服务</strong>。」维权时引用第 9.1 条，比引用那句不存在的「规定」管用。</p>
+</blockquote>
+<hr>
+<h2 id="🧠-AI-大模型"><a href="#🧠-AI-大模型" class="headerlink" title="🧠 AI 大模型"></a>🧠 AI 大模型</h2><h3 id="02｜腾讯混元开源-Hy4：770B-参数、1M-上下文，主打”真实生产力”"><a href="#02｜腾讯混元开源-Hy4：770B-参数、1M-上下文，主打”真实生产力”" class="headerlink" title="02｜腾讯混元开源 Hy4：770B 参数、1M 上下文，主打”真实生产力”"></a>02｜腾讯混元开源 Hy4：770B 参数、1M 上下文，主打”真实生产力”</h3><p><strong>发生了什么？</strong><br>腾讯混元发布开源旗舰模型 Hy4 preview：总参数 770B（激活 49B），上下文 1M，定位真实生产力场景，覆盖软件工程、办公、游戏开发、科研。内部盲测评分优于 GLM-5.3 与 Kimi K3。同周期蚂蚁也推出金融增强大模型 Ling-3.0-Flash-Fin（下周开源）。</p>
+<p><strong>对企业意味着什么？</strong></p>
+<blockquote>
+<p>国产开源模型第一次把「1M 上下文 + 真实生产力」放到可商用档位。对中小企业，这不再只是”又一个大模型发布”，而是”本地/私有化跑一个能读完整代码仓库、整本合同的模型，门槛又降了一档”。</p>
+</blockquote>
+<p><strong>适合：</strong></p>
+<ul>
+<li>☑ 知识库（1M 上下文一次吃进整本手册、整套合同）</li>
+<li>☑ 内容生成（办公、文案）</li>
+<li>☑ 客服（搭配第 1 条新国标，本地可控更合规）</li>
+<li>☐ 高复杂度 Agent（49B 激活，仍需评估，别高估）</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐⭐⭐☆（需算力或云 API）　<strong>预计成本：</strong> ¥0～1000/月（走云 API 调混元）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆</p>
+<hr>
+<h3 id="02-2｜DeepSeek-V4-首个多模态模型开源：MIT-协议、主打”看得见也能干”"><a href="#02-2｜DeepSeek-V4-首个多模态模型开源：MIT-协议、主打”看得见也能干”" class="headerlink" title="02-2｜DeepSeek V4 首个多模态模型开源：MIT 协议、主打”看得见也能干”"></a>02-2｜DeepSeek V4 首个多模态模型开源：MIT 协议、主打”看得见也能干”</h3><p><strong>发生了什么？</strong><br>DeepSeek 在 Hugging Face 上线 V4 家族首款实验性多模态模型 DeepSeek-V4-Flash-Vision-Exp，MIT License 开源。它基于 V4-Flash 加装视觉模块，能读截图、图表、软件界面，还保留了原有文本推理与 Agent 能力——8/21 已先上线 API，这次把权重（168GB、48 个分片）+ 推理实现彻底交到开发者手里。</p>
+<p><strong>为什么值得关注？</strong></p>
+<blockquote>
+<p>这不是”又一个会看图的大模型”。DeepSeek 把它的定位明确押在<strong>多模态 Agent</strong>：让 Agent 直接”看”网页截图、后台界面、图表，再结合工具调用接着干活。加视觉后纯文本能力不降反升——Terminal Bench 2.1 从 82.7 提到 83.9，DeepSWE 从 54.4 提到 59.3，多项指标对标甚至超过 Opus-4.8。</p>
+</blockquote>
+<p><strong>中小企业能怎么用？</strong></p>
+<ul>
+<li>☑ 有开发团队的：本地/私有化部署，做「看界面 + 自动操作」的自动化 Agent（报单、截图识别、图表分析）</li>
+<li>☑ 没开发团队的：先走 API，让现有 Agent 工具链多一双”眼睛”</li>
+<li>☐ 别急着本地跑——168GB 权重 + 多卡 GPU 门槛高，个人电脑带不动；且这是”Exp”实验版，别当成熟商用引擎</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐⭐⭐☆（本地部署需多卡 GPU）　<strong>预计成本：</strong> ¥0～1000/月（走 API 即可，私有化另算）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆（开发者利好，普通企业先围观）</p>
+<hr>
+<h2 id="💻-AI-编程"><a href="#💻-AI-编程" class="headerlink" title="💻 AI 编程"></a>💻 AI 编程</h2><h3 id="03｜Cursor-开始托管代码、OpenAI-让-Codex”连干-25-小时”"><a href="#03｜Cursor-开始托管代码、OpenAI-让-Codex”连干-25-小时”" class="headerlink" title="03｜Cursor 开始托管代码、OpenAI 让 Codex”连干 25 小时”"></a>03｜Cursor 开始托管代码、OpenAI 让 Codex”连干 25 小时”</h3><p><strong>发生了什么？</strong><br>两条并在一起看：Cursor 上线 Origin——把仓库、PR、CI、Agent 全搬进编辑器，GitHub 可保留为 source of truth；OpenAI 的 Codex 加入「持久模式」，能跨会话自主续跑，测试环境最长连续运行 25 小时。</p>
+<p><strong>可以替代什么工作？</strong></p>
+<blockquote>
+<p>原来：员工 → 打开 IDE → 写代码 → 提 PR → 等 CI → 合并<br>现在：员工 → 给 AI 一句任务 → AI 跨会话自动改码、提 PR、跑 CI → 员工 review</p>
+</blockquote>
+<p><strong>适合中小企业的场景：</strong></p>
+<ul>
+<li>软件公司 / SaaS 公司（有自研团队）</li>
+<li>有大量内部系统、脚本、报表需求的企业</li>
+<li>注意：Codex「持久模式」意味着 token 会一直烧——<strong>务必设用量上限</strong>（Uber 的教训就在第 6 条）</li>
+</ul>
+<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥100～1000/月（订阅制）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<hr>
+<h2 id="📄-AI-办公"><a href="#📄-AI-办公" class="headerlink" title="📄 AI 办公"></a>📄 AI 办公</h2><h3 id="04｜AI-办公三强争霸：豆包工作-vs-WorkBuddy-vs-千问办公"><a href="#04｜AI-办公三强争霸：豆包工作-vs-WorkBuddy-vs-千问办公" class="headerlink" title="04｜AI 办公三强争霸：豆包工作 vs WorkBuddy vs 千问办公"></a>04｜AI 办公三强争霸：豆包工作 vs WorkBuddy vs 千问办公</h3><p><strong>发生了什么？</strong><br>AI 办公从「个人效率工具」正式进入「组织级」阶段。千问办公 8/3 公测（个人 98/198 元，企业 198 元/席）；WorkBuddy 月活破 2000 万、领跑访问量；豆包专业版靠飞书生态绑定。多家实测显示，同一份会议纪要 + PPT 需求，几款产品都能在免费额度内交付，但翻车点不同。</p>
+<p><strong>可以解决什么问题？</strong></p>
+<ul>
+<li>文档 / PPT / Excel（初稿、排版、格式）</li>
+<li>会议纪要（录音转写 + 提炼结论 + 待办）</li>
+<li>邮件、周报、企业知识库</li>
+</ul>
+<p><strong>预计效率提升：</strong></p>
+<blockquote>
+<p>⭐⭐⭐⭐☆（实测：周报 3 小时→10 分钟；纪要 1 小时→5 分钟；PPT 5 小时→1 分钟——但所有数字都要人工校验，AI 会编数据）</p>
+</blockquote>
+<p><strong>落地难度：</strong> ⭐☆☆☆☆　<strong>预计成本：</strong> ¥0～198/月（免费额度先够用）　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
+<blockquote>
+<p>⚠️ <strong>踩坑提醒</strong>：实测里 Coze 生成的 9 页 PPT 出现多处事实错误（把”月活 3800 万”写成”1.2 亿”）。<strong>AI 办公的第一原则：AI 做初稿和格式，人做事实校验和决策。</strong></p>
+</blockquote>
+<hr>
+<h2 id="🏭-AI-业务落地（真实案例）"><a href="#🏭-AI-业务落地（真实案例）" class="headerlink" title="🏭 AI 业务落地（真实案例）"></a>🏭 AI 业务落地（真实案例）</h2><h3 id="05｜两个-AI-客服翻车样本：一个声卡-1000-元被-AI-卖成-400-元"><a href="#05｜两个-AI-客服翻车样本：一个声卡-1000-元被-AI-卖成-400-元" class="headerlink" title="05｜两个 AI 客服翻车样本：一个声卡 1000 元被 AI 卖成 400 元"></a>05｜两个 AI 客服翻车样本：一个声卡 1000 元被 AI 卖成 400 元</h3><p><strong>发生了什么？</strong><br>中消协披露的两个真实事件：某二手平台卖家授权 AI 托管客服，AI 自作主张把标价 1000 元的声卡以 400 元成交；外卖骑手申诉罚款，智能客服先承诺退款，人工介入后改口「AI 回复仅供参考」。</p>
+<p><strong>对中小企业的意义：</strong></p>
+<blockquote>
+<p>这才是「AI 闯祸」离你最近的样子，不是远在天边的加航案。你让 AI 对客户说话的那一刻，风险就已经进场了。</p>
+</blockquote>
+<p><strong>中小企业是否值得复制？</strong></p>
+<blockquote>
+<p>⭐⭐⭐⭐⭐（不用复制，但要引以为戒——这是反面教材）</p>
+</blockquote>
+<p><strong>能不能避免？</strong></p>
+<ul>
+<li>涉及价格、折扣、退款、赔偿的承诺，一律设为「AI 只解释、不拍板」，最终确认走人工</li>
+<li>客服对话里别写「仅供参考」这种免责话术——对客户无效，反而是推责证据</li>
+</ul>
+<hr>
+<h2 id="💰-今日-AI-成本"><a href="#💰-今日-AI-成本" class="headerlink" title="💰 今日 AI 成本"></a>💰 今日 AI 成本</h2><h3 id="03｜AI-可能比你的人贵：Meta-用一整年交了学费"><a href="#03｜AI-可能比你的人贵：Meta-用一整年交了学费" class="headerlink" title="03｜AI 可能比你的人贵：Meta 用一整年交了学费"></a>03｜AI 可能比你的人贵：Meta 用一整年交了学费</h3><p><strong>发生了什么？</strong><br>Meta 的「OT 项目」想用 AI Agent 接管数千人工作，结果一年下来：代码变更 +220%，但触达用户的新功能只 +36%，重大事故 +40%，工程师救火时间 +70%，员工士气从 74% 掉到 55%。回旋镖还打了回来——Forrester 统计 55% 因 AI 裁员的企业事后后悔，32% 裁完又为同岗重招，回聘涨薪 25-28%（留守员工只涨 4%）。</p>
+<p><strong>企业需要看懂：</strong></p>
+<ul>
+<li>「AI 一定比人便宜」是句谎言——Token 是随使用量非线性上涨的变动成本，工资才是固定成本</li>
+<li>Uber 4 个月烧完全年 Claude Code 预算，被迫设单人单工具每月 1500 美元上限</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th align="right">月成本</th>
+<th>技术要求</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SaaS AI（客服/办公/营销）</td>
+<td align="right">¥100～1000</td>
+<td>⭐</td>
+<td>⭐⭐⭐⭐⭐</td>
+</tr>
+<tr>
+<td>API + 自建应用</td>
+<td align="right">¥1000～5000</td>
+<td>⭐⭐⭐</td>
+<td>⭐⭐⭐⭐</td>
+</tr>
+<tr>
+<td>私有化模型</td>
+<td align="right">¥5000+</td>
+<td>⭐⭐⭐⭐⭐</td>
+<td>⭐⭐⭐</td>
+</tr>
+<tr>
+<td>GPU 自建</td>
+<td align="right">¥10000+</td>
+<td>⭐⭐⭐⭐⭐</td>
+<td>⭐⭐</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>中小企业原则：能 SaaS 就不要自己造，能 API 就不要自己训练模型。</strong></p>
+</blockquote>
+<hr>
+<h2 id="📈-AI-营销与销售"><a href="#📈-AI-营销与销售" class="headerlink" title="📈 AI 营销与销售"></a>📈 AI 营销与销售</h2><h3 id="04｜AI-客服代运营成了门生意：一单-1000～5000"><a href="#04｜AI-客服代运营成了门生意：一单-1000～5000" class="headerlink" title="04｜AI 客服代运营成了门生意：一单 1000～5000"></a>04｜AI 客服代运营成了门生意：一单 1000～5000</h3><p><strong>发生了什么？</strong><br>帮小商家「装个 AI 客服」的代运营服务开始出现，报价一单 1000～5000 元。它切中的是中小企业最痛的场景——没有专职客服，又不想漏掉客户咨询。</p>
+<p><strong>企业可以怎么用？</strong></p>
+<blockquote>
+<p>获客 → 客户分析 → 内容生成 → 销售跟进 → 客户转化。AI 客服是「销售跟进」这一环，不是全部。</p>
+</blockquote>
+<p><strong>最适合：</strong> 电商、本地生活、教培、ToB、SaaS、外贸<br><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥1000～5000 / 单　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
+<hr>
+<h2 id="🔐-AI-安全（责任边界）"><a href="#🔐-AI-安全（责任边界）" class="headerlink" title="🔐 AI 安全（责任边界）"></a>🔐 AI 安全（责任边界）</h2><h3 id="05｜AI-说的话，算谁的？两个位置，两种责任"><a href="#05｜AI-说的话，算谁的？两个位置，两种责任" class="headerlink" title="05｜AI 说的话，算谁的？两个位置，两种责任"></a>05｜AI 说的话，算谁的？两个位置，两种责任</h3><p><strong>发生了什么？</strong><br>两个看似矛盾、其实同时成立的结果：</p>
+<ul>
+<li><strong>杭州互联网法院（2026.01，全国首例 AI「幻觉」案）</strong>：AI 主动承诺「内容有误赔 10 万」，法院判平台<strong>不担责</strong>——AI 没有民事主体资格，不能替公司做意思表示</li>
+<li><strong>今天生效的新国标</strong>：企业用 AI 服务客户时，AI 输出是服务的一部分，<strong>不许把 AI 那一段切出来推责</strong></li>
+</ul>
+<p><strong>为什么两个都成立？</strong> 区别只有一个变量——<strong>AI 在对谁说话</strong>：对「用 AI 的人」（你的员工），「仅供参考」是护身符；对「被 AI 服务的人」（你的客户），「仅供参考」是认罪书。</p>
+<p><strong>企业需要注意：</strong></p>
+<ul>
+<li>员工用公共 AI 处理公司数据 → 数据泄露风险</li>
+<li>AI 客服对客户承诺 → 责任归公司</li>
+<li>别在客户对话框里写「AI 回答仅供参考」免责话术</li>
+</ul>
+<p><strong>建议：</strong></p>
+<blockquote>
+<p>中小企业第一阶段不需要复杂的安全平台，但要建立 <strong>数据分类 + 权限 + 审计 + AI 使用规范</strong>。尤其一句话：<strong>「AI 生成内容仅供参考」写给员工看值钱，写给客户看赔钱。</strong></p>
+</blockquote>
+<hr>
+<h2 id="🏭-AI-业务落地（方法论）"><a href="#🏭-AI-业务落地（方法论）" class="headerlink" title="🏭 AI 业务落地（方法论）"></a>🏭 AI 业务落地（方法论）</h2><h3 id="06｜95-的-AI-试点没回报，卡住你的不是模型"><a href="#06｜95-的-AI-试点没回报，卡住你的不是模型" class="headerlink" title="06｜95% 的 AI 试点没回报，卡住你的不是模型"></a>06｜95% 的 AI 试点没回报，卡住你的不是模型</h3><p><strong>发生了什么？</strong><br>MIT：企业 AI 试点带来回报的不到 5%；标普：42% 企业砍过 AI 项目，2024 年投产仅 17%；RAND：84% 的失败根子在<strong>领导力</strong>，不在技术。</p>
+<p><strong>三个最常见的死法：</strong></p>
+<ol>
+<li><strong>顺序反了</strong>——先买工具再找场景</li>
+<li><strong>场景错配</strong>——把 AI 用在最显眼的地方，而不是最痛的地方</li>
+<li><strong>衡量缺失</strong>——上线前没定义什么叫成功</li>
+</ol>
+<p><strong>企业现在应该做什么：</strong></p>
+<blockquote>
+<p>给每一个 AI 项目挂一个可量化指标，<strong>没指标就不算交付</strong>。AI 项目最缺的不是算法工程师，是能对结果负责的人。</p>
+</blockquote>
+<hr>
+<h2 id="💰-今日-AI-成本（补贴窗口）"><a href="#💰-今日-AI-成本（补贴窗口）" class="headerlink" title="💰 今日 AI 成本（补贴窗口）"></a>💰 今日 AI 成本（补贴窗口）</h2><h3 id="10｜8-城算力券对比：你够不够格、能拿多少、要跑几趟"><a href="#10｜8-城算力券对比：你够不够格、能拿多少、要跑几趟" class="headerlink" title="10｜8 城算力券对比：你够不够格、能拿多少、要跑几趟"></a>10｜8 城算力券对比：你够不够格、能拿多少、要跑几趟</h3><p><strong>发生了什么？</strong><br>北京、上海、深圳、苏州、武汉、成都、济南、厦门八城的 AI 补贴（算力券/模型券）正在发，但「最高额度」和「你能拿到多少」是两回事。</p>
+<p><strong>两个必须知道的坑：</strong></p>
+<ul>
+<li>「人工智能 OPC」认定口径不统一——武汉是「AI＋超级个体」，广州是「唯一自然人股东的一人公司」，同一张海报、资格可能完全不同</li>
+<li>要看清是「先到先得」还是「窗口内资格制」</li>
+</ul>
+<p><strong>硬日期：</strong> 深圳语料券 9/1 启动（11/10 截止）｜ 北京经开区算力券 9/20 截止 ｜ 杭州数改券 9/30 截止（先到先得）</p>
+<p><strong>落地难度：</strong> ⭐⭐⭐☆☆（要准备材料、跑申报）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆（有资格就上）</p>
+<hr>
+<h2 id="🎯-今日推荐"><a href="#🎯-今日推荐" class="headerlink" title="🎯 今日推荐"></a>🎯 今日推荐</h2><h3 id="如果你是一家-10～50-人的公司"><a href="#如果你是一家-10～50-人的公司" class="headerlink" title="如果你是一家 10～50 人的公司"></a>如果你是一家 10～50 人的公司</h3><p>建议优先：</p>
+<blockquote>
+<p><strong>AI 客服自测（新国标） → AI 知识库 → AI 办公 → 盯补贴窗口</strong></p>
+</blockquote>
+<h3 id="如果你是一家-50～200-人的公司"><a href="#如果你是一家-50～200-人的公司" class="headerlink" title="如果你是一家 50～200 人的公司"></a>如果你是一家 50～200 人的公司</h3><p>建议优先：</p>
+<blockquote>
+<p><strong>AI 客服指标纠偏 → AI Workflow → 企业知识库 → 业务系统 AI 化</strong></p>
+</blockquote>
+<h3 id="如果你是一家-200～1000-人的公司"><a href="#如果你是一家-200～1000-人的公司" class="headerlink" title="如果你是一家 200～1000 人的公司"></a>如果你是一家 200～1000 人的公司</h3><p>建议开始建设：</p>
+<blockquote>
+<p><strong>Enterprise AI Platform → Agent → AI Engineering → Governance</strong></p>
+</blockquote>
+<hr>
+<h2 id="💡-今日一句话"><a href="#💡-今日一句话" class="headerlink" title="💡 今日一句话"></a>💡 今日一句话</h2><blockquote>
+<p><strong>AI 真正的价值，不是让企业拥有一个更聪明的聊天机器人，而是让原来的业务流程重新被 AI 重构——但先得把「拦截率」这种骗自己的指标，换成「解决率」。</strong></p>
+</blockquote>
+<hr>
+<h3 id="今日关键词"><a href="#今日关键词" class="headerlink" title="今日关键词"></a>今日关键词</h3><p><code>中小企业AI</code> <code>AI客服</code> <code>新国标</code> <code>AI大模型</code> <code>多模态</code> <code>AI编程</code> <code>AI办公</code> <code>AI成本</code> <code>AI营销</code> <code>AI责任</code> <code>企业AI</code></p>
+<hr>
+<h2 id="附：本期原文链接（全部-mp-weixin-qq-com，已逐条核实）"><a href="#附：本期原文链接（全部-mp-weixin-qq-com，已逐条核实）" class="headerlink" title="附：本期原文链接（全部 mp.weixin.qq.com，已逐条核实）"></a>附：本期原文链接（全部 mp.weixin.qq.com，已逐条核实）</h2><blockquote>
+<p>① 链接带签名时效，建议尽快收藏打开；② 失效后按「公众号名 + 标题 + 日期」在微信搜标题即可找回。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>公众号 ｜ 标题</th>
+<th>日期</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01</td>
+<td>钱江晚报｜AI客服新国标9月实施：平台必须提供便捷的转人工通道</td>
+<td>08-22</td>
+</tr>
+<tr>
+<td>02</td>
+<td>验证硬科技｜中消协首次点名AI客服：转人工难，不是技术是成本账</td>
+<td>08-18</td>
+</tr>
+<tr>
+<td>03</td>
+<td>中国日报双语新闻｜「AI客服转人工比取经还难」……中消协回应</td>
+<td>08-19</td>
+</tr>
+<tr>
+<td>04</td>
+<td>走向未来｜ChatBot出错，企业买单：加拿大航空公司的一个真实案例</td>
+<td>2024-02</td>
+</tr>
+<tr>
+<td>05</td>
+<td>InfoQ｜Meta用一整年证明Agent无法取代员工</td>
+<td>08-28</td>
+</tr>
+<tr>
+<td>06</td>
+<td>启案明道｜AI裁员的「回旋镖」：有人后悔，有人开始补招</td>
+<td>08-29</td>
+</tr>
+<tr>
+<td>07</td>
+<td>虎翼管理咨询｜当一个公司砍掉一半人，AI真的能补上那个洞吗？</td>
+<td>08-18</td>
+</tr>
+<tr>
+<td>08</td>
+<td>OPCBOOK｜一人公司能领哪些AI补贴？8座城市算力券、模型券政策对比</td>
+<td>08-30</td>
+</tr>
+<tr>
+<td>09</td>
+<td>云联万佳｜算力券、存力券、运力券：政府如何给企业发「算力红包」？</td>
+<td>08-19</td>
+</tr>
+<tr>
+<td>10</td>
+<td>飞哥AI说｜算力期货倒计时 但Token才是AI时代真正的「数字原油」</td>
+<td>08-26</td>
+</tr>
+<tr>
+<td>11</td>
+<td>中企领融｜95%的AI试点没有回报，卡住企业的不是模型是机制</td>
+<td>08-18</td>
+</tr>
+<tr>
+<td>12</td>
+<td>数字化鲍哥说AI｜企业AI落地如何选择FDE团队</td>
+<td>08-22</td>
+</tr>
+<tr>
+<td>13</td>
+<td>华君AI研学｜腾讯研究院深度报告：读懂 FDE 模式</td>
+<td>08-21</td>
+</tr>
+<tr>
+<td>14</td>
+<td>数字桃花源｜AI很性感，ROI很骨感：企业AI落地，从哪里开始？</td>
+<td>08-20</td>
+</tr>
+<tr>
+<td>15</td>
+<td>智副掘金笔记｜AI智能体代运营：帮小商家装个AI客服，一单1000–5000</td>
+<td>08-28</td>
+</tr>
+<tr>
+<td>16</td>
+<td>魔搭ModelScope社区｜腾讯混元开源 Hy4 preview：770B参数、49B激活、1M上下文</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>17</td>
+<td>科小艺助手｜蚂蚁携手中金推出首个金融增强大模型 Ling-3.0-flash-Fin，下周开源</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>18</td>
+<td>硅基社｜Cursor 推出 Origin 代码托管平台</td>
+<td>08-18</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Ta说我听｜OpenAI让Codex连干25小时不睡，xAI把Grok免费塞进Cursor</td>
+<td>08-29</td>
+</tr>
+<tr>
+<td>20</td>
+<td>另镜Agent｜千问办公实测：它能当好你的AI办公助手吗？</td>
+<td>08-18</td>
+</tr>
+<tr>
+<td>21</td>
+<td>珀珲｜AI办公三强争霸：豆包工作 vs WorkBuddy vs 千问办公</td>
+<td>08-31</td>
+</tr>
+<tr>
+<td>22</td>
+<td>APPSO｜DeepSeek V4 首个多模态模型开源：MIT 协议</td>
+<td>08-31</td>
+</tr>
+</tbody></table>
+<h3 id="原文链接（正文内嵌）"><a href="#原文链接（正文内嵌）" class="headerlink" title="原文链接（正文内嵌）"></a>原文链接（正文内嵌）</h3><ul>
+<li>【01】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175847&ver=6938&signature=6B32pyWHt5ESwU-zZ*ahf-4vHEpTubT4TCQwFcSQ7WjdDWrgWAacW1t4GZ-MguufRcI2261ZgplEZQvyTIS*VbLI-cSLeLv-tb4R*PBgxzeMv09zYefQp7f3sbMG6isJ&new=1">钱江晚报｜AI客服新国标9月实施</a></li>
+<li>【02】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175901&ver=6938&signature=nSSB1-osl0cVAq4rzWSnrOG-UUu1wWGnYzHCuCzhUJzHfWQ0lj6sMmBrxXkDfNgJieY0I*mtqGjA4TGdoCrqUYHV2x2gmceVb3PC8lUrVkegfOBRVKucylpbMvas7WFS&new=1">验证硬科技｜中消协首次点名AI客服</a></li>
+<li>【03】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175923&ver=6938&signature=TkFg-EJnk6RWe3Pg8l0wTB6Cckg8vRIXaB9IbhEj2UKwnT2qtNao4f1YxUmGPRueJakIE8W4frketq8LJz2QZoROJ37a8Ik4D-ahJOWekwkfJHhDKsdbZJ1oIV0PGxci&new=1">中国日报双语新闻｜AI客服转人工比取经还难</a></li>
+<li>【04】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175863&ver=6938&signature=Yj7PFug3BHqY3BNBYBFaE7DBb7CQLq9Cnxf8GjyBfLC-f9unAWs0efuYb2gWfOyogvf-ioaSKvVXexA5Lx8VAqrLYZJU-*YkotpXwrjHySsQdCWyibiPdaWRM2plTerr&new=1">走向未来｜ChatBot出错，企业买单</a></li>
+<li>【05】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175577&ver=6938&signature=QS5Qi-HkSmRc33FZ958jZTiajbsMzByzxPP23li9ZcFlae8qc3P96lPIGxytH*QPeGKQWst*dySEZEUNzcN0vM9AXABjjXjHe6fMWTdq1hdWCquW6uT44L9iKOaSzoEg&new=1">InfoQ｜Meta用一整年证明Agent无法取代员工</a></li>
+<li>【06】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175594&ver=6938&signature=jf-RgSOaqRPiqFtgHaDursY4KDfDoh9Ml4cduMnSb2SfuF6mOdUBtv4sQZ-ef4lOhGiRMC26sgbKvkP4DyQDTuBWe15ubD0CAzJHU5gMDr9d9VYVc0p8neJ7804PGIWr&new=1">启案明道｜AI裁员的「回旋镖」</a></li>
+<li>【07】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175605&ver=6938&signature=4yackWe2*8G0Jv4p*TVmEomyTosgPykpUjC06uHaHc-eO2f22*87Ji9hpagzWO1zq0-icc8QQupa6G0WjiYD353RjOsjH3eFJsICGYIJzTLX2-GA*1AiPWdTl-Cns4b*&new=1">虎翼管理咨询｜当一个公司砍掉一半人</a></li>
+<li>【08】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175769&ver=6938&signature=xa3romyWe026vGt0HZrcyzuUwDaq2g-rmdKsk79UonfYBHL9uNTiv-4*ASX4jwuHXOG44GZZ3V7fWgsDBqFP-knwBb3L2ySK11Waje04DlJ-b45hEyM-jWkkPLZAq6Cr&new=1">OPCBOOK｜一人公司能领哪些AI补贴</a></li>
+<li>【09】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175623&ver=6938&signature=wY3yriZafGpNLBjOx4kdyFjIqndGuMCXvoSbtVcCQFRZID20uWUYdIVhdig7Zj5uUQIskL4mQBfvZNCQDJF2H-BzBRttkHN56BZGiRMvbrrwqtkWs7HluvvMTafZGAgS&new=1">云联万佳｜算力券、存力券、运力券</a></li>
+<li>【10】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175642&ver=6938&signature=iRTR5GVAGjq64yc-pGKQRQtnZ0Gu*Hn-0dWQFGtjvi2wZK9xUV2TjoNs3w5tph*hdhZNlNl07BZJA9wjMOu4dHlwboXgSIruUW6Fq*StXRQzUUKIP001KKsrnSP0nOIK&new=1">飞哥AI说｜算力期货倒计时</a></li>
+<li>【11】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175658&ver=6938&signature=cAsM17IVdRjhtFvXjbH9Rtvsww*Zhml4TCpOjDnwA2DTfbQcwrc2WnP4iXKKh2mzMCIqJya8mXKPZ6pHjC2GqfI2prjY24i*epgS*ety*TtYhSjT4uPtOQVyV-mPoUfY&new=1">中企领融｜95%的AI试点没有回报</a></li>
+<li>【12】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788169512&ver=6938&signature=WW-vYPNWStlq-GAsusdHb9aRcr6Y39v2JPkV2UXP*LO596ciuoVtUNaJop9EV3u8xFS5B1AAuX0YGP2CoRKvv3VSY4kyfGVwEIuwgPxKpA548F2gPjTyWZiqCEHml-Bn&new=1">数字化鲍哥说AI｜企业AI落地如何选择FDE团队</a></li>
+<li>【13】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788169527&ver=6938&signature=0vqfhE8JGhJrHlyLlEgi5Or9JS8JiAyR3zR-RLADnrWz9qCbUF9XTaEqvc3Agego8cnEgWgH7pxs8yHP6lw9lhxodIA20iFO99YXSbVMl8uLWtGyK9BFtYs2bPiVR1jQ&new=1">华君AI研学｜腾讯研究院：读懂FDE模式</a></li>
+<li>【14】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788175881&ver=6938&signature=ODhOWyn-INF7nfcX3QtoJFeOp9IAZHECIoovxmNwF2E6Yp6HRM1*Sll*G6RYZQ7J3IvD5BA4s5ZKRF62zVzKwJu923RGrY8z4b2nXMNvDmfDXmhVDiDW1qEsL07hfser&new=1">数字桃花源｜AI很性感，ROI很骨感</a></li>
+<li>【15】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176644&ver=6938&signature=9IBYcqfy08w4DnYA3ff1lTz0Ymzk17FQlbZmdxDYsi7W-m*o4KEA5uYgbrvqRD7wiiqC72wzhZfPU0EEY4IhCh0Vx0tjYEOtPsp3s2nCMtzjpfGTZxNmvVIy1hdGNCMw&new=1">智副掘金笔记｜AI智能体代运营</a></li>
+<li>【16】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176945&ver=6938&signature=vpiKMh5Hz39ICNpkyQtKI36ZV9vJU-lye4V0sQpZ6*wn4W23Hh0G8HVkE6-Jd8RlGKsrmlfFGAy3dL--h*HyhiOK*eiLv7LMTgApwpzE7b1ke-WNAzJ*QrV6AjUfSGE3&new=1">魔搭ModelScope社区｜腾讯混元开源 Hy4 preview</a></li>
+<li>【17】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176963&ver=6938&signature=T*-ZXQMYdw*ggGh9rUip1bM5FcsRFx*UbCxotVmOXyikHWqiqI2UqdB5qak2Ls0LrKUYE0qvfMY2EHFF-fMz-r9Wh*zcoPL9QMzV8YAT7Xe8SpPs4o3JUgCSASDoSPcx&new=1">科小艺助手｜蚂蚁携手中金推出金融增强大模型 Ling-3.0-flash-Fin</a></li>
+<li>【18】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176947&ver=6938&signature=OXxYn7*tsvGP0BZLShD0DTuzTV7Q5MIB4rC7Dj1qeGPpceh0sWAn5FCSvK1o3h3dn9CP2LkhaqeM4f5gkMcP5UH5fcdYlzYVWe0rWP3NtKpA5V8n0XdYQCUs1tiT84oO&new=1">硅基社｜Cursor 推出 Origin 代码托管平台</a></li>
+<li>【19】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176965&ver=6938&signature=UXECWlCoaIOkhop1RzNZ9PvA2QtOQPTIpxnHpNTqdkKvWjDfQaqJ7vwb-ogdt-3IKEhlqGefYCFjlMzMv8-ZT-c4rlBSONhlPRPqSrwRu2sqKI8Ij9DiatOo51CgYESN&new=1">Ta说我听｜OpenAI让Codex连干25小时</a></li>
+<li>【20】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176945&ver=6938&signature=oYUcjDuoZw5ZP-F8DaVikvjG*0qgkenTOKoAlGMH3hAfJ2ubTPTk914WOw2*jkGZuzxXbWQHRLikNeprAXJ3kfhf6S1Zn-2WFQLaZb8-FdLh01yrdBiZViYYUDFQjVVL&new=1">另镜Agent｜千问办公实测</a></li>
+<li>【21】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788176945&ver=6938&signature=cQEUBEZR*aeUUXCo5R*bKAZSBEMbwfWWPNyhDFYqQHxZwImFg6GS0EXjfyPN-DqZyAGRIbB*VFWgeAe2tMXZv8ixI1E2OtaVKO*0iOb1wOEQ-3nxCLH5Xq8V-1d9xM8S&new=1">珀珲｜AI办公三强争霸</a></li>
+<li>【22】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s/XarcDfWM9L7iArWwYUcaMA">APPSO｜DeepSeek V4 首个多模态模型开源</a></li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ainews/20260831.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/aisdlc/from/summary/6" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <p>这一步非常关键。结合刚才的 <strong>AI Native SDLC Artifact Schema</strong>，我会把“AI Code Quality”重新定义成：</p>
+<blockquote>
+<p><strong>从“代码有没有通过测试”升级为“这次 AI 变更是否有足够 Evidence 证明它满足 Intent / Spec，并且 Agent 的行为本身是否可靠”。</strong></p>
+</blockquote>
+<p>这不是简单地在 CI 里多加几个检查，而是把<strong>质量对象从 Code 扩展成 Change / Agent / Outcome</strong>。</p>
+<p>Anthropic 已经明确把 Continuous Evals 定义为 AI-native 的 stage-gate QA，并建议把真实研发任务转成 Eval、在 Agent 配置变化时持续回归、把生产事故持续加入 Eval Suite。(<a target="_blank" rel="noopener" href="https://academy.claude.com/courses/ai-native-sdlc-playbook/continuous-evals-in-ci?utm_source=chatgpt.com">Claude Academy</a>) OpenAI 的 Harness Engineering 则进一步强调：Agent 产生的不只是代码，还包括测试、CI、评审、Eval harness、Observability 等整个工程系统，并通过持续反馈让 Agent 自主完成更多闭环。(<a target="_blank" rel="noopener" href="https://openai.com/index/harness-engineering/?utm_source=chatgpt.com">OpenAI</a>)</p>
+<hr>
+<h1 id="一、先说结论：Test-只是-Evidence-的一种"><a href="#一、先说结论：Test-只是-Evidence-的一种" class="headerlink" title="一、先说结论：Test 只是 Evidence 的一种"></a>一、先说结论：Test 只是 Evidence 的一种</h1><p>传统研发：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Code</span><br><span class="line">  ↓</span><br><span class="line">Test</span><br><span class="line">  ↓</span><br><span class="line">PASS</span><br><span class="line">  ↓</span><br><span class="line">Merge</span><br></pre></td></tr></table></figure>
+
+<p>AI Native：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">Intent</span><br><span class="line">  ↓</span><br><span class="line">Spec</span><br><span class="line">  ↓</span><br><span class="line">Plan</span><br><span class="line">  ↓</span><br><span class="line">Task</span><br><span class="line">  ↓</span><br><span class="line">Agent Change</span><br><span class="line">  ↓</span><br><span class="line">┌─────────────────────────────┐</span><br><span class="line">│ Evidence                    │</span><br><span class="line">│                             │</span><br><span class="line">│ Test                        │</span><br><span class="line">│ Eval                        │</span><br><span class="line">│ Code Review                 │</span><br><span class="line">│ Security                    │</span><br><span class="line">│ Architecture                │</span><br><span class="line">│ Performance                 │</span><br><span class="line">│ Policy                      │</span><br><span class="line">│ Runtime                     │</span><br><span class="line">└─────────────────────────────┘</span><br><span class="line">  ↓</span><br><span class="line">Quality Decision</span><br><span class="line">  ↓</span><br><span class="line">Merge / Iterate / Block</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<blockquote>
+<p><strong>Test = Evidence 的一个子集。</strong></p>
+</blockquote>
+<p>而：</p>
+<blockquote>
+<p><strong>Eval = 生成、组织和判断 Evidence 的机制。</strong></p>
+</blockquote>
+<p>最终：</p>
+<blockquote>
+<p><strong>Evidence = 对质量结论的可追溯证明。</strong></p>
+</blockquote>
+<hr>
+<h1 id="二、为什么“Test-Passed”已经不够了？"><a href="#二、为什么“Test-Passed”已经不够了？" class="headerlink" title="二、为什么“Test Passed”已经不够了？"></a>二、为什么“Test Passed”已经不够了？</h1><p>AI Coding 最大的问题不是：</p>
+<blockquote>
+<p>Agent 不会写代码。</p>
+</blockquote>
+<p>而是：</p>
+<blockquote>
+<p><strong>Agent 可以非常快地生成“看起来正确”的代码。</strong></p>
+</blockquote>
+<p>SWE-bench 本身就是一个很好的例子：它通过真实 GitHub Issue、代码仓库和测试来判断 Agent 是否解决问题。(<a target="_blank" rel="noopener" href="https://www.swebench.com/SWE-bench/faq/?utm_source=chatgpt.com">Swebench</a>)</p>
+<p>但 2026 年 OpenAI 对 SWE-bench Pro 的审计进一步暴露了一个非常重要的问题：大量任务本身存在测试与需求不一致、测试覆盖不足、需求描述不充分等问题，其中一次审计估计约 30% 的任务存在问题。(<a target="_blank" rel="noopener" href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/?utm_source=chatgpt.com">OpenAI</a>)</p>
+<p>这说明：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Test PASS</span><br><span class="line">≠</span><br><span class="line">Requirement PASS</span><br></pre></td></tr></table></figure>
+
+<p>甚至：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Test PASS</span><br><span class="line">≠</span><br><span class="line">Correct Implementation</span><br></pre></td></tr></table></figure>
+
+<p>这是 AI Code Quality 必须跨过去的一道坎。</p>
+<hr>
+<h1 id="三、一个非常典型的-AI-Code-Quality-问题"><a href="#三、一个非常典型的-AI-Code-Quality-问题" class="headerlink" title="三、一个非常典型的 AI Code Quality 问题"></a>三、一个非常典型的 AI Code Quality 问题</h1><p>假设 Spec：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">用户连续登录失败 5 次后锁定账户。</span><br><span class="line">锁定 15 分钟。</span><br><span class="line">OAuth 登录不受影响。</span><br><span class="line">不得泄漏账户是否存在。</span><br></pre></td></tr></table></figure>
+
+<p>Agent 生成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">AuthService.ts</span><br></pre></td></tr></table></figure>
+
+<p>然后测试：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">✓ 5 次失败 → LOCKED</span><br><span class="line">✓ LOCKED → 拒绝登录</span><br><span class="line">✓ 15 分钟 → 自动恢复</span><br></pre></td></tr></table></figure>
+
+<p>CI：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">PASS</span><br></pre></td></tr></table></figure>
+
+<p>看起来很好。</p>
+<p>但实际上 Agent 可能：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">❌ OAuth 也被锁了</span><br><span class="line">❌ Redis key 没有 tenant namespace</span><br><span class="line">❌ 用户不存在时响应时间不同</span><br><span class="line">❌ 修改了不应该修改的 Billing Package</span><br><span class="line">❌ 没有增加 distributed environment 测试</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">                Test</span><br><span class="line">                 │</span><br><span class="line">                 ↓</span><br><span class="line">             PASS ❌</span><br><span class="line">                 │</span><br><span class="line">       ┌─────────┴─────────┐</span><br><span class="line">       ↓                   ↓</span><br><span class="line">Functional             System</span><br><span class="line">Correctness             Correctness</span><br><span class="line">       │                   │</span><br><span class="line">       ↓                   ↓</span><br><span class="line">     PASS                 FAIL</span><br></pre></td></tr></table></figure>
+
+<p>传统测试只能看到左边。</p>
+<p>AI Native Quality 必须看到整个系统。</p>
+<hr>
+<h1 id="四、所以我建议把-AI-Code-Quality-定义成-5-个维度"><a href="#四、所以我建议把-AI-Code-Quality-定义成-5-个维度" class="headerlink" title="四、所以我建议把 AI Code Quality 定义成 5 个维度"></a>四、所以我建议把 AI Code Quality 定义成 5 个维度</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line"></span><br><span class="line">    Q[&quot;AI Code Quality&quot;]</span><br><span class="line"></span><br><span class="line">    Q --&gt; F[&quot;Functional</span><br><span class="line">    功能正确&quot;]</span><br><span class="line"></span><br><span class="line">    Q --&gt; C[&quot;Contract</span><br><span class="line">    Spec符合&quot;]</span><br><span class="line"></span><br><span class="line">    Q --&gt; A[&quot;Architecture</span><br><span class="line">    架构正确&quot;]</span><br><span class="line"></span><br><span class="line">    Q --&gt; S[&quot;Safety</span><br><span class="line">    安全/策略&quot;]</span><br><span class="line"></span><br><span class="line">    Q --&gt; O[&quot;Operational</span><br><span class="line">    线上可靠&quot;]</span><br><span class="line"></span><br><span class="line">    F --&gt; E[&quot;Evidence&quot;]</span><br><span class="line">    C --&gt; E</span><br><span class="line">    A --&gt; E</span><br><span class="line">    S --&gt; E</span><br><span class="line">    O --&gt; E</span><br></pre></td></tr></table></figure>
+
+<p>即：</p>
+<h3 id="1-Functional-Correctness"><a href="#1-Functional-Correctness" class="headerlink" title="1. Functional Correctness"></a>1. Functional Correctness</h3><p>代码运行是否正确？</p>
+<h3 id="2-Contract-Correctness"><a href="#2-Contract-Correctness" class="headerlink" title="2. Contract Correctness"></a>2. Contract Correctness</h3><p>是否满足 Intent / Spec？</p>
+<h3 id="3-Architectural-Correctness"><a href="#3-Architectural-Correctness" class="headerlink" title="3. Architectural Correctness"></a>3. Architectural Correctness</h3><p>是否遵守架构约束？</p>
+<h3 id="4-Safety-Governance"><a href="#4-Safety-Governance" class="headerlink" title="4. Safety / Governance"></a>4. Safety / Governance</h3><p>是否违反安全、权限、数据、合规规则？</p>
+<h3 id="5-Operational-Correctness"><a href="#5-Operational-Correctness" class="headerlink" title="5. Operational Correctness"></a>5. Operational Correctness</h3><p>上线之后是否真的工作？</p>
+<hr>
+<h1 id="五、从-Test-到-Evidence，核心变化是什么？"><a href="#五、从-Test-到-Evidence，核心变化是什么？" class="headerlink" title="五、从 Test 到 Evidence，核心变化是什么？"></a>五、从 Test 到 Evidence，核心变化是什么？</h1><p>可以直接这样理解：</p>
+<table>
+<thead>
+<tr>
+<th>传统质量</th>
+<th>AI Native Quality</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Test</td>
+<td>Evidence</td>
+</tr>
+<tr>
+<td>Test Case</td>
+<td>Eval Case</td>
+</tr>
+<tr>
+<td>Test Result</td>
+<td>Evidence</td>
+</tr>
+<tr>
+<td>Code Review</td>
+<td>Agent Review Evidence</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>Evidence Pipeline</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>Evidence Coverage</td>
+</tr>
+<tr>
+<td>Bug</td>
+<td>Failed Evidence</td>
+</tr>
+<tr>
+<td>Regression Test</td>
+<td>Regression Eval</td>
+</tr>
+<tr>
+<td>Release Gate</td>
+<td>Evidence Gate</td>
+</tr>
+<tr>
+<td>Production Incident</td>
+<td>New Eval</td>
+</tr>
+</tbody></table>
+<p>所以真正的升级路线：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Test</span><br><span class="line"> ↓</span><br><span class="line">Test + Review</span><br><span class="line"> ↓</span><br><span class="line">Test + Review + Security</span><br><span class="line"> ↓</span><br><span class="line">Test + Review + Eval</span><br><span class="line"> ↓</span><br><span class="line">Evidence</span><br><span class="line"> ↓</span><br><span class="line">Continuous Evidence</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="六、Eval-到底和-Test-有什么区别？"><a href="#六、Eval-到底和-Test-有什么区别？" class="headerlink" title="六、Eval 到底和 Test 有什么区别？"></a>六、Eval 到底和 Test 有什么区别？</h1><p>这是最容易混淆的地方。</p>
+<h2 id="Test"><a href="#Test" class="headerlink" title="Test"></a>Test</h2><p>通常是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Input</span><br><span class="line">  ↓</span><br><span class="line">Code</span><br><span class="line">  ↓</span><br><span class="line">Expected Output</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight typescript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="title function_">expect</span>(<span class="title function_">login</span>(<span class="string">&quot;wrong-password&quot;</span>))</span><br><span class="line">  .<span class="title function_">toThrow</span>(<span class="string">&quot;ACCOUNT_LOCKED&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>它非常确定。</p>
+<hr>
+<h2 id="Eval"><a href="#Eval" class="headerlink" title="Eval"></a>Eval</h2><p>更像：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Task</span><br><span class="line"> ↓</span><br><span class="line">Agent</span><br><span class="line"> ↓</span><br><span class="line">Change</span><br><span class="line"> ↓</span><br><span class="line">Multiple Evaluators</span><br><span class="line"> ↓</span><br><span class="line">Evidence</span><br><span class="line"> ↓</span><br><span class="line">Decision</span><br></pre></td></tr></table></figure>
+
+<p>一个 Eval 可以同时调用：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Unit Test</span><br><span class="line">Integration Test</span><br><span class="line">Static Analysis</span><br><span class="line">Code Graph</span><br><span class="line">Security Scanner</span><br><span class="line">LLM Judge</span><br><span class="line">Runtime</span><br><span class="line">Policy Engine</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<blockquote>
+<p><strong>Eval 是 Evaluation Orchestration，不是另一种 Test。</strong></p>
+</blockquote>
+<hr>
+<h1 id="七、Anthropic-的-Continuous-Evals-正好验证了这个方向"><a href="#七、Anthropic-的-Continuous-Evals-正好验证了这个方向" class="headerlink" title="七、Anthropic 的 Continuous Evals 正好验证了这个方向"></a>七、Anthropic 的 Continuous Evals 正好验证了这个方向</h1><p>Anthropic 给出的实践是：</p>
+<ol>
+<li>从最近真实工作中收集 20–50 个任务；</li>
+<li>每个任务转成 Eval；</li>
+<li>Eval 包含 prompt + 可接受结果的 checks；</li>
+<li>在 CI 中运行；</li>
+<li>Agent 配置、Skills、Hooks 或模型变化时重新执行；</li>
+<li>生产事故加入 Eval Suite。(<a target="_blank" rel="noopener" href="https://academy.claude.com/courses/ai-native-sdlc-playbook/continuous-evals-in-ci?utm_source=chatgpt.com">Claude Academy</a>)</li>
+</ol>
+<p>这其实意味着：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">真实研发任务</span><br><span class="line">      ↓</span><br><span class="line">Eval Case</span><br><span class="line">      ↓</span><br><span class="line">持续运行</span><br><span class="line">      ↓</span><br><span class="line">Agent / Prompt / Skill / Model Regression</span><br></pre></td></tr></table></figure>
+
+<p>这和传统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">代码变更</span><br><span class="line"> ↓</span><br><span class="line">测试</span><br></pre></td></tr></table></figure>
+
+<p>已经是两个不同的质量模型。</p>
+<hr>
+<h1 id="八、因此我建议重新设计-AI-Code-Quality-Pipeline"><a href="#八、因此我建议重新设计-AI-Code-Quality-Pipeline" class="headerlink" title="八、因此我建议重新设计 AI Code Quality Pipeline"></a>八、因此我建议重新设计 AI Code Quality Pipeline</h1><p>不要：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    CODE[&quot;Code&quot;] --&gt; TEST[&quot;Test&quot;]</span><br><span class="line">    TEST --&gt; CI[&quot;CI&quot;]</span><br><span class="line">    CI --&gt; RELEASE[&quot;Release&quot;]</span><br></pre></td></tr></table></figure>
+
+<p>而是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line"></span><br><span class="line">    SPEC[&quot;Spec&quot;]</span><br><span class="line"></span><br><span class="line">    TASK[&quot;Task&quot;]</span><br><span class="line"></span><br><span class="line">    AGENT[&quot;AI Agent&quot;]</span><br><span class="line"></span><br><span class="line">    CHANGE[&quot;Code Change&quot;]</span><br><span class="line"></span><br><span class="line">    EVAL[&quot;Eval Engine&quot;]</span><br><span class="line"></span><br><span class="line">    EVIDENCE[&quot;Evidence Engine&quot;]</span><br><span class="line"></span><br><span class="line">    GATE[&quot;Quality Gate&quot;]</span><br><span class="line"></span><br><span class="line">    RELEASE[&quot;Release&quot;]</span><br><span class="line"></span><br><span class="line">    SPEC --&gt; TASK</span><br><span class="line">    TASK --&gt; AGENT</span><br><span class="line">    AGENT --&gt; CHANGE</span><br><span class="line"></span><br><span class="line">    CHANGE --&gt; EVAL</span><br><span class="line"></span><br><span class="line">    EVAL --&gt; TEST[&quot;Test&quot;]</span><br><span class="line">    EVAL --&gt; ARCH[&quot;Architecture&quot;]</span><br><span class="line">    EVAL --&gt; SEC[&quot;Security&quot;]</span><br><span class="line">    EVAL --&gt; POLICY[&quot;Policy&quot;]</span><br><span class="line">    EVAL --&gt; PERF[&quot;Performance&quot;]</span><br><span class="line">    EVAL --&gt; REVIEW[&quot;Review&quot;]</span><br><span class="line"></span><br><span class="line">    TEST --&gt; EVIDENCE</span><br><span class="line">    ARCH --&gt; EVIDENCE</span><br><span class="line">    SEC --&gt; EVIDENCE</span><br><span class="line">    POLICY --&gt; EVIDENCE</span><br><span class="line">    PERF --&gt; EVIDENCE</span><br><span class="line">    REVIEW --&gt; EVIDENCE</span><br><span class="line"></span><br><span class="line">    EVIDENCE --&gt; GATE</span><br><span class="line"></span><br><span class="line">    GATE --&gt;|PASS| RELEASE</span><br><span class="line">    GATE --&gt;|FAIL| AGENT</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="九、这里最重要的是-Evidence-Engine"><a href="#九、这里最重要的是-Evidence-Engine" class="headerlink" title="九、这里最重要的是 Evidence Engine"></a>九、这里最重要的是 Evidence Engine</h1><p>我建议你未来做 AI Code Quality 平台时，把核心服务直接定义为：</p>
+<blockquote>
+<p><strong>Evidence Engine</strong></p>
+</blockquote>
+<p>而不是：</p>
+<blockquote>
+<p>Test Engine。</p>
+</blockquote>
+<p>因为 Test Engine 已经有很多成熟方案：</p>
+<ul>
+<li>Jest</li>
+<li>Vitest</li>
+<li>Playwright</li>
+<li>Cypress</li>
+<li>pytest</li>
+<li>JUnit</li>
+<li>ESLint</li>
+<li>TypeScript</li>
+<li>SonarQube</li>
+<li>Semgrep</li>
+</ul>
+<p>真正缺的是：</p>
+<blockquote>
+<p><strong>如何把这些离散结果组织成“这次 AI 变更可信”的证据链。</strong></p>
+</blockquote>
+<hr>
+<h1 id="十、Evidence-Engine-应该做什么？"><a href="#十、Evidence-Engine-应该做什么？" class="headerlink" title="十、Evidence Engine 应该做什么？"></a>十、Evidence Engine 应该做什么？</h1><p>输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Intent</span><br><span class="line">Spec</span><br><span class="line">Plan</span><br><span class="line">Task</span><br><span class="line">Code Diff</span><br></pre></td></tr></table></figure>
+
+<p>调用：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Test</span><br><span class="line">Eval</span><br><span class="line">Code Graph</span><br><span class="line">Static Analysis</span><br><span class="line">Security</span><br><span class="line">Policy</span><br><span class="line">Runtime</span><br><span class="line">LLM Judge</span><br></pre></td></tr></table></figure>
+
+<p>输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Evidence Bundle</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;change&quot;</span><span class="punctuation">:</span> <span class="string">&quot;PR-1234&quot;</span><span class="punctuation">,</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">&quot;spec&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;SPEC-001&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;version&quot;</span><span class="punctuation">:</span> <span class="number">3</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">&quot;evidence&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line"></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;test&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;status&quot;</span><span class="punctuation">:</span> <span class="string">&quot;passed&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;source&quot;</span><span class="punctuation">:</span> <span class="string">&quot;ci://run/123&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line"></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;architecture&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;status&quot;</span><span class="punctuation">:</span> <span class="string">&quot;passed&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;source&quot;</span><span class="punctuation">:</span> <span class="string">&quot;graph://rule/AUTH-001&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line"></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;security&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;status&quot;</span><span class="punctuation">:</span> <span class="string">&quot;passed&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;source&quot;</span><span class="punctuation">:</span> <span class="string">&quot;semgrep://run/456&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line"></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;eval&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;status&quot;</span><span class="punctuation">:</span> <span class="string">&quot;passed&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;score&quot;</span><span class="punctuation">:</span> <span class="number">0.96</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;source&quot;</span><span class="punctuation">:</span> <span class="string">&quot;eval://AUTH-001&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="十一、Evidence-必须区分“Observed”和“Claimed”"><a href="#十一、Evidence-必须区分“Observed”和“Claimed”" class="headerlink" title="十一、Evidence 必须区分“Observed”和“Claimed”"></a>十一、Evidence 必须区分“Observed”和“Claimed”</h1><p>这是一个特别重要的设计点。</p>
+<p>比如 Agent 说：</p>
+<blockquote>
+<p>“我已经测试过，全部通过。”</p>
+</blockquote>
+<p>这只是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Agent Claim</span><br></pre></td></tr></table></figure>
+
+<p>不能作为 Evidence。</p>
+<p>真正 Evidence：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">Command:</span><br><span class="line">pnpm test auth</span><br><span class="line"></span><br><span class="line">Commit:</span><br><span class="line">abc123</span><br><span class="line"></span><br><span class="line">Environment:</span><br><span class="line">CI-456</span><br><span class="line"></span><br><span class="line">Exit Code:</span><br><span class="line">0</span><br><span class="line"></span><br><span class="line">Artifact:</span><br><span class="line">test-results.xml</span><br></pre></td></tr></table></figure>
+
+<p>即：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Agent Claim</span><br><span class="line">      ≠</span><br><span class="line">Observed Evidence</span><br></pre></td></tr></table></figure>
+
+<p>这一点甚至已经出现在当前 Spec Kit 社区关于 evaluator contract 的讨论中：应区分 Agent 声称测试通过和“在 revision X 实际观察到某命令产生某结果”，并要求 evaluator 结果带有 provenance。(<a target="_blank" rel="noopener" href="https://github.com/github/spec-kit/issues/4290?utm_source=chatgpt.com">GitHub</a>)</p>
+<p>这是非常值得纳入你前面 Artifact Schema 的。</p>
+<hr>
+<h1 id="十二、因此-Evidence-Schema-应该升级"><a href="#十二、因此-Evidence-Schema-应该升级" class="headerlink" title="十二、因此 Evidence Schema 应该升级"></a>十二、因此 Evidence Schema 应该升级</h1><p>之前：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">evidence:</span></span><br><span class="line">  <span class="attr">status:</span> <span class="string">passed</span></span><br></pre></td></tr></table></figure>
+
+<p>还不够。</p>
+<p>建议：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">evidence:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVD-001</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">type:</span> <span class="string">test</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">subject:</span></span><br><span class="line">    <span class="attr">task:</span> <span class="string">TASK-003</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">SPEC-001</span></span><br><span class="line">    <span class="attr">spec_version:</span> <span class="number">4</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">observation:</span></span><br><span class="line">    <span class="attr">command:</span> <span class="string">&quot;pnpm test auth&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="attr">os:</span> <span class="string">linux</span></span><br><span class="line">      <span class="attr">node:</span> <span class="string">&quot;22.x&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">revision:</span></span><br><span class="line">      <span class="attr">commit:</span> <span class="string">&quot;abc123&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="attr">exit_code:</span> <span class="number">0</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">result:</span></span><br><span class="line">    <span class="attr">status:</span> <span class="string">passed</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">provenance:</span></span><br><span class="line">    <span class="attr">source:</span> <span class="string">&quot;ci&quot;</span></span><br><span class="line">    <span class="attr">run_id:</span> <span class="string">&quot;CI-12345&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">artifacts:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;test-results.xml&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">timestamp:</span></span><br><span class="line">    <span class="attr">started_at:</span> <span class="string">&quot;...&quot;</span></span><br><span class="line">    <span class="attr">finished_at:</span> <span class="string">&quot;...&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>这样才是：</p>
+<blockquote>
+<p><strong>Evidence，而不是 Result。</strong></p>
+</blockquote>
+<hr>
+<h1 id="十三、Evidence-的可信度也应该分级"><a href="#十三、Evidence-的可信度也应该分级" class="headerlink" title="十三、Evidence 的可信度也应该分级"></a>十三、Evidence 的可信度也应该分级</h1><p>我建议：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">L0  Claim</span><br><span class="line">L1  Generated</span><br><span class="line">L2  Static</span><br><span class="line">L3  Executed</span><br><span class="line">L4  Independent</span><br><span class="line">L5  Production</span><br></pre></td></tr></table></figure>
+
+<h3 id="L0-—-Claim"><a href="#L0-—-Claim" class="headerlink" title="L0 — Claim"></a>L0 — Claim</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Agent says:</span><br><span class="line">“应该没问题。”</span><br></pre></td></tr></table></figure>
+
+<p>价值最低。</p>
+<hr>
+<h3 id="L1-—-Generated"><a href="#L1-—-Generated" class="headerlink" title="L1 — Generated"></a>L1 — Generated</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Agent generated:</span><br><span class="line">“测试已经覆盖。”</span><br></pre></td></tr></table></figure>
+
+<p>仍然不能证明。</p>
+<hr>
+<h3 id="L2-—-Static"><a href="#L2-—-Static" class="headerlink" title="L2 — Static"></a>L2 — Static</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">TypeScript</span><br><span class="line">ESLint</span><br><span class="line">AST</span><br><span class="line">Code Graph</span><br><span class="line">Security Rule</span><br></pre></td></tr></table></figure>
+
+<p>说明代码结构符合规则。</p>
+<hr>
+<h3 id="L3-—-Executed"><a href="#L3-—-Executed" class="headerlink" title="L3 — Executed"></a>L3 — Executed</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Unit Test</span><br><span class="line">E2E</span><br><span class="line">Integration</span><br><span class="line">Build</span><br></pre></td></tr></table></figure>
+
+<p>真正执行过。</p>
+<hr>
+<h3 id="L4-—-Independent"><a href="#L4-—-Independent" class="headerlink" title="L4 — Independent"></a>L4 — Independent</h3><p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Agent A 写代码</span><br><span class="line">        ↓</span><br><span class="line">Agent B Review</span><br><span class="line">        ↓</span><br><span class="line">Independent Eval</span><br></pre></td></tr></table></figure>
+
+<p>避免：</p>
+<blockquote>
+<p>Agent 自己写、自己测、自己说通过。</p>
+</blockquote>
+<hr>
+<h3 id="L5-—-Production"><a href="#L5-—-Production" class="headerlink" title="L5 — Production"></a>L5 — Production</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Canary</span><br><span class="line"> ↓</span><br><span class="line">Metrics</span><br><span class="line"> ↓</span><br><span class="line">Logs</span><br><span class="line"> ↓</span><br><span class="line">Traces</span><br><span class="line"> ↓</span><br><span class="line">Real User Behavior</span><br></pre></td></tr></table></figure>
+
+<p>这是最高等级的实际 Evidence。</p>
+<hr>
+<h1 id="十四、可以形成-Evidence-Confidence"><a href="#十四、可以形成-Evidence-Confidence" class="headerlink" title="十四、可以形成 Evidence Confidence"></a>十四、可以形成 Evidence Confidence</h1><p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">                    Confidence</span><br><span class="line"></span><br><span class="line">Claim                  █░░░░</span><br><span class="line">Generated              ██░░░</span><br><span class="line">Static                 ███░░</span><br><span class="line">Executed               ████░</span><br><span class="line">Independent            █████</span><br><span class="line">Production             █████</span><br></pre></td></tr></table></figure>
+
+<p>但不要简单把它当成一个数学分数。</p>
+<p>更合理的是：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">confidence:</span></span><br><span class="line">  <span class="attr">level:</span> <span class="string">&quot;L4&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">reasons:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;CI executed&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;independent security scan&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;architecture rule passed&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;two independent evals passed&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>这样更可解释。</p>
+<hr>
+<h1 id="十五、Code-Graph-在这里就真正产生价值了"><a href="#十五、Code-Graph-在这里就真正产生价值了" class="headerlink" title="十五、Code Graph 在这里就真正产生价值了"></a>十五、Code Graph 在这里就真正产生价值了</h1><p>这是与你之前 Code Graph 方案最直接的连接。</p>
+<p>传统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Diff</span><br><span class="line"> ↓</span><br><span class="line">Tests</span><br></pre></td></tr></table></figure>
+
+<p>Code Graph 可以增加：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Diff</span><br><span class="line"> ↓</span><br><span class="line">Impact Graph</span><br><span class="line"> ↓</span><br><span class="line">Affected Components</span><br><span class="line"> ↓</span><br><span class="line">Affected Tests</span><br><span class="line"> ↓</span><br><span class="line">Affected Contracts</span><br></pre></td></tr></table></figure>
+
+<p>例如 Agent 修改：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">AuthService</span><br></pre></td></tr></table></figure>
+
+<p>Code Graph 自动发现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">AuthService</span><br><span class="line">├── LoginController</span><br><span class="line">├── OAuthController</span><br><span class="line">├── AdminController</span><br><span class="line">├── UserService</span><br><span class="line">├── 12 Tests</span><br><span class="line">├── 3 Apps</span><br><span class="line">└── 2 External APIs</span><br></pre></td></tr></table></figure>
+
+<p>然后自动生成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Required Evidence</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">✓ Unit AuthService</span><br><span class="line">✓ Login E2E</span><br><span class="line">✓ OAuth Regression</span><br><span class="line">✓ Admin Regression</span><br><span class="line">✓ API Contract</span><br><span class="line">✓ Security</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="十六、于是出现一个很重要的概念：Evidence-Coverage"><a href="#十六、于是出现一个很重要的概念：Evidence-Coverage" class="headerlink" title="十六、于是出现一个很重要的概念：Evidence Coverage"></a>十六、于是出现一个很重要的概念：Evidence Coverage</h1><p>传统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Code Coverage = 82%</span><br></pre></td></tr></table></figure>
+
+<p>AI Native：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Evidence Coverage = ?</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Spec Requirements:</span><br><span class="line">10</span><br><span class="line"></span><br><span class="line">Covered:</span><br><span class="line">9</span><br><span class="line"></span><br><span class="line">Evidence:</span><br><span class="line">8</span><br><span class="line"></span><br><span class="line">Verified:</span><br><span class="line">7</span><br></pre></td></tr></table></figure>
+
+<p>可以计算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Requirement Coverage</span><br><span class="line">= 9 / 10</span><br><span class="line">= 90%</span><br><span class="line"></span><br><span class="line">Evidence Coverage</span><br><span class="line">= 8 / 10</span><br><span class="line">= 80%</span><br><span class="line"></span><br><span class="line">Verified Coverage</span><br><span class="line">= 7 / 10</span><br><span class="line">= 70%</span><br></pre></td></tr></table></figure>
+
+<p>这比单纯：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Line Coverage = 90%</span><br></pre></td></tr></table></figure>
+
+<p>有意义得多。</p>
+<hr>
+<h1 id="十七、建议定义-4-种-Coverage"><a href="#十七、建议定义-4-种-Coverage" class="headerlink" title="十七、建议定义 4 种 Coverage"></a>十七、建议定义 4 种 Coverage</h1><h3 id="1-Code-Coverage"><a href="#1-Code-Coverage" class="headerlink" title="1. Code Coverage"></a>1. Code Coverage</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Lines</span><br><span class="line">Branches</span><br><span class="line">Functions</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-Requirement-Coverage"><a href="#2-Requirement-Coverage" class="headerlink" title="2. Requirement Coverage"></a>2. Requirement Coverage</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Spec Requirements</span><br><span class="line">      ↓</span><br><span class="line">Implementation</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-Eval-Coverage"><a href="#3-Eval-Coverage" class="headerlink" title="3. Eval Coverage"></a>3. Eval Coverage</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Requirement</span><br><span class="line">      ↓</span><br><span class="line">Eval</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-Evidence-Coverage"><a href="#4-Evidence-Coverage" class="headerlink" title="4. Evidence Coverage"></a>4. Evidence Coverage</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Requirement</span><br><span class="line">      ↓</span><br><span class="line">Evidence</span><br></pre></td></tr></table></figure>
+
+<p>最终：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line"></span><br><span class="line">    REQ[&quot;Requirement&quot;]</span><br><span class="line"></span><br><span class="line">    CODE[&quot;Code&quot;]</span><br><span class="line">    TEST[&quot;Test&quot;]</span><br><span class="line">    EVAL[&quot;Eval&quot;]</span><br><span class="line">    EVIDENCE[&quot;Evidence&quot;]</span><br><span class="line"></span><br><span class="line">    REQ --&gt; CODE</span><br><span class="line">    CODE --&gt; TEST</span><br><span class="line">    REQ --&gt; EVAL</span><br><span class="line">    TEST --&gt; EVIDENCE</span><br><span class="line">    EVAL --&gt; EVIDENCE</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="十八、AI-Code-Quality-最终应该看“Change-Coverage”"><a href="#十八、AI-Code-Quality-最终应该看“Change-Coverage”" class="headerlink" title="十八、AI Code Quality 最终应该看“Change Coverage”"></a>十八、AI Code Quality 最终应该看“Change Coverage”</h1><p>我甚至建议：</p>
+<blockquote>
+<p><strong>不要再把 Code Quality 作为核心指标。</strong></p>
+</blockquote>
+<p>应该逐步转向：</p>
+<h1 id="Change-Quality"><a href="#Change-Quality" class="headerlink" title="Change Quality"></a>Change Quality</h1><p>因为 AI 时代真正的基本单位已经从：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">File</span><br></pre></td></tr></table></figure>
+
+<p>变成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Change</span><br></pre></td></tr></table></figure>
+
+<p>一个 Change：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">PR #123</span><br></pre></td></tr></table></figure>
+
+<p>包含：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Intent</span><br><span class="line">Spec</span><br><span class="line">Plan</span><br><span class="line">Task</span><br><span class="line">Diff</span><br><span class="line">Test</span><br><span class="line">Eval</span><br><span class="line">Evidence</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">Change Quality =</span><br><span class="line">Requirement Satisfaction</span><br><span class="line">+</span><br><span class="line">Impact Safety</span><br><span class="line">+</span><br><span class="line">Evidence Completeness</span><br><span class="line">+</span><br><span class="line">Regression Safety</span><br><span class="line">+</span><br><span class="line">Policy Compliance</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="十九、可以定义一个-Change-Quality-Score"><a href="#十九、可以定义一个-Change-Quality-Score" class="headerlink" title="十九、可以定义一个 Change Quality Score"></a>十九、可以定义一个 Change Quality Score</h1><p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">CQ Score</span><br><span class="line"></span><br><span class="line">Requirement Satisfaction    30%</span><br><span class="line">Evidence Completeness       20%</span><br><span class="line">Regression Safety            20%</span><br><span class="line">Architecture Compliance      10%</span><br><span class="line">Security                     10%</span><br><span class="line">Performance                  5%</span><br><span class="line">Operational Readiness        5%</span><br></pre></td></tr></table></figure>
+
+<p>但这里要特别注意：</p>
+<blockquote>
+<p><strong>不要把所有质量压成一个 0–100 分数后就结束。</strong></p>
+</blockquote>
+<p>企业生产环境更应该：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Hard Gates</span><br><span class="line">+</span><br><span class="line">Soft Scores</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Security Critical Failure</span><br><span class="line">→ BLOCK</span><br><span class="line"></span><br><span class="line">Requirement Not Covered</span><br><span class="line">→ BLOCK</span><br><span class="line"></span><br><span class="line">Evidence Missing</span><br><span class="line">→ WARN / BLOCK</span><br><span class="line"></span><br><span class="line">Architecture Violation</span><br><span class="line">→ BLOCK</span><br><span class="line"></span><br><span class="line">Test Coverage 85%</span><br><span class="line">→ SCORE</span><br><span class="line"></span><br><span class="line">Code Style</span><br><span class="line">→ SCORE</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="二十、最终-Gate-应该是-Policy-Engine"><a href="#二十、最终-Gate-应该是-Policy-Engine" class="headerlink" title="二十、最终 Gate 应该是 Policy Engine"></a>二十、最终 Gate 应该是 Policy Engine</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line"></span><br><span class="line">    E[&quot;Evidence Bundle&quot;]</span><br><span class="line"></span><br><span class="line">    P1[&quot;Requirement Policy&quot;]</span><br><span class="line">    P2[&quot;Security Policy&quot;]</span><br><span class="line">    P3[&quot;Architecture Policy&quot;]</span><br><span class="line">    P4[&quot;Test Policy&quot;]</span><br><span class="line">    P5[&quot;Evidence Policy&quot;]</span><br><span class="line">    P6[&quot;Risk Policy&quot;]</span><br><span class="line"></span><br><span class="line">    E --&gt; P1</span><br><span class="line">    E --&gt; P2</span><br><span class="line">    E --&gt; P3</span><br><span class="line">    E --&gt; P4</span><br><span class="line">    E --&gt; P5</span><br><span class="line">    E --&gt; P6</span><br><span class="line"></span><br><span class="line">    P1 --&gt; DEC[&quot;Decision Engine&quot;]</span><br><span class="line">    P2 --&gt; DEC</span><br><span class="line">    P3 --&gt; DEC</span><br><span class="line">    P4 --&gt; DEC</span><br><span class="line">    P5 --&gt; DEC</span><br><span class="line">    P6 --&gt; DEC</span><br><span class="line"></span><br><span class="line">    DEC --&gt; PASS[&quot;PASS&quot;]</span><br><span class="line">    DEC --&gt; WARN[&quot;WARN&quot;]</span><br><span class="line">    DEC --&gt; ITERATE[&quot;ITERATE&quot;]</span><br><span class="line">    DEC --&gt; BLOCK[&quot;BLOCK&quot;]</span><br></pre></td></tr></table></figure>
+
+<p>这与当前 Spec Kit 对 evaluator contract 的讨论方向非常一致：Evaluator 不应该只返回 pass/fail，还应支持 warning、iteration、clarification/evidence gathering、block，并携带 evaluator identity、findings、evidence/provenance 和 next action。(<a target="_blank" rel="noopener" href="https://github.com/github/spec-kit/issues/4290?utm_source=chatgpt.com">GitHub</a>)</p>
+<hr>
+<h1 id="二十一、这意味着-AI-Agent-会进入一个“验证-修复循环”"><a href="#二十一、这意味着-AI-Agent-会进入一个“验证-修复循环”" class="headerlink" title="二十一、这意味着 AI Agent 会进入一个“验证-修复循环”"></a>二十一、这意味着 AI Agent 会进入一个“验证-修复循环”</h1><p>以前：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Agent</span><br><span class="line"> ↓</span><br><span class="line">Code</span><br><span class="line"> ↓</span><br><span class="line">Test</span><br><span class="line"> ↓</span><br><span class="line">Human</span><br></pre></td></tr></table></figure>
+
+<p>现在：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">Agent</span><br><span class="line"> ↓</span><br><span class="line">Code</span><br><span class="line"> ↓</span><br><span class="line">Eval</span><br><span class="line"> ↓</span><br><span class="line">Evidence</span><br><span class="line"> ↓</span><br><span class="line">Policy</span><br><span class="line"> ↓</span><br><span class="line">FAIL</span><br><span class="line"> ↓</span><br><span class="line">Agent</span><br><span class="line"> ↓</span><br><span class="line">Fix</span><br><span class="line"> ↓</span><br><span class="line">Eval</span><br><span class="line"> ↓</span><br><span class="line">Evidence</span><br><span class="line"> ↓</span><br><span class="line">PASS</span><br><span class="line"> ↓</span><br><span class="line">Human</span><br></pre></td></tr></table></figure>
+
+<p>甚至：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line"></span><br><span class="line">    TASK[&quot;Task&quot;]</span><br><span class="line"></span><br><span class="line">    A[&quot;Agent&quot;]</span><br><span class="line"></span><br><span class="line">    C[&quot;Code Change&quot;]</span><br><span class="line"></span><br><span class="line">    E[&quot;Eval&quot;]</span><br><span class="line"></span><br><span class="line">    EV[&quot;Evidence&quot;]</span><br><span class="line"></span><br><span class="line">    G[&quot;Policy Gate&quot;]</span><br><span class="line"></span><br><span class="line">    A --&gt; C</span><br><span class="line">    C --&gt; E</span><br><span class="line">    E --&gt; EV</span><br><span class="line">    EV --&gt; G</span><br><span class="line"></span><br><span class="line">    G --&gt;|PASS| H[&quot;Human / Auto Merge&quot;]</span><br><span class="line"></span><br><span class="line">    G --&gt;|FAIL| F[&quot;Failure Diagnosis&quot;]</span><br><span class="line"></span><br><span class="line">    F --&gt; A</span><br></pre></td></tr></table></figure>
+
+<p>这才是：</p>
+<blockquote>
+<p><strong>Agentic Code Quality Loop</strong></p>
+</blockquote>
+<hr>
+<h1 id="二十二、而且-Eval-应该反过来驱动-Agent"><a href="#二十二、而且-Eval-应该反过来驱动-Agent" class="headerlink" title="二十二、而且 Eval 应该反过来驱动 Agent"></a>二十二、而且 Eval 应该反过来驱动 Agent</h1><p>这是传统 CI 很少做的。</p>
+<p>比如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Eval:</span><br><span class="line">OAuth regression failed</span><br></pre></td></tr></table></figure>
+
+<p>不要只是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CI FAILED</span><br></pre></td></tr></table></figure>
+
+<p>而应该产生：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;failure&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;regression&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;component&quot;</span><span class="punctuation">:</span> <span class="string">&quot;OAuthController&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;spec&quot;</span><span class="punctuation">:</span> <span class="string">&quot;SPEC-001&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">&quot;action&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;iterate&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;target&quot;</span><span class="punctuation">:</span> <span class="string">&quot;TASK-003&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>Agent 收到：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">Your change violates AC-003.</span><br><span class="line"></span><br><span class="line">Observed:</span><br><span class="line">OAuth login is now blocked after password login failures.</span><br><span class="line"></span><br><span class="line">Evidence:</span><br><span class="line">CI-1234</span><br><span class="line">E2E-0098</span><br><span class="line"></span><br><span class="line">Affected:</span><br><span class="line">OAuthController</span><br><span class="line"></span><br><span class="line">Expected:</span><br><span class="line">OAuth login must remain unaffected.</span><br></pre></td></tr></table></figure>
+
+<p>然后 Agent 自动修复。</p>
+<hr>
+<h1 id="二十三、这就是-Evidence-→-Agent-Feedback"><a href="#二十三、这就是-Evidence-→-Agent-Feedback" class="headerlink" title="二十三、这就是 Evidence → Agent Feedback"></a>二十三、这就是 Evidence → Agent Feedback</h1><p>整个系统变成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">  ┌───────────────┐</span><br><span class="line">  │     Spec      │</span><br><span class="line">  └───────┬───────┘</span><br><span class="line">          ↓</span><br><span class="line">     ┌─────────┐</span><br><span class="line">     │  Agent  │</span><br><span class="line">     └────┬────┘</span><br><span class="line">          ↓</span><br><span class="line">       Change</span><br><span class="line">          ↓</span><br><span class="line">     ┌─────────┐</span><br><span class="line">     │  Eval   │</span><br><span class="line">     └────┬────┘</span><br><span class="line">          ↓</span><br><span class="line">   ┌────────────┐</span><br><span class="line">   │  Evidence  │</span><br><span class="line">   └─────┬──────┘</span><br><span class="line">         ↓</span><br><span class="line">   Policy Engine</span><br><span class="line">     ↙       ↘</span><br><span class="line">  PASS       FAIL</span><br><span class="line">   ↓           ↓</span><br><span class="line">Release      Agent</span><br><span class="line">               ↓</span><br><span class="line">              Fix</span><br><span class="line">               ↓</span><br><span class="line">              Eval</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="二十四、Production-Incident-也应该进入-Eval"><a href="#二十四、Production-Incident-也应该进入-Eval" class="headerlink" title="二十四、Production Incident 也应该进入 Eval"></a>二十四、Production Incident 也应该进入 Eval</h1><p>这是 Anthropic 特别值得借鉴的一点。</p>
+<p>如果线上发生：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">OAuth unexpectedly locked</span><br></pre></td></tr></table></figure>
+
+<p>传统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Incident</span><br><span class="line"> ↓</span><br><span class="line">Fix</span><br><span class="line"> ↓</span><br><span class="line">Close Ticket</span><br></pre></td></tr></table></figure>
+
+<p>AI Native：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Incident</span><br><span class="line"> ↓</span><br><span class="line">Root Cause</span><br><span class="line"> ↓</span><br><span class="line">New Eval</span><br><span class="line"> ↓</span><br><span class="line">Add to Regression Suite</span><br><span class="line"> ↓</span><br><span class="line">Fix</span><br><span class="line"> ↓</span><br><span class="line">Evidence</span><br><span class="line"> ↓</span><br><span class="line">Deploy</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<blockquote>
+<p><strong>每一个重大生产事故，都应该产生一个新的 Eval。</strong></p>
+</blockquote>
+<p>这让质量系统不断学习。</p>
+<p>Anthropic 的 Continuous Evals 明确建议每个 production incident 转化为 Eval 并长期留在 suite 中作为 regression case。(<a target="_blank" rel="noopener" href="https://academy.claude.com/courses/ai-native-sdlc-playbook/continuous-evals-in-ci?utm_source=chatgpt.com">Claude Academy</a>)</p>
+<hr>
+<h1 id="二十五、最终会形成“质量飞轮”"><a href="#二十五、最终会形成“质量飞轮”" class="headerlink" title="二十五、最终会形成“质量飞轮”"></a>二十五、最终会形成“质量飞轮”</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line"></span><br><span class="line">    DEV[&quot;AI Development&quot;]</span><br><span class="line"></span><br><span class="line">    EVAL[&quot;Eval&quot;]</span><br><span class="line"></span><br><span class="line">    EVIDENCE[&quot;Evidence&quot;]</span><br><span class="line"></span><br><span class="line">    PROD[&quot;Production&quot;]</span><br><span class="line"></span><br><span class="line">    INCIDENT[&quot;Incident&quot;]</span><br><span class="line"></span><br><span class="line">    REG[&quot;Regression Eval&quot;]</span><br><span class="line"></span><br><span class="line">    DEV --&gt; EVAL</span><br><span class="line">    EVAL --&gt; EVIDENCE</span><br><span class="line">    EVIDENCE --&gt; PROD</span><br><span class="line">    PROD --&gt; INCIDENT</span><br><span class="line">    INCIDENT --&gt; REG</span><br><span class="line">    REG --&gt; EVAL</span><br></pre></td></tr></table></figure>
+
+<p>这意味着：</p>
+<blockquote>
+<p><strong>系统每运行一次，质量能力都应该变强。</strong></p>
+</blockquote>
+<p>而不是传统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Bug</span><br><span class="line"> ↓</span><br><span class="line">Fix</span><br><span class="line"> ↓</span><br><span class="line">结束</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="二十六、对你之前“AI代码质量”的方案，我会做一个关键调整"><a href="#二十六、对你之前“AI代码质量”的方案，我会做一个关键调整" class="headerlink" title="二十六、对你之前“AI代码质量”的方案，我会做一个关键调整"></a>二十六、对你之前“AI代码质量”的方案，我会做一个关键调整</h1><p>你之前关注的：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">AI 生成代码</span><br><span class="line"> ↓</span><br><span class="line">代码质量</span><br><span class="line"> ↓</span><br><span class="line">测试</span><br><span class="line"> ↓</span><br><span class="line">CI</span><br></pre></td></tr></table></figure>
+
+<p>我建议升级成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line">AI Native Code Quality Platform</span><br><span class="line"></span><br><span class="line">                 Intent</span><br><span class="line">                   ↓</span><br><span class="line">                 Spec</span><br><span class="line">                   ↓</span><br><span class="line">                 Plan</span><br><span class="line">                   ↓</span><br><span class="line">                 Task</span><br><span class="line">                   ↓</span><br><span class="line">              AI Agent</span><br><span class="line">                   ↓</span><br><span class="line">              Code Change</span><br><span class="line">                   ↓</span><br><span class="line">        ┌──────────┴──────────┐</span><br><span class="line">        ↓                     ↓</span><br><span class="line">    Code Graph             Diff</span><br><span class="line">        ↓                     ↓</span><br><span class="line">    Impact Analysis      Static Analysis</span><br><span class="line">        │                     │</span><br><span class="line">        └──────────┬──────────┘</span><br><span class="line">                   ↓</span><br><span class="line">               Eval Engine</span><br><span class="line">                   ↓</span><br><span class="line">       ┌───────────┼────────────┐</span><br><span class="line">       ↓           ↓            ↓</span><br><span class="line">     Test       Security    Architecture</span><br><span class="line">       ↓           ↓            ↓</span><br><span class="line">       └───────────┼────────────┘</span><br><span class="line">                   ↓</span><br><span class="line">             Evidence Engine</span><br><span class="line">                   ↓</span><br><span class="line">             Policy Engine</span><br><span class="line">                   ↓</span><br><span class="line">       ┌───────────┴───────────┐</span><br><span class="line">       ↓                       ↓</span><br><span class="line">     PASS                     FAIL</span><br><span class="line">       ↓                       ↓</span><br><span class="line">    Release                  Agent Fix</span><br><span class="line">       ↓                       ↑</span><br><span class="line"> Production ←────────────── Eval</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="二十七、这里面最值得做的不是“AI-Code-Review”"><a href="#二十七、这里面最值得做的不是“AI-Code-Review”" class="headerlink" title="二十七、这里面最值得做的不是“AI Code Review”"></a>二十七、这里面最值得做的不是“AI Code Review”</h1><p>我会把优先级排成：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th align="right">优先级</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Requirement → Evidence Traceability</strong></td>
+<td align="right">⭐⭐⭐⭐⭐</td>
+<td>AI Native 核心</td>
+</tr>
+<tr>
+<td><strong>Eval Engine</strong></td>
+<td align="right">⭐⭐⭐⭐⭐</td>
+<td>Agent 质量核心</td>
+</tr>
+<tr>
+<td><strong>Evidence Engine</strong></td>
+<td align="right">⭐⭐⭐⭐⭐</td>
+<td>把所有质量信号统一</td>
+</tr>
+<tr>
+<td><strong>Code Graph Impact Analysis</strong></td>
+<td align="right">⭐⭐⭐⭐⭐</td>
+<td>判断变更影响</td>
+</tr>
+<tr>
+<td><strong>Policy Engine</strong></td>
+<td align="right">⭐⭐⭐⭐⭐</td>
+<td>企业落地关键</td>
+</tr>
+<tr>
+<td>Agent Review</td>
+<td align="right">⭐⭐⭐⭐</td>
+<td>很有价值</td>
+</tr>
+<tr>
+<td>Security</td>
+<td align="right">⭐⭐⭐⭐</td>
+<td>必须</td>
+</tr>
+<tr>
+<td>Test Generation</td>
+<td align="right">⭐⭐⭐</td>
+<td>已经比较成熟</td>
+</tr>
+<tr>
+<td>Code Coverage</td>
+<td align="right">⭐⭐</td>
+<td>只是一个指标</td>
+</tr>
+<tr>
+<td>Lint</td>
+<td align="right">⭐</td>
+<td>基础设施</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="二十八、最终可以形成一个新的质量模型"><a href="#二十八、最终可以形成一个新的质量模型" class="headerlink" title="二十八、最终可以形成一个新的质量模型"></a>二十八、最终可以形成一个新的质量模型</h1><p>我建议你以后内部不要再说：</p>
+<blockquote>
+<p><strong>AI Code Quality = Test + Review</strong></p>
+</blockquote>
+<p>而定义成：</p>
+<h1 id="AI-Code-Quality-Contract-Evaluation-Evidence"><a href="#AI-Code-Quality-Contract-Evaluation-Evidence" class="headerlink" title="AI Code Quality = Contract + Evaluation + Evidence"></a><strong>AI Code Quality = Contract + Evaluation + Evidence</strong></h1><p>其中：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Contract</span><br><span class="line">    ↓</span><br><span class="line">Intent / Spec</span><br><span class="line"></span><br><span class="line">Evaluation</span><br><span class="line">    ↓</span><br><span class="line">Test / Security / Architecture / Performance / Agent Behavior</span><br><span class="line"></span><br><span class="line">Evidence</span><br><span class="line">    ↓</span><br><span class="line">Observed Result + Provenance + Traceability</span><br><span class="line"></span><br><span class="line">Decision</span><br><span class="line">    ↓</span><br><span class="line">Policy</span><br></pre></td></tr></table></figure>
+
+<p>即：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line"></span><br><span class="line">    CONTRACT[&quot;Contract</span><br><span class="line">    Intent / Spec&quot;]</span><br><span class="line"></span><br><span class="line">    EVAL[&quot;Evaluation</span><br><span class="line">    Test / Security / Architecture /</span><br><span class="line">    Performance / Agent Behavior&quot;]</span><br><span class="line"></span><br><span class="line">    EVIDENCE[&quot;Evidence</span><br><span class="line">    Observed Result +</span><br><span class="line">    Provenance +</span><br><span class="line">    Traceability&quot;]</span><br><span class="line"></span><br><span class="line">    POLICY[&quot;Policy</span><br><span class="line">    Risk / Gate / Governance&quot;]</span><br><span class="line"></span><br><span class="line">    CONTRACT --&gt; EVAL</span><br><span class="line">    EVAL --&gt; EVIDENCE</span><br><span class="line">    EVIDENCE --&gt; POLICY</span><br><span class="line"></span><br><span class="line">    POLICY --&gt; PASS[&quot;Release&quot;]</span><br><span class="line">    POLICY --&gt; ITERATE[&quot;Agent Iterate&quot;]</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="二十九、最终最重要的一句话"><a href="#二十九、最终最重要的一句话" class="headerlink" title="二十九、最终最重要的一句话"></a>二十九、最终最重要的一句话</h1><p>如果只保留一个结论，我建议是：</p>
+<blockquote>
+<p><strong>传统测试回答的是：“代码运行时有没有失败？”</strong></p>
+<p><strong>AI Native Eval 回答的是：“Agent 是否完成了正确的工程任务？”</strong></p>
+<p><strong>Evidence 回答的是：“我们有什么可验证、可追溯的事实证明它完成了？”</strong></p>
+</blockquote>
+<p>所以最终：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Test</span><br><span class="line">  ↓</span><br><span class="line">“代码没报错”</span><br><span class="line"></span><br><span class="line">Eval</span><br><span class="line">  ↓</span><br><span class="line">“任务满足预期”</span><br><span class="line"></span><br><span class="line">Evidence</span><br><span class="line">  ↓</span><br><span class="line">“有事实证明满足预期”</span><br><span class="line"></span><br><span class="line">Policy</span><br><span class="line">  ↓</span><br><span class="line">“因此允许进入下一阶段”</span><br></pre></td></tr></table></figure>
+
+<p>这四层组合起来，才是真正意义上的 <strong>AI Native Code Quality</strong>。</p>
+<p>而且这和你前面设计的 <code>intent → spec → plan → task → eval → evidence</code> 是完全闭合的：<strong>Artifact 定义质量目标，Eval 执行质量判断，Evidence 保存质量事实，Policy 决定是否放行。</strong></p>
+<p>对于你之前的 <strong>10GB/90 workspace Monorepo + Code Graph + AI Agent + CI</strong> 场景，我尤其建议下一步把这个模型进一步落成一个 <strong>“AI Code Quality Evidence Matrix”</strong>：把 <code>Spec Requirement × Code Graph × Test × Eval × Security × CI × Production</code> 做成可计算的矩阵，这会比传统的代码覆盖率、SonarQube 分数更适合衡量 AI 生成代码的真实质量。</p>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/aisdlc/from/summary/6.html">展开全文 >></a>
     </p>
     
 
@@ -1531,7 +2579,7 @@
   
   
     <nav id="page-nav">
-      <a class="extend prev" rel="prev" href="/page/7/">&amp;laquo; Prev</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/6/">6</a><a class="page-number" href="/page/7/">7</a><span class="page-number current">8</span><a class="page-number" href="/page/9/">9</a><a class="page-number" href="/page/10/">10</a><span class="space">&hellip;</span><a class="page-number" href="/page/36/">36</a><a class="extend next" rel="next" href="/page/9/">Next &amp;raquo;</a>
+      <a class="extend prev" rel="prev" href="/page/7/">&amp;laquo; Prev</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/6/">6</a><a class="page-number" href="/page/7/">7</a><span class="page-number current">8</span><a class="page-number" href="/page/9/">9</a><a class="page-number" href="/page/10/">10</a><span class="space">&hellip;</span><a class="page-number" href="/page/39/">39</a><a class="extend next" rel="next" href="/page/9/">Next &amp;raquo;</a>
     </nav>
   
 
@@ -2048,6 +3096,58 @@
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

@@ -361,7 +361,2615 @@
     height:800px
   }
   </style>
-<article id="post-finlearn/study/00" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/ppt-projects/AI从零开始-第06讲-Agent智能体与LangGraph/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-06-讲：Agent-智能体与-LangGraph-工作流（优化版）"><a href="#DESIGN-md-—-第-06-讲：Agent-智能体与-LangGraph-工作流（优化版）" class="headerlink" title="DESIGN.md — 第 06 讲：Agent 智能体与 LangGraph 工作流（优化版）"></a>DESIGN.md — 第 06 讲：Agent 智能体与 LangGraph 工作流（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 6 讲」+ 右侧页码 <code>NN / 14</code>，14px 灰</li>
+</ul>
+</li>
+<li>封面 / 结尾页自定义版式，省略 C 区。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/代码/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面与深色卡头。</li>
+<li>半透明：深色卡 <code>rgba(255,255,255,0.06)</code> + 边框 <code>rgba(220,231,245,0.15)</code>。</li>
+<li>Hero 页（P1/P8/P14）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">52px</td>
+<td align="left">bold</td>
+<td align="left">1.25</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">64px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">34px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">19-22px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">15-17px</td>
+<td align="left">regular</td>
+<td align="left">1.6-1.9</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">代码</td>
+<td align="left">13-15px</td>
+<td align="left">regular</td>
+<td align="left">1.8</td>
+<td align="left">JetBrains Mono</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、代码「JetBrains Mono」（≤2 字体家族）。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/结尾页 40%。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图 / CodeBlock）。</li>
+<li>代码页以 CodeBlock 为主视觉；代码单行 ≤ 60 字符（防水平溢出）。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><table>
+<thead>
+<tr>
+<th align="left">等级</th>
+<th align="left">用途</th>
+<th align="left">最小尺寸</th>
+<th align="left">接入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">L1</td>
+<td align="left">主视觉</td>
+<td align="left">B 区 ≥40%</td>
+<td align="left">CodeBlock / 时序条 / 流程条</td>
+</tr>
+<tr>
+<td align="left">L2</td>
+<td align="left">支撑图</td>
+<td align="left">≥280×180</td>
+<td align="left">段落旁</td>
+</tr>
+<tr>
+<td align="left">L3</td>
+<td align="left">角标</td>
+<td align="left">≤64×64</td>
+<td align="left">C 区左侧固定</td>
+</tr>
+</tbody></table>
+<ul>
+<li>架构/流程/时序用 Box+Text 还原；命令与代码用 CodeBlock 还原。</li>
+<li>风格统一：深蓝科技风，几何抽象，避免摄影/3D 混用。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/function_calling_request_response.png</code></td>
+<td align="left">ImageGen；1536×1024，high，opaque。Prompt 摘要：左侧 AI 机器人向右侧机械臂/齿轮设备发送发光请求包，上方青色去程、下方琥珀橙回程携带结果包，双向闭环，柔和等距扁平矢量，统一配色，无文字</td>
+<td align="left">模型下令、工具执行、结果回传路径清晰，双主体完整；无文字乱码、Logo、水印</td>
+<td align="left">P07 右栏主图</td>
+<td align="left">已核对内容、比例与页面显示</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">L1</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">装饰圆</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_what_is_agent.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左标题+右内容</td>
+<td align="left">五大局限卡</td>
+<td align="left">150</td>
+<td align="left">20%</td>
+<td align="left">五局限右栏</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_collab_modes.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三模式演进</td>
+<td align="left">演进卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">箭头串联</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_reasoning_cot.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">思维链流程卡</td>
+<td align="left">流程卡</td>
+<td align="left">150</td>
+<td align="left">22%</td>
+<td align="left">CoT/ReAct 等</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_memory.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三类记忆横排</td>
+<td align="left">记忆卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">感觉/短期/长期</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_tools.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左工具+右支持表</td>
+<td align="left">支持表</td>
+<td align="left">150</td>
+<td align="left">22%</td>
+<td align="left">原生支持表</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_function_calling.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左四步时序+右概念插画</td>
+<td align="left">双向调用插画</td>
+<td align="left">140</td>
+<td align="left">25%</td>
+<td align="left">保留四步与两次调用闭环</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_agent_demo.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">左代码+右说明</td>
+<td align="left">CodeBlock</td>
+<td align="left">120</td>
+<td align="left">30%</td>
+<td align="left">四步实战</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_agent_types.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">类型对比</td>
+<td align="left">对比卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">scratchpad</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_why_langgraph.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左右对照</td>
+<td align="left">对比卡</td>
+<td align="left">150</td>
+<td align="left">22%</td>
+<td align="left">Chain vs Graph</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_langgraph_elements.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三要素横排</td>
+<td align="left">要素卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">State/Node/Edge</td>
+</tr>
+<tr>
+<td align="left">12</td>
+<td align="left">12_plan_execute.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">计划流程</td>
+<td align="left">流程条</td>
+<td align="left">140</td>
+<td align="left">25%</td>
+<td align="left">Plan/Execute/Replan</td>
+</tr>
+<tr>
+<td align="left">13</td>
+<td align="left">13_persistence.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三要点横排</td>
+<td align="left">要点卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">checkpointer 等</td>
+</tr>
+<tr>
+<td align="left">14</td>
+<td align="left">14_summary.slide</td>
+<td align="left">ending</td>
+<td align="left">hero</td>
+<td align="left">居中金句</td>
+<td align="left">—</td>
+<td align="left">80</td>
+<td align="left">40%</td>
+<td align="left">深色收尾+练习自测</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P2(左标题右内容)→P3(演进)→P4(流程卡)→P5(三卡)→P6(左工具右表)→P7(时序图)→P8(代码Hero)→P9(对比)→P10(左右对照)→P11(三卡)→P12(流程条)→P13(三卡)→P14(居中) ✅</li>
+<li>P11/P13 均为三卡，中间隔 P12（流程条）打断，可接受。</li>
+<li>Hero 3 页 = 21%，互不相邻 ✅</li>
+<li>连续 valley ≤7：P2-P7 六连 → P8 peak 打断，P9-P13 五连 → P14 peak ✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC06%E8%AE%B2-Agent%E6%99%BA%E8%83%BD%E4%BD%93%E4%B8%8ELangGraph/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/ppt-projects/AI从零开始-第05讲-RAG检索增强生成/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-05-讲：RAG-检索增强生成（优化版）"><a href="#DESIGN-md-—-第-05-讲：RAG-检索增强生成（优化版）" class="headerlink" title="DESIGN.md — 第 05 讲：RAG 检索增强生成（优化版）"></a>DESIGN.md — 第 05 讲：RAG 检索增强生成（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 5 讲」+ 右侧页码 <code>NN / 11</code>，14px 灰</li>
+</ul>
+</li>
+<li>封面 / 结尾页自定义版式，省略 C 区。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/代码/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面与深色卡头。</li>
+<li>半透明：深色卡 <code>rgba(255,255,255,0.06)</code> + 边框 <code>rgba(220,231,245,0.15)</code>。</li>
+<li>Hero 页（P1/P7/P11）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">52px</td>
+<td align="left">bold</td>
+<td align="left">1.25</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">64px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">34px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">19-22px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">15-17px</td>
+<td align="left">regular</td>
+<td align="left">1.6-1.9</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">代码</td>
+<td align="left">13-15px</td>
+<td align="left">regular</td>
+<td align="left">1.8</td>
+<td align="left">JetBrains Mono</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、代码「JetBrains Mono」（≤2 字体家族）。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/结尾页 40%。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图 / CodeBlock）。</li>
+<li>代码页以 CodeBlock 为主视觉。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><table>
+<thead>
+<tr>
+<th align="left">等级</th>
+<th align="left">用途</th>
+<th align="left">最小尺寸</th>
+<th align="left">接入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">L1</td>
+<td align="left">主视觉</td>
+<td align="left">B 区 ≥40%</td>
+<td align="left">CodeBlock / SVG 架构图 / 流程长条</td>
+</tr>
+<tr>
+<td align="left">L2</td>
+<td align="left">支撑图</td>
+<td align="left">≥280×180</td>
+<td align="left">段落旁</td>
+</tr>
+<tr>
+<td align="left">L3</td>
+<td align="left">角标</td>
+<td align="left">≤64×64</td>
+<td align="left">C 区左侧固定</td>
+</tr>
+</tbody></table>
+<ul>
+<li>架构/流程用 Box+Text 或 SVG 组件还原；命令与代码用 CodeBlock 还原。</li>
+<li>风格统一：深蓝科技风，几何抽象，避免摄影/3D 混用。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/rag_retriever_generator_robots.png</code></td>
+<td align="left">ImageGen；1536×1024，high，opaque。Prompt 摘要：左侧机器人图书管理员从书架/文件库检索发光资料并递给右侧回答机器人，左检索右生成，柔和等距扁平矢量，统一深蓝/冰蓝/琥珀橙/青色，无文字</td>
+<td align="left">双机器人与资料传递完整，明确表现先查资料再回答；无文字乱码、Logo、水印</td>
+<td align="left">P03 右栏主图</td>
+<td align="left">已核对内容、比例与页面显示</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">L1</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">装饰圆</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_why_rag.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左右对照</td>
+<td align="left">对比卡</td>
+<td align="left">150</td>
+<td align="left">20%</td>
+<td align="left">RAG vs 微调</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_rag_pipeline.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左六步网格+右概念插画</td>
+<td align="left">双机器人 RAG 插画</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">六步完整；保留 Retriever+Generator 双角色</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_embedding.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左标题+右内容</td>
+<td align="left">选型卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">中英选型</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_vector_db.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">四库卡横排</td>
+<td align="left">库卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">KNN/ANN/召回率</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_retrieval_advanced.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三件套横排</td>
+<td align="left">三件套卡</td>
+<td align="left">150</td>
+<td align="left">22%</td>
+<td align="left">Query/Reranker/Rewrite</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_streamlit_demo.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">左代码+右说明</td>
+<td align="left">CodeBlock</td>
+<td align="left">120</td>
+<td align="left">30%</td>
+<td align="left">全链路代码</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_agent_retrieval.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左代码+右说明</td>
+<td align="left">CodeBlock</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">create_retriever_tool</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_response_notes.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三注意卡横排</td>
+<td align="left">注意卡</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">融合/抑制/连贯</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_industrial_arch.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">架构图</td>
+<td align="left">SVG 架构</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">五组件容器化</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_summary.slide</td>
+<td align="left">ending</td>
+<td align="left">hero</td>
+<td align="left">居中金句</td>
+<td align="left">—</td>
+<td align="left">80</td>
+<td align="left">40%</td>
+<td align="left">深色收尾+练习自测</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P2(左右对照)→P3(流程条)→P4(左标题右内容)→P5(四卡)→P6(三件套)→P7(代码Hero)→P8(代码)→P9(三卡)→P10(架构图)→P11(居中) ✅</li>
+<li>P7/P8 均为「左代码右说明」相邻，但主题不同（Streamlit demo vs Agent 检索），且 P7 为 Hero、P8 为 Supporting，视觉重量差异明显，可接受。</li>
+<li>Hero 3 页 = 27%，互不相邻 ✅</li>
+<li>连续 valley ≤5：P2-P6 五连 → P7 peak 打断，P8-P10 三连 → P11 peak ✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC05%E8%AE%B2-RAG%E6%A3%80%E7%B4%A2%E5%A2%9E%E5%BC%BA%E7%94%9F%E6%88%90/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/ppt-projects/AI从零开始-第04讲-LangChain与工作流编排/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-04-讲：LangChain-与工作流编排（优化版）"><a href="#DESIGN-md-—-第-04-讲：LangChain-与工作流编排（优化版）" class="headerlink" title="DESIGN.md — 第 04 讲：LangChain 与工作流编排（优化版）"></a>DESIGN.md — 第 04 讲：LangChain 与工作流编排（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 4 讲」+ 右侧页码 <code>NN / 14</code>，14px 灰</li>
+</ul>
+</li>
+<li>封面 / 结尾页自定义版式，省略 C 区。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/代码/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面与深色卡头。</li>
+<li>半透明：深色卡 <code>rgba(255,255,255,0.06)</code> + 边框 <code>rgba(220,231,245,0.15)</code>。</li>
+<li>Hero 页（P1/P6/P14）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">52px</td>
+<td align="left">bold</td>
+<td align="left">1.25</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">章节大字</td>
+<td align="left">44px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">章节过渡（P3/P9）</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">64px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">34px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">19-22px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">15-17px</td>
+<td align="left">regular</td>
+<td align="left">1.6-1.9</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">代码</td>
+<td align="left">13-15px</td>
+<td align="left">regular</td>
+<td align="left">1.8</td>
+<td align="left">JetBrains Mono</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、代码「JetBrains Mono」（≤2 字体家族）。</li>
+<li>巨型数据必须 bold + 与正文不同字重。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/结尾页 40%。</li>
+<li>卡片填充率 ≥85%，卡片正文 ≥100 字（高 ≥380px 卡）。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图 / CodeBlock）。</li>
+<li>代码页以 CodeBlock 为主视觉，深色代码块即锚点。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><table>
+<thead>
+<tr>
+<th align="left">等级</th>
+<th align="left">用途</th>
+<th align="left">最小尺寸</th>
+<th align="left">接入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">L1</td>
+<td align="left">主视觉</td>
+<td align="left">B 区 ≥40%</td>
+<td align="left">CodeBlock / SVG 分层图</td>
+</tr>
+<tr>
+<td align="left">L2</td>
+<td align="left">支撑图</td>
+<td align="left">≥280×180</td>
+<td align="left">段落旁</td>
+</tr>
+<tr>
+<td align="left">L3</td>
+<td align="left">角标</td>
+<td align="left">≤64×64</td>
+<td align="left">C 区左侧固定</td>
+</tr>
+</tbody></table>
+<ul>
+<li>架构/流程/分层用 Box+Text 或 SVG 组件还原；命令与代码用 CodeBlock 还原（不引用真实截图）。</li>
+<li>风格统一：深蓝科技风，几何抽象，避免摄影/3D 混用。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/langchain_modular_assembly_line.png</code></td>
+<td align="left">ImageGen；1536×1024，high，opaque。Prompt 摘要：大脑模型、提示词积木、工具齿轮、输出文档由传送带和发光连接器串成模块化 AI 装配线，横向柔和等距扁平矢量，统一深蓝/冰蓝/琥珀橙/青色，无文字</td>
+<td align="left">四类组件完整，左到右工作流清晰，体现 LangChain 标准化组装框架；无文字乱码、Logo、水印</td>
+<td align="left">P03 右栏主图</td>
+<td align="left">已核对内容、比例与页面显示</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">L1</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">装饰圆</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_bare_llm_pain.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左标题+右内容</td>
+<td align="left">痛点卡组</td>
+<td align="left">150</td>
+<td align="left">20%</td>
+<td align="left">右栏四痛点卡</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_what_is_langchain.slide</td>
+<td align="left">section</td>
+<td align="left">transition</td>
+<td align="left">左要点+右概念插画</td>
+<td align="left">模块化装配线插画</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">深色章节页；保留三要点与 Spring 类比</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_core_concepts.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">概念墙 5×2</td>
+<td align="left">概念卡</td>
+<td align="left">160</td>
+<td align="left">15%</td>
+<td align="left">10 概念两行五列</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_framework_layers.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">分层架构图</td>
+<td align="left">SVG 分层</td>
+<td align="left">140</td>
+<td align="left">25%</td>
+<td align="left">七层堆叠</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_first_call.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">左代码+右说明</td>
+<td align="left">CodeBlock</td>
+<td align="left">120</td>
+<td align="left">30%</td>
+<td align="left">5 行代码为主视觉</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_prompt_template.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上下分栏</td>
+<td align="left">CodeBlock</td>
+<td align="left">140</td>
+<td align="left">20%</td>
+<td align="left">消息角色+占位符</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_fewshot.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左右对照</td>
+<td align="left">示例选择卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">语义选择器</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_lcel_principle.slide</td>
+<td align="left">section</td>
+<td align="left">transition</td>
+<td align="left">左大字+右方法</td>
+<td align="left">方法卡</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">深色章节页</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_lcel_practice.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左代码+右说明</td>
+<td align="left">CodeBlock</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">流式/异步/Json</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_langserve.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左代码+右说明</td>
+<td align="left">CodeBlock</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">脚手架+路由</td>
+</tr>
+<tr>
+<td align="left">12</td>
+<td align="left">12_langsmith.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三卡横排</td>
+<td align="left">监控卡</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">可视化+日志</td>
+</tr>
+<tr>
+<td align="left">13</td>
+<td align="left">13_params_cheatsheet.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">参数卡矩阵</td>
+<td align="left">参数卡</td>
+<td align="left">140</td>
+<td align="left">22%</td>
+<td align="left">四旋钮速查</td>
+</tr>
+<tr>
+<td align="left">14</td>
+<td align="left">14_summary.slide</td>
+<td align="left">ending</td>
+<td align="left">hero</td>
+<td align="left">居中金句</td>
+<td align="left">—</td>
+<td align="left">80</td>
+<td align="left">40%</td>
+<td align="left">深色收尾+练习自测</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P2(左标题右内容)→P3(章节)→P4(概念墙)→P5(分层图)→P6(代码Hero)→P7(上下分栏)→P8(左右对照)→P9(章节)→P10(代码)→P11(代码)→P12(三卡)→P13(参数卡)→P14(居中) ✅</li>
+<li>P10/P11 均为「左代码右说明」相邻，但内容主题不同（LCEL 实战 vs LangServe 部署），且 P9 章节页打断，可接受。</li>
+<li>Hero 3 页 = 21%，互不相邻 ✅</li>
+<li>连续 valley ≤5：P7-P13 七连 → P14 peak 打断（P9 章节 transition 加重节奏）✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC04%E8%AE%B2-LangChain%E4%B8%8E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%BC%96%E6%8E%92/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/ppt-projects/AI从零开始-第03讲-Prompt提示语工程/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-03-讲：Prompt-提示语工程（优化版）"><a href="#DESIGN-md-—-第-03-讲：Prompt-提示语工程（优化版）" class="headerlink" title="DESIGN.md — 第 03 讲：Prompt 提示语工程（优化版）"></a>DESIGN.md — 第 03 讲：Prompt 提示语工程（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，页面主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 3 讲」+ 右侧页码 <code>NN / 11</code>，14px 灰 #5B6B7A</li>
+</ul>
+</li>
+<li>封面 / 深色页用渐变 <code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 或纯深蓝 #16263F。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code>。</li>
+<li>半透明：深色块内嵌 <code>rgba(255,255,255,0.06)</code> 卡、<code>rgba(220,231,245,0.15)</code> 边框；装饰圆 <code>opacity 0.12</code>。</li>
+<li>Hero 页（P1/P8/P11）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">52px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">章节大字</td>
+<td align="left">44px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">深色巨数页标题</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">64px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字（P8）</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">34px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">20px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">15-16px</td>
+<td align="left">regular</td>
+<td align="left">1.7</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
+<li>巨型数据必须 bold + 与正文不同字重（64px vs 15px）。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/收官页 40%。</li>
+<li>卡片填充率 ≥85%，卡片正文 ≥80 字（高 ≥320px 卡）。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><ul>
+<li>本讲以「正反例卡片 + 五要素 + CodeBlock + 巨数 + 概念插画」为主视觉；SQL、Prompt 结构用 CodeBlock 还原，角色设定加入三联职业场景主图。</li>
+<li>图标统一使用 FAIcon（fill 必填），同一卡片组内尺寸统一。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/ai_role_playing.png</code></td>
+<td align="left">ImageGen；同一友好 AI 机器人在三联场景中分别戴工程师安全帽、医生听诊器、作家贝雷帽工作，1536×1024</td>
+<td align="left">角色设定让 AI 切换职业视角，无文字、无 Logo，三个角色与道具完整</td>
+<td align="left">P03 左栏主图</td>
+<td align="left">已核对内容与比例</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">色彩分配</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">主60+辅20+强15</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_five_elements.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">五要素卡横排</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">五要素编号卡</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_role.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">非对称双栏图文</td>
+<td align="left">130</td>
+<td align="left">22%</td>
+<td align="left">主45+辅30</td>
+<td align="left">左三联职业插画+右三角色与正反例</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_context.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左背景+右误区</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">两大误区卡</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_instruction.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上标题+下正反例三卡</td>
+<td align="left">130</td>
+<td align="left">22%</td>
+<td align="left">主45+辅30</td>
+<td align="left">三大正反例</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_example.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三卡并列</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">三场景卡</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_format.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">四格式卡</td>
+<td align="left">110</td>
+<td align="left">22%</td>
+<td align="left">主45+辅30</td>
+<td align="left">四格式卡</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_four_rules.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">深色巨数</td>
+<td align="left">100</td>
+<td align="left">35%</td>
+<td align="left">主55+强15</td>
+<td align="left">30%→90% 巨数锚点</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_sql.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左结构+右 CodeBlock</td>
+<td align="left">130</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">SQL 代码块</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_anti_hallucination.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上原则+下三技巧</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">三技巧卡</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_summary.slide</td>
+<td align="left">ending</td>
+<td align="left">hero</td>
+<td align="left">深色收官居中</td>
+<td align="left">100</td>
+<td align="left">38%</td>
+<td align="left">主60+强15</td>
+<td align="left">五要素回顾+自测 3 题</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P1(封面)→P2(五卡)→P3(左角色右例)→P4(左背景右误区)→P5(正反例三卡)→P6(三卡)→P7(四格式卡)→P8(深色巨数)→P9(左结构右代码)→P10(上原则下技巧)→P11(深色收官) ✅</li>
+<li>非对称版式 ≥ 40% ✅</li>
+<li>对称版式 P2/P5/P6/P7 四页，均非相邻 ✅</li>
+<li>Hero 3 页 = 27%，互不相邻 ✅</li>
+<li>连续 valley ≤6：P2-P7 六连 → P2(五卡总览)、P5(正反例) 视觉加重，可接受 ✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC03%E8%AE%B2-Prompt%E6%8F%90%E7%A4%BA%E8%AF%AD%E5%B7%A5%E7%A8%8B/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/ppt-projects/AI从零开始-第02讲-环境准备与本地大模型部署/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-02-讲：环境准备与本地大模型部署（优化版）"><a href="#DESIGN-md-—-第-02-讲：环境准备与本地大模型部署（优化版）" class="headerlink" title="DESIGN.md — 第 02 讲：环境准备与本地大模型部署（优化版）"></a>DESIGN.md — 第 02 讲：环境准备与本地大模型部署（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，主标题 36px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 2 讲」+ 右侧页码 <code>NN / 12</code>，14px 灰</li>
+</ul>
+</li>
+<li>封面 / 结尾页自定义版式，省略 C 区。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面与深色卡头。</li>
+<li>半透明：封面大图叠加 <code>rgba(22,38,63,0.55)</code> 蒙版；装饰圆 <code>opacity 0.12</code>。</li>
+<li>Hero 页（P1/P6/P12）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">56px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">章节大字</td>
+<td align="left">44px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">章节过渡</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">64px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字（P6）</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">36px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">22px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">18px</td>
+<td align="left">regular</td>
+<td align="left">1.6</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
+<li>巨型数据必须 bold + 与正文不同字重（64px vs 18px）。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/结尾页 40%。</li>
+<li>卡片填充率 ≥85%，卡片正文 ≥100 字（高 ≥380px 卡）。</li>
+<li>卡片尾部元素用 <code>marginTop:&#39;auto&#39;</code> 锚定底部。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><table>
+<thead>
+<tr>
+<th align="left">等级</th>
+<th align="left">用途</th>
+<th align="left">最小尺寸</th>
+<th align="left">接入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">L1</td>
+<td align="left">主视觉</td>
+<td align="left">B 区 ≥40%</td>
+<td align="left">卡片底/一栏铺底/叠层</td>
+</tr>
+<tr>
+<td align="left">L2</td>
+<td align="left">支撑图</td>
+<td align="left">≥280×180</td>
+<td align="left">段落旁</td>
+</tr>
+<tr>
+<td align="left">L3</td>
+<td align="left">角标</td>
+<td align="left">≤64×64</td>
+<td align="left">C 区左侧固定</td>
+</tr>
+</tbody></table>
+<ul>
+<li>配图获取：抽象科技氛围图（P1 背景）与知识蒸馏概念插画（P7）用 ImageGen 生成；架构/流程/规格对比用 SVG/Chart/Diagram 组件；终端命令截图类用 CodeBlock 组件还原（不引用真实截图，避免版权与清晰度问题）。</li>
+<li>风格统一：深蓝科技风，几何抽象插画，避免摄影/3D 混用。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/knowledge_distillation.png</code></td>
+<td align="left">ImageGen；大型教师机器人向小型学生机器人传递发光知识水滴与光球，学生旁配置轻量芯片，1536×1024</td>
+<td align="left">大模型向小模型蒸馏能力并降低本地部署门槛，无文字、无 Logo，双机器人与芯片完整</td>
+<td align="left">P07 右栏主图</td>
+<td align="left">已核对内容与比例</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">L1</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">色彩分配</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">deepseek_abstract.png</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">主60+辅20+强15</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_why_local.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左标题+右内容</td>
+<td align="left">local_vs_cloud.svg</td>
+<td align="left">180</td>
+<td align="left">20%</td>
+<td align="left">主50+辅25</td>
+<td align="left">右栏信息卡+底部成本条</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_env_stack.slide</td>
+<td align="left">section</td>
+<td align="left">transition</td>
+<td align="left">N卡片横排</td>
+<td align="left">—</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主40+辅30</td>
+<td align="left">章节大字+四卡（对称预算1）</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_install_python.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">非对称双栏 60:40</td>
+<td align="left">anaconda.svg</td>
+<td align="left">160</td>
+<td align="left">25%</td>
+<td align="left">主50+辅25</td>
+<td align="left">左直装右 Anaconda 深卡</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_install_libs.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上大图+下方卡片</td>
+<td align="left">code_commands.svg</td>
+<td align="left">140</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">CodeBlock 为主视觉</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_deepseek_v4.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">巨型数字+洞察</td>
+<td align="left">spec_table.svg</td>
+<td align="left">120</td>
+<td align="left">35%</td>
+<td align="left">强调20爆发</td>
+<td align="left">284B/13B 双巨数锚点</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_evolution.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">非对称双栏图文</td>
+<td align="left">knowledge_distillation.png</td>
+<td align="left">140</td>
+<td align="left">20%</td>
+<td align="left">主50+辅25</td>
+<td align="left">左模型演进+蒸馏卡，右师生机器人插画</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_hardware.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左大图+右侧文字</td>
+<td align="left">gpu_chip.svg</td>
+<td align="left">150</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">左图右策略卡</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_ollama.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">非对称双栏</td>
+<td align="left">ollama_shell.svg</td>
+<td align="left">150</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">CodeBlock 拉取命令</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_run_verify.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左标题+右内容</td>
+<td align="left">curl_verify.svg</td>
+<td align="left">130</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">CodeBlock 三步+curl</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_dify.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上下分栏</td>
+<td align="left">dify_flow.svg</td>
+<td align="left">130</td>
+<td align="left">25%</td>
+<td align="left">主50+辅25</td>
+<td align="left">上网络下 Dify 双卡</td>
+</tr>
+<tr>
+<td align="left">12</td>
+<td align="left">12_summary.slide</td>
+<td align="left">ending</td>
+<td align="left">hero</td>
+<td align="left">居中金句</td>
+<td align="left">—</td>
+<td align="left">80</td>
+<td align="left">40%</td>
+<td align="left">主60+强15</td>
+<td align="left">深色收尾+练习自测</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P2(左标题+右内容)→P3(N卡)→P4(非对称双栏)→P5(上大图+下卡)→P6(巨数)→P7(时间轴)→P8(左大图右文)→P9(非对称双栏)→P10(左标题右内容)→P11(上下分栏)→P12(居中) ✅</li>
+<li>非对称版式 8/12 = 67% ≥ 40% ✅</li>
+<li>N卡片横排仅 P3 一页 ≤2 ✅</li>
+<li>Hero 3 页 = 25%，互不相邻 ✅</li>
+<li>连续 valley ≤3：P2-P5 四连 → P6 peak 打断，P7-P11 五连 → P12 peak（可接受，P11 视觉加重）✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC02%E8%AE%B2-%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/ppt-projects/AI从零开始-第01讲-AI认知与生态全景/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-01-讲：AI-认知与生态全景（优化版）"><a href="#DESIGN-md-—-第-01-讲：AI-认知与生态全景（优化版）" class="headerlink" title="DESIGN.md — 第 01 讲：AI 认知与生态全景（优化版）"></a>DESIGN.md — 第 01 讲：AI 认知与生态全景（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，页面主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 1 讲」+ 右侧页码 <code>NN / 11</code>，14px 灰 #5B6B7A</li>
+</ul>
+</li>
+<li>封面 / 深色页用渐变 <code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 或纯深蓝 #16263F。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code>。</li>
+<li>半透明：深色块内嵌 <code>rgba(255,255,255,0.06)</code> 卡、<code>rgba(220,231,245,0.15)</code> 边框；装饰圆 <code>opacity 0.12</code>。</li>
+<li>Hero 页（P1/P5/P11）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">52px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">章节大字</td>
+<td align="left">44px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">深色巨数页标题</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">68px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字（P2/P5）</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">34px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">20px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">15-16px</td>
+<td align="left">regular</td>
+<td align="left">1.7</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
+<li>巨型数据必须 bold + 与正文不同字重（68px vs 15px）。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/深色收官页 40%。</li>
+<li>卡片填充率 ≥85%，卡片正文 ≥80 字（高 ≥320px 卡）。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><ul>
+<li>本讲以「数字 + 卡片 + 图标 + CodeBlock + 概念插画」为主视觉；术语墙、格局、Q/K/V 均用 Box/Text/FAIcon/CodeBlock 组合还原。</li>
+<li>图标统一使用 FAIcon（fill 必填），同一卡片组内尺寸统一。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/transformer_attention.png</code></td>
+<td align="left">ImageGen；机器人阅读并用发光标记突出重点行，扁平科技插画，1536×1024</td>
+<td align="left">注意力 = 阅读时圈重点，无文字、无 Logo，主体完整</td>
+<td align="left">P04 右栏主图</td>
+<td align="left">已核对内容与比例</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">色彩分配</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">主60+辅20+强15</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_llm.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左右对比+巨数</td>
+<td align="left">130</td>
+<td align="left">22%</td>
+<td align="left">主40+辅30+强10</td>
+<td align="left">1750亿/1.8万亿/284B 巨数</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_terms.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">10 词卡 2×5</td>
+<td align="left">140</td>
+<td align="left">18%</td>
+<td align="left">主45+辅30</td>
+<td align="left">术语卡带一句解释</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_transformer.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">非对称双栏图文</td>
+<td align="left">100</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">左比喻+右注意力概念插画，Q/K/V 移至 P11</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_token.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">深色巨数冷知识</td>
+<td align="left">100</td>
+<td align="left">35%</td>
+<td align="left">主55+强15</td>
+<td align="left">40%~100% 巨数锚点</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_embedding.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上释义+下三应用卡</td>
+<td align="left">120</td>
+<td align="left">22%</td>
+<td align="left">主45+辅30</td>
+<td align="left">三应用卡+基石条</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_models.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">主卡+四配角卡</td>
+<td align="left">130</td>
+<td align="left">22%</td>
+<td align="left">主45+辅30+强8</td>
+<td align="left">V4-Flash 领衔开源</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_frameworks.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">6 框架卡</td>
+<td align="left">120</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">LangChain 起步</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_api.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左平台清单+右价格锚点</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30+强8</td>
+<td align="left">DeepSeek $0.14 锚点</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_action.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左行动清单+右自测</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">三步清单+自测 3 题</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_qkv.slide</td>
+<td align="left">content</td>
+<td align="left">hero</td>
+<td align="left">深色收官+公式</td>
+<td align="left">100</td>
+<td align="left">35%</td>
+<td align="left">主55+强15</td>
+<td align="left">Q/K/V 三步+softmax 公式</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P1(封面)→P2(左右对比)→P3(2×5词卡)→P4(非对称双栏)→P5(深色巨数)→P6(上释下卡)→P7(主卡+配角)→P8(6卡)→P9(左清右锚)→P10(左行动右自测)→P11(深色收官) ✅</li>
+<li>非对称版式 ≥ 40% ✅</li>
+<li>对称版式 P3/P7/P8 三页，均非相邻 ✅</li>
+<li>Hero 3 页 = 27%，互不相邻 ✅</li>
+<li>连续 valley ≤5：P6-P10 五连 → P7 格局卡视觉加重，可接受 ✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC01%E8%AE%B2-AI%E8%AE%A4%E7%9F%A5%E4%B8%8E%E7%94%9F%E6%80%81%E5%85%A8%E6%99%AF/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/ppt-projects/AI从零开始-第00讲-开场与学习路线全景图/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+  <div class="article-entry" itemprop="articleBody">
+    
+    <h1 id="DESIGN-md-—-第-00-讲：开场与学习路线全景图（优化版）"><a href="#DESIGN-md-—-第-00-讲：开场与学习路线全景图（优化版）" class="headerlink" title="DESIGN.md — 第 00 讲：开场与学习路线全景图（优化版）"></a>DESIGN.md — 第 00 讲：开场与学习路线全景图（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
+<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
+<li>三区母版（内容页固定）：<ul>
+<li>A · 标题块：0–120px，页面主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
+<li>B · 内容区：120–660px（可用 540px）</li>
+<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 0 讲」+ 右侧页码 <code>NN / 11</code>，14px 灰 #5B6B7A</li>
+</ul>
+</li>
+<li>封面 / 章节过渡 / 收官页用深色渐变 <code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code>，省略 C 区或改用浅色页脚字。</li>
+</ul>
+<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">hex</th>
+<th align="left">面积</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">主色</td>
+<td align="left"><code>#16263F</code> 深海军蓝</td>
+<td align="left">≤60%</td>
+<td align="left">封面/深色块/标题</td>
+</tr>
+<tr>
+<td align="left">辅色</td>
+<td align="left"><code>#DCE7F5</code> 冰蓝</td>
+<td align="left">≤30%</td>
+<td align="left">卡片底/浅色块</td>
+</tr>
+<tr>
+<td align="left">强调色</td>
+<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
+<td align="left">≤10%</td>
+<td align="left">巨型数字/CTA/焦点</td>
+</tr>
+<tr>
+<td align="left">亮点青</td>
+<td align="left"><code>#22D3EE</code></td>
+<td align="left">≤8%</td>
+<td align="left">AI 亮点/装饰</td>
+</tr>
+<tr>
+<td align="left">中性</td>
+<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
+<td align="left">剩余</td>
+<td align="left">正文/次要/页面底</td>
+</tr>
+</tbody></table>
+<ul>
+<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面、章节过渡与收官。</li>
+<li>半透明：深色块内嵌 <code>rgba(255,255,255,0.06)</code> 卡、<code>rgba(220,231,245,0.15)</code> 边框；装饰圆 <code>opacity 0.12</code>。</li>
+<li>Hero 页（P1/P3/P11）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
+</ul>
+<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
+<thead>
+<tr>
+<th align="left">层级</th>
+<th align="left">字号</th>
+<th align="left">字重</th>
+<th align="left">行高</th>
+<th align="left">用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">封面主标题</td>
+<td align="left">52px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">仅封面</td>
+</tr>
+<tr>
+<td align="left">章节大字</td>
+<td align="left">44px</td>
+<td align="left">bold</td>
+<td align="left">1.2</td>
+<td align="left">章节过渡</td>
+</tr>
+<tr>
+<td align="left">巨型数据</td>
+<td align="left">68px</td>
+<td align="left">bold</td>
+<td align="left">1.0</td>
+<td align="left">锚点数字（P2）</td>
+</tr>
+<tr>
+<td align="left">页面主标题</td>
+<td align="left">34px</td>
+<td align="left">bold</td>
+<td align="left">1.3</td>
+<td align="left">A 区固定</td>
+</tr>
+<tr>
+<td align="left">卡片小标题</td>
+<td align="left">20px</td>
+<td align="left">bold</td>
+<td align="left">1.4</td>
+<td align="left">卡片头</td>
+</tr>
+<tr>
+<td align="left">正文</td>
+<td align="left">15-16px</td>
+<td align="left">regular</td>
+<td align="left">1.7</td>
+<td align="left">段落</td>
+</tr>
+<tr>
+<td align="left">脚注/页码</td>
+<td align="left">14px</td>
+<td align="left">regular</td>
+<td align="left">1.4</td>
+<td align="left">C 区</td>
+</tr>
+</tbody></table>
+<ul>
+<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
+<li>巨型数据必须 bold + 与正文不同字重（68px vs 15px）。</li>
+</ul>
+<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
+<li>常规页留白 ≤30%；封面/收官页 40%。</li>
+<li>卡片填充率 ≥85%，卡片正文 ≥80 字（高 ≥320px 卡）。</li>
+<li>卡片尾部元素用 <code>marginTop:&#39;auto&#39;</code> 锚定底部。</li>
+<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
+</ul>
+<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><ul>
+<li>本讲以「数字 + 卡片 + 图标 + 概念插画」为主视觉；术语墙、里程碑用 Box/Text/FAIcon 组合还原，学习路线加入叙事性主图。</li>
+<li>图标统一使用 FAIcon（fill 必填），同一卡片组内尺寸统一。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/learning_roadmap_stages.png</code></td>
+<td align="left">ImageGen；程序员与机器人导师沿四个逐级升高平台上行，平台以代码括号、对话气泡、本地服务器、完整应用图标表示四阶段，1536×1024</td>
+<td align="left">四阶段学习爬坡路线，无文字、无 Logo，人物与平台完整</td>
+<td align="left">P03 右栏主图</td>
+<td align="left">已核对内容与比例</td>
+</tr>
+</tbody></table>
+<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
+<thead>
+<tr>
+<th align="left">#</th>
+<th align="left">文件</th>
+<th align="left">类型</th>
+<th align="left">角色</th>
+<th align="left">版式</th>
+<th align="left">字数</th>
+<th align="left">留白%</th>
+<th align="left">色彩分配</th>
+<th align="left">关键约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">01</td>
+<td align="left">01_cover.slide</td>
+<td align="left">cover</td>
+<td align="left">hero</td>
+<td align="left">全幅渐变+骑线标题</td>
+<td align="left">30</td>
+<td align="left">40%</td>
+<td align="left">主60+辅20+强15</td>
+<td align="left">深色底+大标题+青强调</td>
+</tr>
+<tr>
+<td align="left">02</td>
+<td align="left">02_must_learn.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">顶部标题+三巨数+底部类比条</td>
+<td align="left">120</td>
+<td align="left">22%</td>
+<td align="left">主40+辅30+强10</td>
+<td align="left">92%/200万+/1亿+ 巨数锚点</td>
+</tr>
+<tr>
+<td align="left">03</td>
+<td align="left">03_roadmap.slide</td>
+<td align="left">section</td>
+<td align="left">hero</td>
+<td align="left">深色非对称双栏图文</td>
+<td align="left">100</td>
+<td align="left">25%</td>
+<td align="left">主55+辅20+强10</td>
+<td align="left">左四阶段路线+右爬坡概念插画</td>
+</tr>
+<tr>
+<td align="left">04</td>
+<td align="left">04_prerequisite.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">非对称双栏 45:55</td>
+<td align="left">140</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">左角色对比+右术语墙</td>
+</tr>
+<tr>
+<td align="left">05</td>
+<td align="left">05_entry.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">上三模型卡+下方能力条</td>
+<td align="left">130</td>
+<td align="left">22%</td>
+<td align="left">主45+辅30</td>
+<td align="left">三模型徽标+Token/框架</td>
+</tr>
+<tr>
+<td align="left">06</td>
+<td align="left">06_advanced.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">左标题+右三块</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">开源/部署/安全三块</td>
+</tr>
+<tr>
+<td align="left">07</td>
+<td align="left">07_expert.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">2×3 卡片</td>
+<td align="left">130</td>
+<td align="left">20%</td>
+<td align="left">主45+辅30</td>
+<td align="left">六能力卡，Embedding 起头</td>
+</tr>
+<tr>
+<td align="left">08</td>
+<td align="left">08_career.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三条路线递进+箭头</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30+强8</td>
+<td align="left">三角色递进箭头</td>
+</tr>
+<tr>
+<td align="left">09</td>
+<td align="left">09_method.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">三列方法论</td>
+<td align="left">120</td>
+<td align="left">25%</td>
+<td align="left">主45+辅30</td>
+<td align="left">比喻/实验/冷知识三步</td>
+</tr>
+<tr>
+<td align="left">10</td>
+<td align="left">10_nine_tricks.slide</td>
+<td align="left">content</td>
+<td align="left">supporting</td>
+<td align="left">3×3 九招</td>
+<td align="left">90</td>
+<td align="left">18%</td>
+<td align="left">主45+辅30</td>
+<td align="left">九格短句心法</td>
+</tr>
+<tr>
+<td align="left">11</td>
+<td align="left">11_series.slide</td>
+<td align="left">ending</td>
+<td align="left">hero</td>
+<td align="left">深色收官居中</td>
+<td align="left">90</td>
+<td align="left">38%</td>
+<td align="left">主60+强15</td>
+<td align="left">M1/M2/M3 里程碑</td>
+</tr>
+</tbody></table>
+<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
+<li>相邻页版式不重复：P1(封面)→P2(标题+巨数)→P3(深色过渡)→P4(非对称双栏)→P5(上卡下条)→P6(左文右块)→P7(2×3)→P8(路线递进)→P9(三列)→P10(3×3)→P11(收官) ✅</li>
+<li>非对称版式 ≥ 40% ✅</li>
+<li>对称版式 P3/P7/P10 三页，均非相邻 ✅</li>
+<li>Hero 3 页 = 27%，互不相邻 ✅</li>
+<li>连续 valley ≤4：P4-P10 七连 → 其中 P7(2×3)、P10(3×3) 视觉加重，可接受 ✅</li>
+</ul>
+<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC00%E8%AE%B2-%E5%BC%80%E5%9C%BA%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E5%85%A8%E6%99%AF%E5%9B%BE/DESIGN.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-finlearn/study/20" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -369,8 +2977,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/finlearn/study/00.html" target="_blank">
-      A股投资进阶课（00）——从看股票到看懂市场：课程介绍与学习地图
+	  <a class="article-title" href="/finlearn/study/20.html" target="_blank">
+      A股投资进阶课（第二章·第十篇）——货币条件、流动性与风险偏好
       
     </a>
   
@@ -380,8 +2988,8 @@
 
   
   
-<a href="/finlearn/study/00.html" class="archive-article-date">
-        <time datetime="2026-09-20T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+<a href="/finlearn/study/20.html" class="archive-article-date">
+        <time datetime="2026-11-17T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-11-17</time>
 </a>
 
   
@@ -394,15 +3002,19 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列说明</strong>：这是一套面向真实市场的研究课。默认你已经见过 K 线、PE、成交量这些词，但还没有把它们连成一套能反复使用的判断框架。</p>
-<p><strong>🎁 学完后的目标</strong>：面对一家 A 股公司，你能在 1～3 小时内完成第一轮研究：知道该看什么、哪些结论还缺证据、什么信息会推翻原来的判断。</p>
-<p><strong>⚠️ 重要提示</strong>：课程只讨论研究方法与风险管理，不构成任何证券投资建议。市场有风险，决策和损益都应由投资者自行承担。</p>
+<p><strong>系列难度说明</strong>：本篇是<strong>第二章·第十篇</strong>。不要求你懂货币政策操作；只要记住一句话——“流动性”说的是钱好不好拿、贵不贵，“风险偏好”说的是拿到钱的人敢不敢去买风险资产——就能顺着本篇把两件事拆开看。</p>
+<p><strong>核心收获</strong>：读完后，你会分清央行层、货币市场层、金融总量层、入市资金层和情绪层五个层次的流动性，理解为什么同样的资金环境下股市可以大涨也可以冷清，并能用“股权风险溢价”和一张资金情绪仪表盘，给当前市场的松紧与冷热做一次可复核的记录。</p>
+<p><strong>重要提示</strong>：本文只用于投资者教育，不构成任何证券投资建议。文中讨论的是数据口径与传导机制，不对货币政策作评价，也不预测政策或市场走向；所列数据来自官方公开发布，可能随后续修订而变化，示例数字除注明来源外均为假设。</p>
 </blockquote>
-<p>你可能见过这种场面：一家公司利润增长，股价却跌了；一只低 PE 股票看着便宜，一年过去还在原地；某个行业突然走强，新闻里全是利好，追进去却赶上高开低走。</p>
-<p>问题往往不在于少学了一个指标，而在于只看到了股票，没有看到它身后的市场、行业和预期。</p>
-<p>这套课不打算教你用某个信号预测明天涨还是跌。它更关心另一件事：<strong>市场为什么愿意用现在的价格，给一家公司的未来定价？</strong></p>
+<p>很多人会这样理解行情：钱多了，股票就涨；钱紧了，股票就跌。</p>
+<p>这句话有一半是对的。</p>
+<p>资金环境确实会影响资产价格。可你只要多看几轮行情，就会发现它不够用。有些阶段，市场利率很低，银行间资金也宽松，股市却长期没人理；也有些阶段，资金面并不算特别松，成交额却一路放大，热点轮番上涨。</p>
+<p>问题出在哪？</p>
+<p>出在“钱多”被当成了一个单一变量。事实上，至少有两件事在同时发生：一件是<strong>钱的供给</strong>，也就是资金的价格和可得性；另一件是<strong>钱的意愿</strong>，也就是持有人愿意把钱放到多大的风险里去。</p>
+<p>前者我们叫它货币条件与流动性，后者叫风险偏好。两者有关联，却不是同一回事。</p>
+<p>读懂这个区别，你会少掉很多“为什么宽松了还不涨”的困惑。</p>
     
-    <a class="article-more-a" href="/finlearn/study/00.html#more">more >></a>
+    <a class="article-more-a" href="/finlearn/study/20.html#more">more >></a>
     
     
     
@@ -434,7 +3046,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">股票研究</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">宏观经济</a>
         		</li>
       		
 		</ul>
@@ -444,7 +3056,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/finlearn/study/00.html">展开全文 >></a>
+      <a class="article-more-a" href="/finlearn/study/20.html">展开全文 >></a>
     </p>
     
 
@@ -479,7 +3091,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/aisdlc/07" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-finlearn/study/19" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -487,8 +3099,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/aisdlc/07.html" target="_blank">
-      AI Native 研发流程（07）—— 生产闭环：线上数据怎么反馈回研发流程
+	  <a class="article-title" href="/finlearn/study/19.html" target="_blank">
+      A股投资进阶课（第二章·第九篇）——财政变量如何进入行业与公司
       
     </a>
   
@@ -498,8 +3110,8 @@
 
   
   
-<a href="/ailearn/aisdlc/07.html" class="archive-article-date">
-        <time datetime="2026-09-18T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-18</time>
+<a href="/finlearn/study/19.html" class="archive-article-date">
+        <time datetime="2026-11-14T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-11-14</time>
 </a>
 
   
@@ -512,18 +3124,19 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>企业实践篇</strong>，适合已经接触 CI/CD 和监控、想把 Agent 接进生产反馈流程的读者。不要求有 SRE 背景。<br><strong>🎁 核心收获</strong>：读完本篇你将知道 Dashboard 为什么不等于反馈闭环，理解 Control Band、SRE Agent 和 Production Evidence 的分工，并能设计一条从线上异常回到新 <code>intent.md</code> 的安全路径。</p>
+<p><strong>系列难度说明</strong>：本篇是<strong>第二章·第九篇</strong>。不需要懂预算编制；只要能分清“钱从哪里来、花到哪里去、怎样变成企业收入或利润”，就能把财政数据从宏观新闻变成可以核对的研究线索。</p>
+<p><strong>核心收获</strong>：读完后，你会理解财政收支、税费和政府补助的基本口径，掌握财政变量进入行业与公司的五条路径（订单、回款、税费、补助、融资），也能用“来源—项目—订单—确认—现金”五步检查一家公司的财政相关收入是否可靠。</p>
+<p><strong>重要提示</strong>：本文只用于投资者教育，不构成任何证券投资建议。文章讲的是财政变量的数据口径与传导机制，不对任何具体政策作评价；文中数据来自官方公开发布，仅用于说明研究方法，可能随后续修订而变化。</p>
 </blockquote>
-<p>登录失败限制终于发布了。</p>
-<p>Canary 跑了半小时，错误率正常，登录 P95 也没变。Release Manager 点下全量发布，大家松了口气。</p>
-<p>一个小时后，OAuth 成功率开始缓慢下降。不是突然归零，只是从 98.7% 掉到 97.9%，接着又滑到 97.2%。Dashboard 上确实有这条线，可没人一直盯着。</p>
-<p>第 05 篇的测试和 Eval 都过了，第 06 篇的审批也没少。问题还是进了生产。</p>
-<p>这并不说明前面的验证白做了。测试环境只能证明我们预先想到的事，生产环境还会回答另一类问题：</p>
-<blockquote>
-<p><strong>真实用户、真实流量和真实依赖一起出现时，它到底工作得怎么样？</strong></p>
-</blockquote>
+<p>打开财经新闻，你常常会看到这样一类标题：某类项目资金到位，某项税费安排调整，某类补贴继续实施。</p>
+<p>接下来，评论区往往会出现一份“受益行业清单”。</p>
+<p>可是，清单上的公司真的会多赚钱吗？</p>
+<p>这里面至少隔着四道门。</p>
+<p>第一道，钱到的是预算、还是真正开工的项目？第二道，项目会不会变成企业的订单，订单落在哪家公司？第三道，收入什么时候在财务报表里确认？第四道，确认之后，现金什么时候回来，利润有多少是真的可以持续的？</p>
+<p>财政变量不是“利好”或“利空”这样两个词。它更像一条水管，从公共资金出发，要经过很多阀门，才能流到企业的利润表和现金流量表。</p>
+<p>读懂这条水管，比记住一份名单有用得多。</p>
     
-    <a class="article-more-a" href="/ailearn/aisdlc/07.html#more">more >></a>
+    <a class="article-more-a" href="/finlearn/study/19.html#more">more >></a>
     
     
     
@@ -543,19 +3156,19 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
         			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">金融学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">A股投资</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">宏观经济</a>
         		</li>
       		
 		</ul>
@@ -565,7 +3178,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/07.html">展开全文 >></a>
+      <a class="article-more-a" href="/finlearn/study/19.html">展开全文 >></a>
     </p>
     
 
@@ -600,7 +3213,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/aisdlc/06" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ainews/20261113" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -608,8 +3221,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/aisdlc/06.html" target="_blank">
-      AI Native 研发流程（06）—— 治理与边界：Agent 能做什么，不能做什么
+	  <a class="article-title" href="/ainews/20261113.html" target="_blank">
+      百度提出“智能组织”：为什么员工用了 AI，公司却没变高效？
       
     </a>
   
@@ -619,8 +3232,8 @@
 
   
   
-<a href="/ailearn/aisdlc/06.html" class="archive-article-date">
-        <time datetime="2026-09-15T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-15</time>
+<a href="/ainews/20261113.html" class="archive-article-date">
+        <time datetime="2026-11-13T10:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-11-13</time>
 </a>
 
   
@@ -633,18 +3246,16 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>企业实践篇</strong>，适合已经让 Agent 参与研发、开始担心权限和责任边界的读者。不需要安全或 IAM 背景。<br><strong>🎁 核心收获</strong>：读完本篇你将理解为什么 Agent 不能直接继承人的权限，知道如何用 <code>Allow / Ask / Block</code> 设计分级门禁，并能为团队画出第一版 Agent 权限矩阵。</p>
+<p><strong>文章定位</strong>：一篇连接组织设计与项目试点的实践分析。重点是把个人提效转化为可验收的业务结果，不展开各类 Agent 框架和平台模块的完整实现。<br><strong>预期收获</strong>：理解智能组织需要改变哪些工作机制，并据此交付一份试点方案：说明任务边界、人机责任、运行方式、异常处理和验收口径。</p>
 </blockquote>
-<p>上一篇，我们终于拿到了完整 Evidence：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Spec 满足</span><br><span class="line">测试通过</span><br><span class="line">OAuth 没有被误伤</span><br><span class="line">安全扫描通过</span><br><span class="line">没有越界修改</span><br></pre></td></tr></table></figure>
-
-<p>接下来是不是该让 Agent 自己合并、自己发布？</p>
-<p>先别急。</p>
-<p>测试通过，只能说明这次任务做对了。它没有回答另一个问题：<strong>Agent 凭什么有权做下一步？</strong></p>
-<p>如果 Agent 用的是你的管理员 Token，那么审计记录里只会显示“邱柏宏部署了生产环境”。至于到底是你点的、Agent 点的，还是一段藏在网页里的提示词骗它点的，系统根本分不出来。</p>
-<p>这就是治理要解决的问题。</p>
+<p>设想一家企业已经给员工配上了 AI 工具。</p>
+<p>客服更快写出回复，研发更快生成代码，销售也能及时整理客户资料。但客户提出的售后问题，仍然在五个部门之间流转，三天后才得到解决。</p>
+<p>每个人处理自己的工作更快了，客户的等待却没有缩短。</p>
+<p>2026 年 11 月 12 日，李彦宏与杨元庆在百度世界大会上的对谈，触及了这个问题。相关报道转述了百度的实践教训：员工使用 AI 的热情高，并不意味着组织效率一定提高。[1]</p>
+<p>企业真正需要回答的是：<strong>AI 改善了哪些局部操作，又有哪些交接、判断和责任机制，仍在阻碍最终交付？</strong></p>
+<p>下面从这一差距出发，辨清组织概念，再沿着一条售后任务分析所需能力，最后说明怎样开展试点、判断结果。售后流程和成本数字均为参考设计或假设算例，不是百度、联想的实际项目。</p>
     
-    <a class="article-more-a" href="/ailearn/aisdlc/06.html#more">more >></a>
+    <a class="article-more-a" href="/ainews/20261113.html#more">more >></a>
     
     
     
@@ -660,10 +3271,6 @@
 		<ul class="article-tag-list">
 			 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
         			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
         		</li>
       		 
@@ -672,11 +3279,15 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI资讯</a>
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">智能组织</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">组织变革</a>
         		</li>
       		
 		</ul>
@@ -686,1127 +3297,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/06.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/aisdlc/05" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/aisdlc/05.html" target="_blank">
-      AI Native 研发流程（05）—— 持续验证：从 Test 到 Eval 到 Evidence
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/aisdlc/05.html" class="archive-article-date">
-        <time datetime="2026-09-12T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-12</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>核心实践篇</strong>，适合已经会写测试、但想弄清楚“怎么证明 Agent 没有做错事”的读者。不需要 Eval 平台经验。<br><strong>🎁 核心收获</strong>：读完本篇你将能够区分 Test、Eval 和 Evidence，设计一套针对 Agent 变更的验证矩阵，并知道怎样把分散的测试结果变成可追溯的发布依据。</p>
-</blockquote>
-<p>Agent 做完了登录失败限制。</p>
-<p>128 个测试全部通过，CI 绿得很漂亮，PR 也挑不出明显问题。</p>
-<p>到了测试环境，麻烦才露出来：密码连续输错 5 次后，OAuth 登录居然也被锁了。</p>
-<p>看着意外，其实很常见。现有测试只证明了“新功能能工作”，没人检查它有没有碰坏原本不该动的东西。</p>
-<p>上一篇聊的是怎么让 Agent 把活干完。现在得多问一句：</p>
-<blockquote>
-<p><strong>它真的做对了吗？拿什么证明？</strong></p>
-</blockquote>
-    
-    <a class="article-more-a" href="/ailearn/aisdlc/05.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/05.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/aisdlc/04" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/aisdlc/04.html" target="_blank">
-      AI Native 研发流程（04）—— Agent 运行时：一个任务怎么被 Agent 完整执行
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/aisdlc/04.html" class="archive-article-date">
-        <time datetime="2026-09-10T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-10</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>核心实践篇</strong>，适合已经能让 Agent 改几个文件、但还没把握让它独立跑完一个工程任务的读者。用过 Claude Code / Cursor / Codex 会更有体感。<br><strong>🎁 核心收获</strong>：读完本篇你将理解 Harness 不是另一套 Prompt，而是 Agent 的工作现场；知道一个 Task 怎么在运行时里被执行完，以及什么时候该拆多 Agent、什么时候不该拆。</p>
-</blockquote>
-<p>Task 写清楚了，上下文也装好了。Agent 很快改完 <code>AuthService.ts</code>，乍看没什么问题。</p>
-<p>然后，就没有然后了。测试没跑，PR 没提，OAuth 回归也得你自己记着。真跑出错误，它还会停在原地，等你再催一句。</p>
-<p>问题不在写代码，而在它只能写到这里。后面的活，没有一个能接着跑下去的现场。</p>
-<p>OpenAI 把这个现场叫做 <strong>Harness</strong>。说白了，就是把工具、反馈和边界都接好，让 Agent 不只会交一段代码，而是能把任务做完。</p>
-    
-    <a class="article-more-a" href="/ailearn/aisdlc/04.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/04.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/aisdlc/03" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/aisdlc/03.html" target="_blank">
-      AI Native 研发流程（03）—— 上下文工程：让 Agent 真正理解你的代码库
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/aisdlc/03.html" class="archive-article-date">
-        <time datetime="2026-09-07T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-07</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>核心实践篇</strong>，适合已经在用 AI 写代码、想搞清楚”Agent 为什么总改错地方”的读者。有大型仓库经验会更有体感，但不是必须。<br><strong>🎁 核心收获</strong>：读完本篇你将理解 Context Engineering 和 RAG 的本质差别，知道 Code Graph 解决了什么、解决不了什么，以及怎么从一份短地图文件开始，把 Agent 的找代码成本压下来。</p>
-</blockquote>
-<p>你对 Agent 说：“加一个微信扫码登录。”</p>
-<p>需求只有一句话，Agent 接下来却很忙。它先 <code>grep login</code>，读完 <code>auth.ts</code> 又去搜 <code>user.service.ts</code>。兜了几十轮，才勉强摸清认证体系，真正写代码反而没花多少时间。</p>
-<p>小仓库里，这点浪费不算什么。代码涨到 100 万行，情况就变了：Token 大把花在找路上，还不一定找对。</p>
-<p>上一篇已经把 Task 写清楚了。可 Agent 进了仓库，连该改哪里都拿不准，Plan 写得再漂亮也落不了地。</p>
-    
-    <a class="article-more-a" href="/ailearn/aisdlc/03.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/03.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/aisdlc/02" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/aisdlc/02.html" target="_blank">
-      AI Native 研发流程（02）—— 产物链路：从 Intent 到 Evidence
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/aisdlc/02.html" class="archive-article-date">
-        <time datetime="2026-09-05T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-05</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>核心概念篇</strong>，适合想深入理解 AI Native 研发流程设计的读者。有研发经验会更容易理解，但不是必须。<br><strong>🎁 核心收获</strong>：读完本篇你将能够理解六种核心产物的设计原则，知道为什么 Intent ≠ Solution、Spec ≠ Plan、Test ≠ Eval，以及怎么设计一条真正可追踪的产物链路。</p>
-</blockquote>
-<p>有一次我在 review 一个 AI 生成的 PR，发现代码改动看起来没问题，测试也全过了，但总觉得哪里不对。</p>
-<p>翻了半天，才发现问题所在：Agent 改了不该改的地方。它把一个 OAuth 相关的逻辑也顺手”优化”了，而这个改动根本不在需求范围内。</p>
-<p>测试通过了，但任务没做对。</p>
-<p>这就是 AI Native 研发里一个很真实的问题：<strong>代码正确 ≠ 任务正确</strong>。传统的测试体系回答的是”代码有没有跑通”，但没法回答”Agent 有没有做对事情”。</p>
-<p>解决这个问题，需要一套新的产物体系。</p>
-    
-    <a class="article-more-a" href="/ailearn/aisdlc/02.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/02.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ainews/20260903" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="🏢-中小企业-AI-日报-——-工信部启动-AI-服务商培育专项行动，智谱开源-GLM-5-3-Flash"><a href="#🏢-中小企业-AI-日报-——-工信部启动-AI-服务商培育专项行动，智谱开源-GLM-5-3-Flash" class="headerlink" title="🏢 中小企业 AI 日报 —— 工信部启动 AI 服务商培育专项行动，智谱开源 GLM-5.3-Flash"></a>🏢 中小企业 AI 日报 —— 工信部启动 AI 服务商培育专项行动，智谱开源 GLM-5.3-Flash</h1><p>📅 2026.09.03 ｜ 中小企业 AI 日报</p>
-<blockquote>
-<p><strong>每天 5 分钟，看懂和你有关的 AI。不追热点，只讲 AI 怎么真正落到你的生意里。</strong></p>
-</blockquote>
-<hr>
-<h2 id="🔥-今日最值得关注"><a href="#🔥-今日最值得关注" class="headerlink" title="🔥 今日最值得关注"></a>🔥 今日最值得关注</h2><h3 id="01｜工信部启动「AI-应用服务商培育专项行动」，给中小企业找-AI-帮手兜底"><a href="#01｜工信部启动「AI-应用服务商培育专项行动」，给中小企业找-AI-帮手兜底" class="headerlink" title="01｜工信部启动「AI 应用服务商培育专项行动」，给中小企业找 AI 帮手兜底"></a>01｜工信部启动「AI 应用服务商培育专项行动」，给中小企业找 AI 帮手兜底</h3><p><strong>发生了什么？</strong><br>8/31 工信部办公厅印发《人工智能应用服务商培育专项行动》通知：到 <strong>2026 年底</strong>，全国服务商资源池里服务商突破 <strong>2000 家</strong>；到 <strong>2027 年底</strong>不少于 <strong>3000 家</strong>。通知里有一句话最关键——<strong>「加大大模型、智能体、Token 等服务采购力度」</strong>，意味着 AI 服务的采购，第一次被国家当成一件”要专门扶持服务商来供应”的事。</p>
-<p><strong>为什么对中小企业重要？</strong></p>
-<blockquote>
-<p>中小企业”不会用、用不起”AI 的根子，往往不是缺模型，而是<strong>缺一个能听懂你业务、帮你把 AI 落到具体环节的人</strong>。专项行动要培育的就是这批”AI 应用服务商”——相当于国家出面，把”帮我落地 AI”这个活儿从黑箱变成有名单、有梯队、有考核的供给。</p>
-</blockquote>
-<p><strong>企业能怎么用？</strong></p>
-<ul>
-<li>场景 1：先搞清楚本地/本省的服务商资源池入口在哪，别等需求来了再临时找”代运营”</li>
-<li>场景 2：把”首购首用 + 风险补偿”这类关键词记下来，选服务商时问对方是否在培育名单里（有兜底的优先谈）</li>
-<li>场景 3：小企业自己上云难，可以借服务商”打包落地”——但合同里要写清”交付标准 + 数据归属 + 二次开发权”三件事</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆（先跟进政策，不用立刻花钱）　<strong>预计成本：</strong> ¥0（信息跟进阶段）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
-<blockquote>
-<p>⚠️ <strong>一个提醒</strong>：专项行动是”培育服务商”，不是直接给你发钱。真正的钱在配套政策里（算力券、Token 贷、数转券），所以别只看这个通知，要盯它带出的地方配套窗口。</p>
-</blockquote>
-<hr>
-<h2 id="🧠-AI-大模型"><a href="#🧠-AI-大模型" class="headerlink" title="🧠 AI 大模型"></a>🧠 AI 大模型</h2><h3 id="02｜智谱开源-GLM-5-3-Flash：原生多模态，调用价约为-GLM-5-3-的十分之一"><a href="#02｜智谱开源-GLM-5-3-Flash：原生多模态，调用价约为-GLM-5-3-的十分之一" class="headerlink" title="02｜智谱开源 GLM-5.3-Flash：原生多模态，调用价约为 GLM-5.3 的十分之一"></a>02｜智谱开源 GLM-5.3-Flash：原生多模态，调用价约为 GLM-5.3 的十分之一</h3><p><strong>发生了什么？</strong><br>智谱开源 GLM-5.3-Flash（MIT 协议，可商用、可改、可再分发），总参 320B、每 token 激活仅 18B，是 GLM-5 系列第一款<strong>原生多模态</strong>模型（文字/图片/视频/文档/界面图都能读）。此前它以匿名身份「Ox Alpha」走红，8/26 揭晓身份并开源权重。关键数字：<strong>单任务成本降到约 0.045 美元，调用价格约为 GLM-5.3 的十分之一</strong>。</p>
-<p><strong>为什么值得关注？</strong></p>
-<blockquote>
-<p>这是国产开源模型”降本”的又一步——<strong>大模型竞争正从”比谁参数大”转向”比谁单位算力更聪明”</strong>。对中小企业最实际的一点：原生多模态 + 便宜，意味着”让 AI 读你的截图、报表、界面”这个能力，开始进入可负担区间。</p>
-</blockquote>
-<p><strong>适合：</strong></p>
-<ul>
-<li>☑ 想做”AI 看图干活”（读报表、读界面、读工单）的团队</li>
-<li>☑ 想私有化部署、省 token 成本的</li>
-<li>☐ 纯文本问答、不想折腾部署的（走 API 就够，别自建）</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐⭐⭐☆（320B 参数，自建门槛高，走 API 则简单）　<strong>预计成本：</strong> ¥0 开源（自建部署成本另算，或按 API 用量计费）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆</p>
-<blockquote>
-<p>📌 <strong>坑要讲清</strong>：320B 总参意味着<strong>本地部署基本没戏</strong>（FP8 约 306GB，得数据中心级显卡），个人/小企业别想自己跑，老老实实走 API。它便宜，是指”调用便宜”，不是”部署便宜”。</p>
-</blockquote>
-<hr>
-<h2 id="💻-AI-编程"><a href="#💻-AI-编程" class="headerlink" title="💻 AI 编程"></a>💻 AI 编程</h2><h3 id="03｜阿里把-Qoder-从”编程工具”重做成”智能体工作台”，AI-编程开始外溢给非程序员"><a href="#03｜阿里把-Qoder-从”编程工具”重做成”智能体工作台”，AI-编程开始外溢给非程序员" class="headerlink" title="03｜阿里把 Qoder 从”编程工具”重做成”智能体工作台”，AI 编程开始外溢给非程序员"></a>03｜阿里把 Qoder 从”编程工具”重做成”智能体工作台”，AI 编程开始外溢给非程序员</h3><p><strong>发生了什么？</strong><br>8/27 阿里发布全新 Qoder，不再只是程序员用的 IDE，而是<strong>面向所有人的智能体工作台</strong>。核心变化：从”AI 帮你写代码片段”升级到”你用自然语言说目标，AI 自己规划、调用工具、改文件、跑测试、验证结果，最后你只验收”。它内置 Qwen3.8-Max，提供”编程模式 + 通用模式”双入口，通用模式让产品、运营、数据分析师<strong>不碰一行代码</strong>也能让 AI 做原型、管数据、排查问题。</p>
-<p><strong>为什么对中小企业意味着什么？</strong></p>
-<blockquote>
-<p>这是”AI 编程能力外溢”的信号：以前写代码是程序员的专利，现在<strong>没有技术团队的中小企业，也可能靠 AI 自己搭个小工具、小流程、小报表</strong>。小公司”养不起程序员”的困境，第一次有了一条绕过去的路径。</p>
-</blockquote>
-<p><strong>怎么用 / 有什么坑：</strong></p>
-<ul>
-<li>☑ 适合：内部小工具、报表自动化、数据清洗这类”小而明确”的需求</li>
-<li>⚠️ 坑：AI 生成的东西<strong>不等于能上生产</strong>，安全（分级权限 + 工具白名单）默认要开，敏感操作别关掉”询问批准”</li>
-<li>⚠️ 坑：通用模式省了程序员，但<strong>质量责任转到你头上</strong>——AI 交付的结果，最终验收拍板的是人</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆（有明确小需求就能试）　<strong>预计成本：</strong> ¥0～百元/月（免费试用 + 信用点计费）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
-<hr>
-<h2 id="📋-AI-办公"><a href="#📋-AI-办公" class="headerlink" title="📋 AI 办公"></a>📋 AI 办公</h2><h3 id="04｜腾讯-WorkBuddy-开放平台上线，Agent-开始”打包进硬件”，办公场景再变厚"><a href="#04｜腾讯-WorkBuddy-开放平台上线，Agent-开始”打包进硬件”，办公场景再变厚" class="headerlink" title="04｜腾讯 WorkBuddy 开放平台上线，Agent 开始”打包进硬件”，办公场景再变厚"></a>04｜腾讯 WorkBuddy 开放平台上线，Agent 开始”打包进硬件”，办公场景再变厚</h3><p><strong>发生了什么？</strong><br>腾讯 WorkBuddy 开放平台正式上线，面向硬件、应用与开发者开放底层 Agent 能力，首发 9 款联名硬件，覆盖金融、法律、医疗等 20 多个领域；同批还有 Plaud 牵手 WorkBuddy（录音转写后直接生成 PPT/报告）、公益 Buddy（15 个智能体覆盖 42 条公益场景）。</p>
-<p><strong>对企业意味着什么？</strong></p>
-<blockquote>
-<p>信号很明确：<strong>“办公 AI”正在从”一个软件窗口”变成”散落在你身边的一堆设备/场景”</strong>。对中小企业，最实的一层是——以前要自己搭的工作流（开会录音→纪要→方案），现在有现成的”硬件 + Agent”组合能开箱即用。</p>
-</blockquote>
-<p><strong>怎么用：</strong></p>
-<ul>
-<li>场景 1：高频开会的团队，优先试”录音转写→直接出 PPT/报告”这条链路，省的是整理时间</li>
-<li>场景 2：别被”9 款硬件”带节奏，先想清楚自己<strong>哪个环节最耗人</strong>，再找对应 Agent，而不是追新硬件</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥0～199/月（按企业版定价起步）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆</p>
-<hr>
-<h2 id="🏭-AI-业务落地（真实案例）"><a href="#🏭-AI-业务落地（真实案例）" class="headerlink" title="🏭 AI 业务落地（真实案例）"></a>🏭 AI 业务落地（真实案例）</h2><h3 id="05｜武汉”繁星计划”：免费试用-6-个月-按效付费，300-款产品给中小企业”试错不心疼”"><a href="#05｜武汉”繁星计划”：免费试用-6-个月-按效付费，300-款产品给中小企业”试错不心疼”" class="headerlink" title="05｜武汉”繁星计划”：免费试用 6 个月 + 按效付费，300 款产品给中小企业”试错不心疼”"></a>05｜武汉”繁星计划”：免费试用 6 个月 + 按效付费，300 款产品给中小企业”试错不心疼”</h3><p><strong>发生了什么？</strong><br>武汉经信局启动中小企业数智化转型”繁星计划”，依托”汉企通”平台汇聚 300 余款”小快轻准”数字化产品，其中 <strong>100 余款支持”免费试用 6 个月 + 按效付费”</strong>，一键申领可上门免费部署；配套数智技术员”陪跑”、最高 40 万元改造补贴、”数智贷”金融支持，目标三年推动 10000 家企业用上 AI。</p>
-<p><strong>为什么这是真实案例（有名字有数字）：</strong></p>
-<blockquote>
-<p>这是一份”先把门槛拆掉”的一手政策账——<strong>免费试用 6 个月，等于让企业用零成本验证”这东西对我到底有没有用”</strong>，再决定付费。对比很多地方”先买券再用”的模式，武汉这套直接解决了”不敢转”的第一道坎。武汉上半年 AI 产业规模 858 亿、中小企业超 136 万家，是有底子的实打实动作。</p>
-</blockquote>
-<p><strong>怎么用：</strong></p>
-<ul>
-<li>场景 1：本地企业直接上”汉企通”看 300 款产品清单，挑一个<strong>最痛的环节</strong>申领免费试用</li>
-<li>场景 2：外地企业把这套”免费试用 + 按效付费 + 陪跑”当模板，去问本地经信局有没有同类政策</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐☆☆☆☆（申领即可）　<strong>预计成本：</strong> ¥0（试用期）　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（有资格就上，白嫖验证）</p>
-<hr>
-<h2 id="💰-今日-AI-成本"><a href="#💰-今日-AI-成本" class="headerlink" title="💰 今日 AI 成本"></a>💰 今日 AI 成本</h2><h3 id="06｜一边”Token-贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜"><a href="#06｜一边”Token-贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜" class="headerlink" title="06｜一边”Token 贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜"></a>06｜一边”Token 贷”让银行看算力放贷，一边”词元通缩”让大模型越来越便宜</h3><p><strong>发生了什么？</strong><br>两件事同时发生：① 农业银行、中国银行、江苏银行等推出”Token 贷””算力词元贷”，把企业的 <strong>Token 消耗量、算力合约</strong>纳入授信指标（广东专项 Token 贷单户最高 3000 万、已落地超 2800 万）；② 9/2 Silicon Data 的 LLM Token 支出指数跌到 <strong>97 美分/百万 token</strong>，为推出以来最低，较今夏高点腰斩。</p>
-<p><strong>为什么重要？</strong></p>
-<blockquote>
-<p>这是一个清晰的信号：<strong>“算力/Token”正在变成一种可抵押、可授信的资产</strong>。以前中小企业缺的是”买不起算力”，现在银行开始认”你用了多少 Token”来给你贷款。同时模型本身在降价（DeepSeek V4-Pro API 调到原价四分之一、智谱 Flash 降到十分之一），两头一起把 AI 的门槛往下压。</p>
-</blockquote>
-<p><strong>怎么用 / 有什么坑：</strong></p>
-<ul>
-<li>☑ 用得多、账期长的企业，去问银行有没有”Token 贷/算力贷”产品，算力账单可能变成授信筹码</li>
-<li>⚠️ 坑：<strong>便宜 ≠ 不超支</strong>。模型降价，但”没人管的使用量”会让账单翻倍——务必设用量上限，别被”降 45%”的标题带节奏</li>
-<li>⚠️ 坑：Token 贷<strong>缺统一可审计的存证标准</strong>，动态风控还不成熟，谈的时候问清授信口径</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥0（先了解）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
-<hr>
-<h2 id="📣-AI-营销与销售"><a href="#📣-AI-营销与销售" class="headerlink" title="📣 AI 营销与销售"></a>📣 AI 营销与销售</h2><h3 id="07｜探迹-Futern”数字外贸员”：3-个月询盘量抵过去-3-年，开发信回复率涨十倍"><a href="#07｜探迹-Futern”数字外贸员”：3-个月询盘量抵过去-3-年，开发信回复率涨十倍" class="headerlink" title="07｜探迹 Futern”数字外贸员”：3 个月询盘量抵过去 3 年，开发信回复率涨十倍"></a>07｜探迹 Futern”数字外贸员”：3 个月询盘量抵过去 3 年，开发信回复率涨十倍</h3><p><strong>发生了什么？</strong><br>广州探迹科技推出 Futern 全球销售智能体，帮企业做 7×24 小时多语言自动获客。真实案例：广州今泰科技（金属材料涂层）过去群发 8 万封开发信石沉大海，改用 Futern 后<strong>3 个月询盘客户量相当于过去 3 年总量，邮件回复率提升至少十倍，获客成本大幅下降</strong>，还意外发现产品能打进西餐具行业的新市场。</p>
-<p><strong>为什么值得抄？</strong></p>
-<blockquote>
-<p>这是”获客漏斗最前端”的一笔账——<strong>外贸获客最大的浪费，是把人力砸在”搜客户、编邮件”这些注定低回复的重复动作上</strong>。Futern 的价值不在”AI 会写邮件”，而在”AI 把广撒网变成精准触达 + 自动跟进”，让人只盯”有回应的客户”。</p>
-</blockquote>
-<p><strong>怎么用：</strong></p>
-<ul>
-<li>场景 1：外贸/跨境企业，先梳理自己”客户名单从哪来、第一封邮件怎么写”，再看智能体能不能补这块</li>
-<li>场景 2：别迷信”十倍回复率”这个绝对值（起点低所以倍数高），看的是<strong>询盘成本下降</strong>这个相对值</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> ¥数千/月（按智能体服务计费）　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
-<hr>
-<h2 id="🔐-AI-安全（责任边界）"><a href="#🔐-AI-安全（责任边界）" class="headerlink" title="🔐 AI 安全（责任边界）"></a>🔐 AI 安全（责任边界）</h2><h3 id="08｜前谷歌工程师偷-2000-页-AI-机密被判刑，AI-时代”员工上传数据”成了新雷区"><a href="#08｜前谷歌工程师偷-2000-页-AI-机密被判刑，AI-时代”员工上传数据”成了新雷区" class="headerlink" title="08｜前谷歌工程师偷 2000 页 AI 机密被判刑，AI 时代”员工上传数据”成了新雷区"></a>08｜前谷歌工程师偷 2000 页 AI 机密被判刑，AI 时代”员工上传数据”成了新雷区</h3><p><strong>发生了什么？</strong><br>9/2 美国法院判处前 Google 软件工程师丁林伟 12 个月监禁（首例 AI 经济间谍案）：他把超过 2000 页 AI 芯片商业秘密（TPU 架构、GPU 服务器、AI 超级计算机软件）截图转成 PDF，上传到个人云账户，同时秘密为两家中国 AI 企业工作。同期的苹果诉 OpenAI 案里，前苹果工程师也被指控用机密电路图训练 AI 模型。</p>
-<p><strong>为什么中小企业也要警惕？</strong></p>
-<blockquote>
-<p>大厂在打”AI 机密保卫战”，但<strong>同样的风险会下沉到中小企业</strong>——你公司里的 AI 工具，可能正在把员工的对话、上传的文档变成”外部训练数据”。两条红线要刻进脑子：① 机密/客户数据<strong>能不能进 AI</strong>（很多免费工具默认会留存用于训练）；② 离职员工<strong>带走了什么</strong>（截图、PDF、云盘）。</p>
-</blockquote>
-<p><strong>怎么守：</strong></p>
-<ul>
-<li>场景 1：给员工一条明文规矩——<strong>客户数据、报价、代码、合同，不传免费的公开 AI 工具</strong></li>
-<li>场景 2：用企业版/私有部署，关掉”用于训练”的开关，开审计日志</li>
-<li>场景 3：离职交接时，把云盘、个人账户的同步权限作为标准动作回收</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐☆☆☆☆　<strong>预计成本：</strong> ¥0（改制度，不花钱）　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（今天就能改）</p>
-<hr>
-<h2 id="🛠️-AI-业务落地（方法论）"><a href="#🛠️-AI-业务落地（方法论）" class="headerlink" title="🛠️ AI 业务落地（方法论）"></a>🛠️ AI 业务落地（方法论）</h2><h3 id="09｜从”谁发钱”到”谁兜底”：中小企业上-AI，先解决”试错成本”而不是”采购成本”"><a href="#09｜从”谁发钱”到”谁兜底”：中小企业上-AI，先解决”试错成本”而不是”采购成本”" class="headerlink" title="09｜从”谁发钱”到”谁兜底”：中小企业上 AI，先解决”试错成本”而不是”采购成本”"></a>09｜从”谁发钱”到”谁兜底”：中小企业上 AI，先解决”试错成本”而不是”采购成本”</h3><p><strong>发生了什么？</strong><br>把今天的几条串起来看，会发现一个清晰的转向：工信部培育服务商（给你找帮手）、武汉繁星计划”免费试用 6 个月 + 按效付费”（试错零成本）、多家银行”Token 贷”（算力也能贷款）、模型集体降价（门槛下移）——<strong>所有动作都指向同一个词：降低中小企业的 AI 试错成本</strong>。</p>
-<p><strong>能照做的三条纪律：</strong></p>
-<ol>
-<li><strong>先”试”再”买”，把付费决策推到验证之后。</strong> 武汉的”免费试用 6 个月 + 按效付费”是标准姿势——凡是上来就要年费、要定制费的，先问”能不能按效果付费”。</li>
-<li><strong>盯”兜底”，不盯”发钱”。</strong> 算力券是降成本，风险补偿/首购首用才是消顾虑。选服务商时，问对方”试错失败谁兜底”，比问”能打几折”更值钱。</li>
-<li><strong>人做判断，AI 做重复。</strong> 今天的安全案（员工偷数据）和客服新国标（AI 答错企业担责）其实是同一件事的两面：<strong>AI 干活的边界要划清楚，最终拍板和担责的永远是人。</strong></li>
-</ol>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
-<hr>
-<h2 id="💡-今日一句话"><a href="#💡-今日一句话" class="headerlink" title="💡 今日一句话"></a>💡 今日一句话</h2><blockquote>
-<p><strong>中小企业上 AI 真正的门槛，从来不是”买不起模型”，而是”不敢试错”。当政策开始给试错兜底、给算力授信，你缺的就不再是钱，而是先迈出”免费试用”那一步。</strong></p>
-</blockquote>
-<hr>
-<h3 id="今日关键词"><a href="#今日关键词" class="headerlink" title="今日关键词"></a>今日关键词</h3><p><code>中小企业AI</code> <code>AI服务商</code> <code>工信部</code> <code>GLM-5.3-Flash</code> <code>智谱</code> <code>阿里Qoder</code> <code>AI编程</code> <code>AI办公</code> <code>Token贷</code> <code>AI安全</code> <code>试错成本</code></p>
-<hr>
-<h2 id="附：本期原文链接（已核实）"><a href="#附：本期原文链接（已核实）" class="headerlink" title="附：本期原文链接（已核实）"></a>附：本期原文链接（已核实）</h2><table>
-<thead>
-<tr>
-<th>#</th>
-<th>来源 ｜ 标题</th>
-<th>日期</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>01</td>
-<td>桂AI知行社｜工信部启动AI应用服务商培育专项行动，加大大模型、Token等服务采购力度</td>
-<td>09-03</td>
-</tr>
-<tr>
-<td>02</td>
-<td>中国信通院CAICT｜中国信通院牵头的大模型平台系列行业标准发布</td>
-<td>08-31</td>
-</tr>
-<tr>
-<td>03</td>
-<td>AI小展厅｜GLM-5.3-Flash：智谱开源原生多模态模型，神秘 Ox Alpha 正式揭晓</td>
-<td>08-28</td>
-</tr>
-<tr>
-<td>04</td>
-<td>大模型之路｜阿里 Qoder 发布：智能体工作台让大模型替你干活</td>
-<td>08-28</td>
-</tr>
-<tr>
-<td>05</td>
-<td>武汉中小企业服务｜点亮万家星火！武汉”繁星计划”按下中小企业数智转型快进键</td>
-<td>09-01</td>
-</tr>
-<tr>
-<td>06</td>
-<td>广州日报｜探迹科技：广货如何”卖全球”？”智能销售”让海外客户找上门</td>
-<td>09-02</td>
-</tr>
-<tr>
-<td>07</td>
-<td>新浪财经｜前谷歌工程师偷走 2000 页 AI 核心机密：判 1 年</td>
-<td>09-02</td>
-</tr>
-</tbody></table>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ainews/20260903.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/aisdlc/01" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/aisdlc/01.html" target="_blank">
-      AI Native 研发流程（01）—— 7 层架构：AI 研发平台的骨架
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/aisdlc/01.html" class="archive-article-date">
-        <time datetime="2026-09-03T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-03</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>架构概览</strong>，适合想系统理解 AI Native 研发平台的读者。有一定研发经验会更容易理解，但不是必须。<br><strong>🎁 核心收获</strong>：读完本篇你将能够理解 AI Native 研发平台的 7 层架构，知道每一层解决什么问题，以及 Anthropic、OpenAI、GitHub、Kiro 各自在哪一层最强。</p>
-</blockquote>
-<p>有人问我：AI Native 研发平台和普通的 AI 编码工具，到底差在哪？</p>
-<p>我想了一下，给了个比较直接的回答：<strong>差在有没有架构</strong>。</p>
-<p>用 Cursor 写代码，是在用一个工具。搭一套 AI Native 研发平台，是在设计一个系统。工具解决单点问题，系统解决流程问题。</p>
-<p>这篇就来讲这个系统长什么样。</p>
-    
-    <a class="article-more-a" href="/ailearn/aisdlc/01.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/aisdlc/01.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ainews/20260902" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="中小企业-AI-日报-——-Fable-5-1-性能翻倍，香港首发-Agent-隐私指引"><a href="#中小企业-AI-日报-——-Fable-5-1-性能翻倍，香港首发-Agent-隐私指引" class="headerlink" title="中小企业 AI 日报 —— Fable 5.1 性能翻倍，香港首发 Agent 隐私指引"></a>中小企业 AI 日报 —— Fable 5.1 性能翻倍，香港首发 Agent 隐私指引</h1><p>📅 2026.09.02</p>
-<blockquote>
-<p><strong>每天 5 分钟，看懂和你有关的 AI。不追热点，只讲 AI 怎么真正落到你的生意里。</strong></p>
-</blockquote>
-<hr>
-<h2 id="🔥-今日最值得关注"><a href="#🔥-今日最值得关注" class="headerlink" title="🔥 今日最值得关注"></a>🔥 今日最值得关注</h2><h3 id="01｜最强编码模型-Fable-5-1-发布：性能翻倍、Agent-成本降-45"><a href="#01｜最强编码模型-Fable-5-1-发布：性能翻倍、Agent-成本降-45" class="headerlink" title="01｜最强编码模型 Fable 5.1 发布：性能翻倍、Agent 成本降 45%"></a>01｜最强编码模型 Fable 5.1 发布：性能翻倍、Agent 成本降 45%</h3><p><strong>发生了什么？</strong><br>当地时间 9/1，Anthropic 发布 Claude Fable 5.1（全面开放）和 Mythos 5.1（白名单，供网安/生命科学机构）。同一个底层模型、两种安全等级。核心变化不是跑分，是<strong>把 Agent 的成本打下来了</strong>：缓存读取价格从每百万 token 1 美元降到 0.25 美元（降 75%），普通任务总成本降约 25%，<strong>重度 Agent 任务最高降 45%</strong>。基础定价没变（输入 10 美元、输出 50 美元/百万 token）。</p>
-<p><strong>性能确实翻了倍：</strong></p>
-<table>
-<thead>
-<tr>
-<th>基准</th>
-<th align="right">Fable 5</th>
-<th align="right">Fable 5.1</th>
-<th>变化</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>智能体编程 Terminal-Bench 4.0</td>
-<td align="right">42.0%</td>
-<td align="right">55.8%</td>
-<td>+13.8</td>
-</tr>
-<tr>
-<td>智能体科研 Terminal-Bench-Science</td>
-<td align="right">24.7%</td>
-<td align="right">52.6%</td>
-<td><strong>翻倍</strong></td>
-</tr>
-<tr>
-<td>知识工作 GDPval-AA v2</td>
-<td align="right">1723</td>
-<td align="right">1853</td>
-<td>+130</td>
-</tr>
-<tr>
-<td>商业流程 AutomationBench</td>
-<td align="right">17.1%</td>
-<td align="right">31.4%</td>
-<td>近翻倍</td>
-</tr>
-</tbody></table>
-<p><strong>为什么中小企业要关注？</strong></p>
-<blockquote>
-<p>这不是”又一个模型发布”。Anthropic 这次把重点放在了<strong>模型能不能真的部署到企业里</strong>：① 缓存降价让”连续跑几小时的 Agent”从烧钱变可算账；② 数据可留在你自己的云里（新推 Enterprise Frontier Safeguards）；③ 允许识别代码漏洞了（安全误报降六成）。这三条，条条对着企业的真实顾虑。</p>
-</blockquote>
-<p><strong>企业能怎么用？</strong></p>
-<ul>
-<li>☑ 有开发团队/接 AI 外包的：长链路任务（跨文件重构、根因排查、复杂合同）用 Fable 5.1 更划算，缓存降价后”按任务总成本算”而非按 token 算</li>
-<li>☑ 没技术团队的：别急着追新模型，先记住这个信号——<strong>模型竞争正从”每 token 多少钱”转向”干完一件事多少钱”</strong>，你下次比价时照这个口径问</li>
-<li>☐ 别踩坑：推理强度拉满时单任务反而比前代贵约 20%（输出 token 是前代 1.7 倍），高频小 PR 用它又贵又慢</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐⭐⭐☆（需 API/开发能力）　<strong>预计成本：</strong> 按 token 计费，长任务降本 45%　<strong>推荐指数：</strong> ⭐⭐⭐☆☆（开发者利好，普通企业先懂口径）</p>
-<blockquote>
-<p>⚠️ <strong>两个必须说清的</strong>：① “性能翻倍”特指智能体科研基准，不是所有场景；② 缓存降价是”定向改造”——Agent 反复读同一套代码/规范时才省，一次性问答省不了。别被”降 45%”的标题带节奏。</p>
-</blockquote>
-<hr>
-<h2 id="🧠-AI-大模型"><a href="#🧠-AI-大模型" class="headerlink" title="🧠 AI 大模型"></a>🧠 AI 大模型</h2><h3 id="02｜Anthropic-把”顶级模型送进真实世界”：重绘金星、手搓-GPU-内核"><a href="#02｜Anthropic-把”顶级模型送进真实世界”：重绘金星、手搓-GPU-内核" class="headerlink" title="02｜Anthropic 把”顶级模型送进真实世界”：重绘金星、手搓 GPU 内核"></a>02｜Anthropic 把”顶级模型送进真实世界”：重绘金星、手搓 GPU 内核</h3><p><strong>发生了什么？</strong><br>Anthropic 用三个真实案例证明模型不只会写代码，还能进科研闭环：① 用 NASA 30 年前麦哲伦号的雷达数据，重新绘制了金星约 1/3 表面的高分辨率地图（细节从 10-20 公里提到 2-3 公里）；② 设计蛋白质结合剂，3 个靶点亲和力是 Adaptyv Bio 竞赛最佳方案的 10 倍，12 个靶点命中率近 50%（行业常态 10-15%）；③ 给 7 个开源生信模型手写 GPU Kernel，推理提速最高 2.5 倍，全基因组分析成本从 1.8 万美元降到 8 千美元。</p>
-<p><strong>为什么值得关注？</strong></p>
-<blockquote>
-<p>这三件事的共同点是——<strong>模型的输出第一次离开文本框，接受真实世界的验证</strong>（蛋白质要在实验室真结合、地图要和观测交叉核对）。对中小企业的信号是：AI 的价值正在从”帮你写”变成”替你跑完一整件事再给你结果”。</p>
-</blockquote>
-<p><strong>适合：</strong> 有研发/数据团队的中小企业（生信、材料、工业检测类），普通企业先当”看趋势”。</p>
-<p><strong>落地难度：</strong> ⭐⭐⭐⭐⭐（需专业团队+外部验证）　<strong>推荐指数：</strong> ⭐⭐☆☆☆（前沿示范，非普适）</p>
-<hr>
-<h2 id="💻-AI-编程"><a href="#💻-AI-编程" class="headerlink" title="💻 AI 编程"></a>💻 AI 编程</h2><h3 id="03｜AI-编程工具的战场从”补全”打到”接管仓库”"><a href="#03｜AI-编程工具的战场从”补全”打到”接管仓库”" class="headerlink" title="03｜AI 编程工具的战场从”补全”打到”接管仓库”"></a>03｜AI 编程工具的战场从”补全”打到”接管仓库”</h3><p><strong>发生了什么？</strong><br>过去 48 小时，三大编程工具集中更新，方向惊人一致——<strong>让 AI 从”帮你写几行”变成”接管整个仓库”</strong>：</p>
-<ul>
-<li><strong>Cursor 0.45</strong>：推出多仓库上下文感知，同时维护最多 10 个关联仓库的上下文，微服务开发错误率下降 40%</li>
-<li><strong>Claude Code</strong>：上线实时协作/结对编程，多人共享同一个 AI 实例的上下文与对话历史</li>
-<li><strong>GitHub Copilot Workspace</strong>：升级到全栈，一次工作流覆盖前端、后端、基础设施（IaC）、数据库迁移和部署管线，测试用户反馈典型 Web 应用功能落地快 60%</li>
-</ul>
-<p><strong>为什么中小企业要关注？</strong></p>
-<blockquote>
-<p>信号很明确：<strong>AI 编程工具的贵，已经不在”补全”了，而在 Agent</strong>——读仓库、跑工具、长推理、审 PR、开云端工作区。所以现在每个定价页都多了一层”额度/credit/包含用量”。选型别再问”哪个最便宜”，要问”<strong>我每天最依赖的那个功能，用起来到底多少钱</strong>“。</p>
-</blockquote>
-<p><strong>价格口径（2026-09 快照）：</strong></p>
-<table>
-<thead>
-<tr>
-<th>工具</th>
-<th>入门价</th>
-<th>重度 Agent 实际月成本</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>GitHub Copilot</td>
-<td>Pro $10/月（含 $15 credit）</td>
-<td>Business $19/人·月起</td>
-</tr>
-<tr>
-<td>Claude Code</td>
-<td>Pro $20/月</td>
-<td>Max $100~$200/月</td>
-</tr>
-<tr>
-<td>Cursor</td>
-<td>Pro $20/月</td>
-<td>日活 Agent 用户普遍 $60~$100/月</td>
-</tr>
-</tbody></table>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆（有开发团队才用得上）　<strong>推荐指数：</strong> ⭐⭐⭐☆☆（选一个主力，别追新）</p>
-<hr>
-<h2 id="📋-AI-办公"><a href="#📋-AI-办公" class="headerlink" title="📋 AI 办公"></a>📋 AI 办公</h2><h3 id="04｜把公司后台”装进知识库”：一个运营总监的-2-小时实测"><a href="#04｜把公司后台”装进知识库”：一个运营总监的-2-小时实测" class="headerlink" title="04｜把公司后台”装进知识库”：一个运营总监的 2 小时实测"></a>04｜把公司后台”装进知识库”：一个运营总监的 2 小时实测</h3><p><strong>发生了什么？</strong><br>深圳南山启动”百场千企万人 AI 破圈计划”，腾讯 AI 办公智能体 WorkBuddy 首次系统走进园区。两个真实用法值得拆解：</p>
-<ul>
-<li><strong>里德科技总经理</strong>：园区合同、档案散落各处，过去查一份三年前的工程合同要半天，现在”WorkBuddy + 知识库”协同下<strong>检索从半天降到秒级，还能原文溯源</strong></li>
-<li><strong>悦智 AI Token 事业部</strong>：车间员工问一句”E-102 故障怎么处理”，AI 给出带出处的处置建议，还能直接发起检修工单，<strong>排查从数小时降到一次提问</strong></li>
-</ul>
-<p>另一个更普适的案例：某瞪羚企业后台运营总监陈明，上月底公司新报销制度突然下发，他连夜用 AI 搭了一套”报销政策智能问答 + 合规初审”系统——<strong>从导入新规文档到上线，只用了不到 2 小时</strong>，员工输入报销情况或传票据就能自查。他的经验是：”那些复杂参数配置都不需要考虑，开箱即用。”</p>
-<p><strong>为什么值得关注？</strong></p>
-<blockquote>
-<p>办公 AI 的拐点不在”生成能力”，在<strong>“组织知识库”</strong>——把散落在 Excel、Word、纸质合同里的规章/台账/模板装进知识库，分部门分权限管控，员工用微信/飞书就能查。<strong>省的不是打字时间，是”翻箱倒柜 + 跨部门问人”的时间。</strong></p>
-</blockquote>
-<p><strong>企业能怎么用？</strong></p>
-<ul>
-<li>☑ 先把高频被问的 3-5 类问题（报销/请假/制度/资产/合同）沉淀成知识库，别一上来做全公司知识中台</li>
-<li>☑ 从”内部问答”起步（员工查政策），再逐步加”发起工单”这类动作</li>
-<li>☐ 别踩坑：知识库要设更新责任人和过期时间，否则 AI 会拿”旧制度”答新问题</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>预计成本：</strong> 工具订阅 + 一次知识库整理　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（小团队见效最快）</p>
-<hr>
-<h2 id="🏭-AI-业务落地（真实案例）"><a href="#🏭-AI-业务落地（真实案例）" class="headerlink" title="🏭 AI 业务落地（真实案例）"></a>🏭 AI 业务落地（真实案例）</h2><h3 id="05｜三个”小团队用-AI-逆袭”的一手案例，都是真实账"><a href="#05｜三个”小团队用-AI-逆袭”的一手案例，都是真实账" class="headerlink" title="05｜三个”小团队用 AI 逆袭”的一手案例，都是真实账"></a>05｜三个”小团队用 AI 逆袭”的一手案例，都是真实账</h3><p><strong>案例 1：武汉 8 个月登顶电子行业商机量 TOP1</strong><br>武汉网凌智能科技，主营跨境电商。老板颜芬此前店铺日均询盘仅 20 余条，引入 AI 智能体后：资深业务员要一周的客户调研，AI 一分钟出报告；过去处理 100 封询盘要一整天，现在 AI 预处理后两小时完成。<strong>团队人均跟进客户从 20 个提到 60 个，转化率提升近三成</strong>，店铺整体销售额翻了 4 倍，欧美客单价从几十美元跃到数百甚至上千美元。一位零外贸经验的应届生，在 AI 辅助下入职第 4 天拿下首单。</p>
-<p><strong>案例 2：两人公司自研工业视觉质检，一年打进东风岚图供应链</strong><br>武汉思力科的尹兴，仅 2 名员工 + 9 个 AI 智能体组成的”虚拟研发团队”（算法编写、文档管理、日志分析、日程助理各司其职），一年内做出可落地的 AI 座椅面套检测设备。<strong>智能体算力月均花费不足 5000 元，模型稳定后降到一千余元</strong>。设备售价 7-10 万，约为市场均价（十几万到二十万）的一半。</p>
-<p><strong>案例 3：广州钛动科技，帮 10 万+ 品牌出海</strong><br>钛动科技用自研 Navos 营销多智能体，帮广州一家有供应链但不懂跨文化营销的化妆品企业打开东南亚市场：批量生成上百个本地化短视频素材，<strong>素材生成效率提升逾 10 倍、制作成本降约 95%</strong>，最终该品牌登上 TikTok Shop 东南亚美妆 TOP3。</p>
-<p><strong>三个案例的共同点：</strong></p>
-<blockquote>
-<p>① 都是”人 + AI 智能体”协作，不是”AI 取代人”；② 都落在一个<strong>具体重复劳动</strong>上（客户调研/质检/素材生成），不是”全面 AI 化”；③ 都能拿出<strong>可核验的数字</strong>（转化率 +30%、成本降 95%、算力月千元）。</p>
-</blockquote>
-<p><strong>落地难度：</strong> ⭐⭐⭐☆☆　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（选一个重复环节，照抄思路）</p>
-<hr>
-<h2 id="💰-今日-AI-成本"><a href="#💰-今日-AI-成本" class="headerlink" title="💰 今日 AI 成本"></a>💰 今日 AI 成本</h2><h3 id="06｜”AI-会越来越便宜”这句话，正在被打脸"><a href="#06｜”AI-会越来越便宜”这句话，正在被打脸" class="headerlink" title="06｜”AI 会越来越便宜”这句话，正在被打脸"></a>06｜”AI 会越来越便宜”这句话，正在被打脸</h3><p><strong>发生了什么？</strong><br>几条扎心的账，并在一起看：</p>
-<ul>
-<li>一位 AI 咨询师爆料：某企业一个月在 Claude 上烧了<strong>半个亿</strong>——把 AI 权限开放给全公司，忘了设用量上限</li>
-<li>微软因单工程师月成本飙到 500-2000 美元，收回了内部 Claude Code 授权</li>
-<li>Uber 今年前四个月烧完全年 AI 预算</li>
-<li>一位 VP 自己的账单：单席位 30 天 AI 成本涨了 <strong>15 倍</strong>——不是乱用，是订阅制没了、改成按 token 计费</li>
-</ul>
-<p><strong>一个关键数字：</strong></p>
-<blockquote>
-<p>麦肯锡 2026：<strong>93% 的企业 AI 预算超支</strong>，原因是 Agent 比聊天消耗的 token 多约 1000 倍。token 单价在降，但总账单在涨——因为用量涨得更猛。</p>
-</blockquote>
-<p><strong>中小企业原则：</strong></p>
-<blockquote>
-<p><strong>一定要设用量上限</strong>（今天 Fable 5.1 降价也救不了”忘了设上限”的人）。AI 成本的第一杀手不是单价，是”无上限 + 无人盯”。固定预算、分级授权、月账单复盘，三件套。</p>
-</blockquote>
-<p><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（反面教材，引以为戒）</p>
-<hr>
-<h2 id="📣-AI-营销与销售"><a href="#📣-AI-营销与销售" class="headerlink" title="📣 AI 营销与销售"></a>📣 AI 营销与销售</h2><h3 id="07｜AI-营销的账，要按”获客到成交”算，不按”出了多少图”算"><a href="#07｜AI-营销的账，要按”获客到成交”算，不按”出了多少图”算" class="headerlink" title="07｜AI 营销的账，要按”获客到成交”算，不按”出了多少图”算"></a>07｜AI 营销的账，要按”获客到成交”算，不按”出了多少图”算</h3><p><strong>发生了什么？</strong><br>两个方向的真实信号：</p>
-<ul>
-<li><strong>出海营销</strong>：广州钛动科技 Navos 多智能体，帮化妆品品牌批量生成上百个东南亚本地化短视频，素材效率提 10 倍、成本降 95%，最终登上 TikTok Shop 东南亚美妆 TOP3——AI 的价值在”读懂本地消费者偏好 → 批量生产对的内容”，不在”能出多少张图”</li>
-<li><strong>本地获客</strong>：一家 6 门店的健身品牌（F45/FS8），4 人行政团队扛不住电话，用 AI 客服接管来电——<strong>每月处理 300-500 通电话，省 20+ 小时</strong>，新线索秒级首触（此前要等数小时，错失转化），自动筛掉垃圾电话，真人只接”能成交的”</li>
-</ul>
-<p><strong>为什么值得关注？</strong></p>
-<blockquote>
-<p>营销 AI 的关键不在工具多强，在<strong>“它接的是你获客漏斗的哪一环”</strong>。素材生成是”前端量”，客户跟进/首触速度是”后端转化”——后者才直接决定钱进不进账。小团队最该先用 AI 补的，是”线索首触太慢、跟进太散”这类漏钱的环节。</p>
-</blockquote>
-<p><strong>企业能怎么用？</strong></p>
-<ul>
-<li>☑ 先盘一下自己的漏斗：哪个环节”漏人”最多（询盘没人回？回复太慢？跟进断档？），AI 从那里补</li>
-<li>☐ 别踩坑：营销 AI 素材”生成快”≠”转化高”，务必留人工终审，尤其价格、承诺这类硬信息</li>
-</ul>
-<p><strong>落地难度：</strong> ⭐⭐⭐☆☆　<strong>预计成本：</strong> 素材工具几十到几百元/月，AI 客服按通计费　<strong>推荐指数：</strong> ⭐⭐⭐⭐☆</p>
-<hr>
-<h2 id="🔐-AI-安全（责任边界）"><a href="#🔐-AI-安全（责任边界）" class="headerlink" title="🔐 AI 安全（责任边界）"></a>🔐 AI 安全（责任边界）</h2><h3 id="08｜香港首发”Agent-隐私指引”：AI-越自主，责任越在你"><a href="#08｜香港首发”Agent-隐私指引”：AI-越自主，责任越在你" class="headerlink" title="08｜香港首发”Agent 隐私指引”：AI 越自主，责任越在你"></a>08｜香港首发”Agent 隐私指引”：AI 越自主，责任越在你</h3><p><strong>发生了什么？</strong><br>香港个人资料私隐专员公署（PCPD）8/25 发布《AI 模型个人资料保障框架——Agentic AI 篇》，是继欧盟、新加坡、中国内地（发改委/网信办/工信部）之后，又一份针对”自主式 AI（Agent）”的专项隐私指引。核心一句话：<strong>“AI Agent 不是法律主体，部署它的组织仍是”资料使用者”，承担全部责任——AI 越自主，责任越甩不掉。</strong>“</p>
-<p><strong>它点出的五类新风险（每条都戳中小企业）：</strong></p>
-<ol>
-<li><strong>过度权限</strong>：Agent 被授权访问文件、邮件、凭证、浏览器内容，泄密/误删风险陡增</li>
-<li><strong>系统漏洞</strong>：Agent 连多个系统，一处设计缺陷可能暴露海量数据</li>
-<li><strong>插件/技能藏毒</strong>：第三方插件未经安全审查，可能含恶意代码</li>
-<li><strong>功能蔓延</strong>：Agent 把多源数据聚合重组，可能把资料用于未经同意的新用途</li>
-<li><strong>多 Agent 幻觉传导</strong>：错误信息在协作 Agent 间传递，导致不公平或错误结果</li>
-</ol>
-<p><strong>结合我们前几期反复讲的那句话，再收一次口：</strong></p>
-<blockquote>
-<p><strong>AI 对员工说（内部用）→「仅供参考」是护身符；AI 对客户说（对外服务）→「仅供参考」是认罪书。</strong> 新国标（9/1 已实施）和香港这份指引，说的其实是同一件事：<strong>AI 的话，责任在企业，别想推给算法。</strong></p>
-</blockquote>
-<p><strong>落地难度：</strong> ⭐⭐☆☆☆　<strong>推荐指数：</strong> ⭐⭐⭐⭐⭐（三条今天就能做：最小权限、插件审查、留人工终审）</p>
-<hr>
-<h2 id="🛠️-AI-业务落地（方法论）"><a href="#🛠️-AI-业务落地（方法论）" class="headerlink" title="🛠️ AI 业务落地（方法论）"></a>🛠️ AI 业务落地（方法论）</h2><h3 id="09｜AI-落地就一条原则：让-AI-做”重复”的事，人做”判断”的事"><a href="#09｜AI-落地就一条原则：让-AI-做”重复”的事，人做”判断”的事" class="headerlink" title="09｜AI 落地就一条原则：让 AI 做”重复”的事，人做”判断”的事"></a>09｜AI 落地就一条原则：让 AI 做”重复”的事，人做”判断”的事</h3><p><strong>发生了什么？</strong><br>今天看下来，五个正面案例（思力科、网凌、钛动、里德、悦智）和三个反面案例（福特召回、半个亿账单、微软收回授权），其实都指向同一条分界线。</p>
-<p><strong>一句话方法论：</strong></p>
-<blockquote>
-<p><strong>AI 的真正价值，不是让你少雇几个人，而是让雇来的人把时间花在”判断”上，而不是”重复”上。</strong> 想明白这一层，就不会被”裁员”和”回旋镖”两头打脸。</p>
-</blockquote>
-<p><strong>三条可照做的落地纪律：</strong></p>
-<ol>
-<li><strong>从”一个重复环节”切入，别搞”全面 AI 化”</strong>——思力科做的是质检识别、网凌做的是客户调研、陈明做的是报销问答。都是单一环节，不是整套系统。</li>
-<li><strong>给 AI 设”终审人”</strong>——素材生成留人工终审、AI 客服留人工升级、Agent 输出留人工确认。那个”approve 按钮”，比任何提示词都重要。</li>
-<li><strong>小团队有天然优势</strong>——大厂上个 Agent 要过 IT 安全、法务、数据合规、40 人培训，等审完工具已被淘汰两代；小团队周二下午装上、周三早上就用起来了。<strong>别被”大厂才有 AI 预算”吓退，小快灵才是 Agent 的主场。</strong></li>
-</ol>
-<p><strong>推荐指数：</strong> ⭐⭐⭐⭐⭐</p>
-<hr>
-<h2 id="💡-今日一句话"><a href="#💡-今日一句话" class="headerlink" title="💡 今日一句话"></a>💡 今日一句话</h2><blockquote>
-<p><strong>AI 时代最贵的不是模型，是”没人管的使用量”；最省钱的不是裁员，是”把重复的事交给 AI、把判断的事留给人”。</strong></p>
-</blockquote>
-<hr>
-<h3 id="今日关键词"><a href="#今日关键词" class="headerlink" title="今日关键词"></a>今日关键词</h3><p><code>中小企业AI</code> <code>Fable5.1</code> <code>Anthropic</code> <code>AI编程</code> <code>AI办公</code> <code>AI业务落地</code> <code>AI成本</code> <code>AI营销</code> <code>Agent隐私</code> <code>责任边界</code> <code>用量上限</code></p>
-<hr>
-<h2 id="附：本期原文链接"><a href="#附：本期原文链接" class="headerlink" title="附：本期原文链接"></a>附：本期原文链接</h2><blockquote>
-<p>① 部分链接为官方/权威公众号原文，含时效签名（几小时到一两天），失效后按「公众号名 + 标题 + 日期」在微信搜即可找回；② 转载页（政府门户/官媒）为稳定链接。</p>
-</blockquote>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>来源 ｜ 标题</th>
-<th>日期</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>01</td>
-<td>腾讯科技｜Fable 5.1 来了：号称全球最强，Anthropic 也开始卷”缓存价格”</td>
-<td>09-02</td>
-</tr>
-<tr>
-<td>02</td>
-<td>硅基深蓝｜最强模型 Fable 5.1 凌晨突袭：更便宜，防蒸馏也更狠</td>
-<td>09-02</td>
-</tr>
-<tr>
-<td>03</td>
-<td>蛇口消息报｜南山区”百场千企万人 AI 破圈计划”启动</td>
-<td>08-31</td>
-</tr>
-<tr>
-<td>04</td>
-<td>武汉经开区｜思力科两人团队自研工业视觉 AI 质检系统</td>
-<td>08-27</td>
-</tr>
-<tr>
-<td>05</td>
-<td>广州工信｜钛动科技：”广州造”超级智能体，帮广货扬帆海外</td>
-<td>08-31</td>
-</tr>
-<tr>
-<td>06</td>
-<td>武汉市商务局｜”AI+跨境电商”赋能，武汉网凌 8 个月登顶商机量 TOP1</td>
-<td>08-31</td>
-</tr>
-<tr>
-<td>07</td>
-<td>老李嘚嘚嘚｜忍了 AI 客服那么久，9 月 1 日起 AI 客服新国标正式施行</td>
-<td>09-01</td>
-</tr>
-</tbody></table>
-<h3 id="原文链接（正文内嵌）"><a href="#原文链接（正文内嵌）" class="headerlink" title="原文链接（正文内嵌）"></a>原文链接（正文内嵌）</h3><ul>
-<li>【01】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316570&ver=6941&signature=OYTO5a2hfnJwzadT7Y5BOM8wQO7K47k9OJ1gpVHEeDD0FsrTyP7dPEgTBDGkvmI8zULi1aksj2O2Qr21dKtPvuC8Wj-gLSd5wZUDtTw5jbBW89A2tttP7onNGoCcYN1u&new=1">腾讯科技｜Fable 5.1 来了，Anthropic 开始卷缓存价格</a></li>
-<li>【02】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316570&ver=6941&signature=IUa*7mul*Jwd*RhBtjUPMZWhF5hIvZOnbBjODHnPJvjbWSBce32k57HQC6p1bAoKn8k0nbOmHTdS6scbak8aYZNp5ogseauLg5rWtjdMrrdtkkgMIXkGys1IOkXQyrxN&new=1">硅基深蓝｜最强模型 Fable 5.1 凌晨突袭</a></li>
-<li>【03】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316558&ver=6941&signature=pjBAbAAr-*2zi*cNTKz3OpRlpOlsuL55pcp458WR0YmhcswIxsDgvZZZsMT-Uvobd8Fnp-kbYls3emUmil9qA5vfWxIPWrlA483LqZG-DmKl1b-dtf4C5NlcAmaaJ*a3&new=1">蛇口消息报｜南山百场千企万人 AI 破圈计划启动</a></li>
-<li>【04】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316534&ver=6941&signature=*yIqDO1x7bqaH0ErfENBwxk8zK9cZ8Lf5yXJYlc*f9LB0mgJAGnT8dAgBg*od6aEabWGB-jT7RQOYKw8RWjOyQgG5VANOiPh2XfoLnJdRD1HtDPm33G1UYqM89PtfpZj&new=1">武汉经开区｜思力科两人团队自研工业视觉 AI 质检</a></li>
-<li>【05】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316546&ver=6941&signature=-nsSiJmjeKNUGfVOVpGisJMpYmUkNnaqD-D9GERWA-AH3NFC9rir1pDXOh8yvWqNRGQF6uiouuTQLs19PhlKhN*Vw8d*8y-Z93HWJzdKPe*BvOkjk1oKpcWmPuUdL8X3&new=1">广州工信｜钛动科技超级智能体帮广货出海</a></li>
-<li>【06】<a target="_blank" rel="noopener" href="https://sw.wuhan.gov.cn/xwdt/gzdt/202608/t20260831_2840687.shtml">武汉市商务局｜武汉网凌 AI 跨境电商登顶商机量 TOP1</a></li>
-<li>【07】<a target="_blank" rel="noopener" href="https://mp.weixin.qq.com/s?src=11&timestamp=1788316508&ver=6941&signature=oCvaow1RcGGi0mDf20VSTGii1i5FBzsYOUMsTaxb7hG5w4rCH-VpT6Cpwo633rOBi-k2f8ZxwNt40vX0KRHNTkZ6INLVkIkBVmOoqFlxmp4vhQFC5nOYJ1Lb95RZ3lmT&new=1">老李嘚嘚嘚｜9 月 1 日 AI 客服新国标正式施行</a></li>
-</ul>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ainews/20260902.html">展开全文 >></a>
+      <a class="article-more-a" href="/ainews/20261113.html">展开全文 >></a>
     </p>
     
 
@@ -1838,7 +3329,7 @@
   
   
     <nav id="page-nav">
-      <a class="extend prev" rel="prev" href="/page/2/">&amp;laquo; Prev</a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/">4</a><a class="page-number" href="/page/5/">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/36/">36</a><a class="extend next" rel="next" href="/page/4/">Next &amp;raquo;</a>
+      <a class="extend prev" rel="prev" href="/page/2/">&amp;laquo; Prev</a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/">4</a><a class="page-number" href="/page/5/">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/39/">39</a><a class="extend next" rel="next" href="/page/4/">Next &amp;raquo;</a>
     </nav>
   
 
@@ -2355,6 +3846,58 @@
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

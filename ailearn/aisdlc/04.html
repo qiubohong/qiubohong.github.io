@@ -8,19 +8,19 @@
   <meta name="renderer" content="webkit">
   <meta http-equiv="X-UA-Compatible" content="IE=edge" >
   <link rel="dns-prefetch" href="https://www.qborfy.com">
-  <title>AI Native 研发流程（04）—— Agent 运行时：一个任务怎么被 Agent 完整执行 | Qborfy知识库</title>
+  <title>重构AI研发流程(4) —— Agent 运行时：一个任务怎么被 Agent 完整执行 | Qborfy知识库</title>
   <meta name="generator" content="hexo-theme-yilia-plus">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
-  <meta name="description" content="上下文齐了，Agent 终于可以动手。可完整工程任务很少是改一个文件就结束。本篇拆开 L4：Harness 里到底有哪些子系统，工具和沙箱怎么接，以及多 Agent 什么时候该上、什么时候一个就够。">
+  <meta name="description" content="Task 和 Context Pack 就绪后，Agent 怎样在受控隔离环境中完成执行。本篇展开执行状态机、工具协议、失败分层返工、恢复与取消、预算限额和并行策略，并给出可落地的 execution-run YAML 示例与逐字段说明。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="AI Native 研发流程（04）—— Agent 运行时：一个任务怎么被 Agent 完整执行">
+<meta property="og:title" content="重构AI研发流程(4) —— Agent 运行时：一个任务怎么被 Agent 完整执行">
 <meta property="og:url" content="https://www.qborfy.com/ailearn/aisdlc/04.html">
 <meta property="og:site_name" content="Qborfy知识库">
-<meta property="og:description" content="上下文齐了，Agent 终于可以动手。可完整工程任务很少是改一个文件就结束。本篇拆开 L4：Harness 里到底有哪些子系统，工具和沙箱怎么接，以及多 Agent 什么时候该上、什么时候一个就够。">
+<meta property="og:description" content="Task 和 Context Pack 就绪后，Agent 怎样在受控隔离环境中完成执行。本篇展开执行状态机、工具协议、失败分层返工、恢复与取消、预算限额和并行策略，并给出可落地的 execution-run YAML 示例与逐字段说明。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-09-10T02:00:00.000Z">
-<meta property="article:modified_time" content="2026-09-04T12:30:47.624Z">
+<meta property="article:modified_time" content="2026-11-13T05:03:05.689Z">
 <meta property="article:author" content="Qborfy">
 <meta property="article:tag" content="学习总结">
 <meta property="article:tag" content="AI学习">
@@ -368,7 +368,7 @@
   
   
     <h1 class="article-title" itemprop="name">
-      AI Native 研发流程（04）—— Agent 运行时：一个任务怎么被 Agent 完整执行
+      重构AI研发流程(4) —— Agent 运行时：一个任务怎么被 Agent 完整执行
       
     </h1>
   
@@ -395,7 +395,7 @@
       <!-- 百度字体平台:http://fontstore.baidu.com/static/editor/index.html -->
       <i class="icon-statistics"></i>
       <span class="post-meta-item-text"> 字数统计:</span>
-      <span class="post-count">4.5k字</span>
+      <span class="post-count">7.9k字</span>
     </span>
   </span>
 
@@ -404,7 +404,7 @@
     <span class="post-meta-item-icon">
       <i class="icon-book icon"></i>
       <span class="post-meta-item-text"> 阅读时长≈</span>
-      <span class="post-count">16分</span>
+      <span class="post-count">29分</span>
     </span>
   </span>
 </div>
@@ -416,85 +416,131 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>核心实践篇</strong>，适合已经能让 Agent 改几个文件、但还没把握让它独立跑完一个工程任务的读者。用过 Claude Code / Cursor / Codex 会更有体感。<br><strong>🎁 核心收获</strong>：读完本篇你将理解 Harness 不是另一套 Prompt，而是 Agent 的工作现场；知道一个 Task 怎么在运行时里被执行完，以及什么时候该拆多 Agent、什么时候不该拆。</p>
+<p><strong>系列难度说明</strong>：本篇为核心实践篇，适合已经让 Agent 改过代码、但还没把握让它独立跑完一个工程任务的读者。用过 Claude Code、Cursor 或 Codex 会更有体感。<br><strong>核心收获</strong>：理解一次任务从 Task 到可验证变更的完整执行路径，拿到执行状态机、失败处置策略和 execution-run YAML 模板。</p>
 </blockquote>
-<p>Task 写清楚了，上下文也装好了。Agent 很快改完 <code>AuthService.ts</code>，乍看没什么问题。</p>
-<p>然后，就没有然后了。测试没跑，PR 没提，OAuth 回归也得你自己记着。真跑出错误，它还会停在原地，等你再催一句。</p>
-<p>问题不在写代码，而在它只能写到这里。后面的活，没有一个能接着跑下去的现场。</p>
-<p>OpenAI 把这个现场叫做 <strong>Harness</strong>。说白了，就是把工具、反馈和边界都接好，让 Agent 不只会交一段代码，而是能把任务做完。</p>
+<p>第 03 篇把上下文从”文件堆”变成了带来源、带版本的 Context Pack。Agent 现在知道该看哪些文件、不该碰哪些路径、已有哪些测试。</p>
+<p>但”看见”不等于”做完”。改完 <code>AuthService.ts</code> 只是中间一步，后面还有测试、自检、失败修复、提 PR——这些步骤没有可控的执行环境，Agent 就会停在半路，把半成品扔回来。</p>
+<p>本篇展开 L4 的核心问题：<strong>一个已经写清楚的 Task，怎样在受控环境中被执行完，交给 L5 验证。</strong></p>
 <span id="more"></span>
 
 <hr>
-<h2 id="写代码，只是任务的中间一段"><a href="#写代码，只是任务的中间一段" class="headerlink" title="写代码，只是任务的中间一段"></a>写代码，只是任务的中间一段</h2><p>上一篇把登录失败限制这条任务，装配成了一份工作包：改 <code>AuthService</code> 和 <code>LockService</code>，别碰 OAuth，跑这几个测试。Agent 已经”看见该看见的了”。</p>
-<p>可一个工程师接到同样的活，不会改完文件就起身走人。他会：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">看计划 → 开分支 → 改代码 → 跑测试 → 失败了再改</span><br><span class="line">→ 自己先看一遍 diff → 提 PR → 处理评论</span><br></pre></td></tr></table></figure>
+<h2 id="1-从-Task-到执行现场"><a href="#1-从-Task-到执行现场" class="headerlink" title="1. 从 Task 到执行现场"></a>1. 从 Task 到执行现场</h2><h3 id="1-1-Task-Context-Pack-进入独立工位"><a href="#1-1-Task-Context-Pack-进入独立工位" class="headerlink" title="1.1 Task + Context Pack 进入独立工位"></a>1.1 Task + Context Pack 进入独立工位</h3><p>执行开始前，运行时收到两样东西：</p>
+<ul>
+<li><strong>Task</strong>：已批准的 Spec 版本引用（如 SPEC-001@v1）、Plan 中的修改位置和顺序、验收条件、允许和禁止写入的文件范围。</li>
+<li><strong>Context Pack</strong>：仓库地图、AuthService 调用图、TokenService 共享关系、现有测试清单、RedisClient 用法示例——第 03 篇装配的产物。</li>
+</ul>
+<p>运行时据此创建一个独立工位。对于本篇的假设试点示例（密码登录失败限制），工位结构如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"># 假设试点示例，非本仓库已有目录</span><br><span class="line">execution-workspace/</span><br><span class="line">├── worktree/           # git worktree，独立分支</span><br><span class="line">│   └── packages/</span><br><span class="line">│       ├── auth/       # 仅 AuthService.ts 与新增测试可写，其余（含 LockService.ts、TokenService.ts）只读</span><br><span class="line">│       ├── shared/     # 只读（系统强制）</span><br><span class="line">│       └── oauth/      # 只读（系统强制，写入被拒绝）</span><br><span class="line">├── context/            # Context Pack 快照</span><br><span class="line">│   ├── repo-map.md</span><br><span class="line">│   ├── auth-callgraph.json</span><br><span class="line">│   └── test-inventory.md</span><br><span class="line">└── logs/               # 执行日志</span><br><span class="line">    ├── tool-calls.jsonl</span><br><span class="line">    └── test-output/</span><br></pre></td></tr></table></figure>
 
-<p>Agent 如果只能做到”改代码”，你得到的是半成品。后面那些步骤，才是工程任务真正耗人的部分。第 00 篇说代码不再是瓶颈，指的就是这个：生成 diff 很快，把 diff 变成可合并的变更很慢。</p>
-<p>所以 L4 要回答的不是”怎么让模型写出函数”，而是：</p>
-<blockquote>
-<p><strong>一个已经写清楚的 Task，怎么被 Agent 从头执行到可以交给下一层验证？</strong></p>
-</blockquote>
-<p>答案不是再写一个更长的 Prompt。是给它一套工作环境。</p>
-<hr>
-<h2 id="Harness：不是马，是马具"><a href="#Harness：不是马，是马具" class="headerlink" title="Harness：不是马，是马具"></a>Harness：不是马，是马具</h2><p>Harness 这个词，OpenAI 用得很直白。马再快，没有马具也拉不了车。模型再强，没有运行时也完不成工程任务。</p>
-<p>他们内部做过一次很彻底的实验：从空仓库开始，让 Codex 负责代码、测试、CI、文档和可观测性，人几乎不手写源码。项目早期却比预想中慢。卡点不是 Codex 不会写，而是 <strong>环境没说明白</strong>：工具不全、结构不清、仓库知识缺失，反馈也接不上。</p>
-<p>工程师于是开始修环境，而不只是继续调 Prompt。环境能被 Agent 理解、执行和验证，后面的速度才真正起来。</p>
-<p>一套能干活的 Harness，至少得把这五件事接上：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line">    TASK[&quot;Task + Context Bundle&quot;] --&gt; RT[&quot;Runtime\n模型 · 循环 · 状态&quot;]</span><br><span class="line">    RT --&gt; TOOL[&quot;Tool System\nGit · 终端 · MCP · 浏览器&quot;]</span><br><span class="line">    RT --&gt; WS[&quot;Workspace\nWorktree · 沙箱&quot;]</span><br><span class="line">    RT --&gt; ORCH[&quot;Orchestrator\n拆任务 · 派 Subagent&quot;]</span><br><span class="line">    RT --&gt; REC[&quot;Recovery\n重试 · 回滚 · 升级人工&quot;]</span><br><span class="line">    TOOL --&gt; FB[&quot;反馈\n测试 · 日志 · 截图 · CI&quot;]</span><br><span class="line">    WS --&gt; FB</span><br><span class="line">    FB --&gt; RT</span><br><span class="line">    RT --&gt;|&quot;做完&quot;| PR[&quot;PR / Diff&quot;]</span><br><span class="line">    style RT fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br><span class="line">    style PR fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>Runtime 让循环转起来，工具负责动手，Workspace 提供隔离工位，Orchestrator 拆活，Recovery 处理失败。少一块，Agent 都可能卡在中途，再把半成品扔回来。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://openai.com/index/harness-engineering/">Harness engineering: leveraging Codex in an agent-first world</a> — Humans steer, Agents execute；早期瓶颈是环境 underspecified，不是模型不会写代码</p>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://developers.openai.com/blog/codex-as-a-platform">Codex as a platform</a> — Harness 负责会话状态、工具调用、沙箱与审批边界，并把工作跨轮次接住</p>
-</blockquote>
-<hr>
-<h2 id="一次任务在运行时里怎么走"><a href="#一次任务在运行时里怎么走" class="headerlink" title="一次任务在运行时里怎么走"></a>一次任务在运行时里怎么走</h2><p>还是登录失败限制。Task 已经批准，上下文包也打好了。运行时不会一上来就改文件。</p>
-<p>Anthropic 把默认起点放在 <strong>Plan Mode</strong>：只读仓库，不改东西。把 <code>intent.md</code> 和 <code>spec.md</code> 扔进去，逼它先交出一份计划——改哪些文件、什么顺序、用什么测试证明。计划要狠到：一个没看过这场对话的人，只拿 <code>plan.md</code> 也能动手。你在代码写出来之前先把计划拷问一遍，返工会少很多。</p>
-<p>计划过了，循环才开始转：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    A[&quot;读 Task / Plan&quot;] --&gt; B[&quot;想下一步&quot;]</span><br><span class="line">    B --&gt; C[&quot;调工具&quot;]</span><br><span class="line">    C --&gt; D[&quot;看结果&quot;]</span><br><span class="line">    D --&gt; E&#123;&quot;做完了?&quot;&#125;</span><br><span class="line">    E --&gt;|没有| B</span><br><span class="line">    E --&gt;|做完| F[&quot;自检&quot;]</span><br><span class="line">    F --&gt;|没过| B</span><br><span class="line">    F --&gt;|过了| G[&quot;提 PR&quot;]</span><br><span class="line">    style E fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style G fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>这就是 Agent Loop。第 02 篇的 Task 是它的输入，第 03 篇的上下文包是它桌上的材料，循环本身决定它会不会停在半路。</p>
-<p>放到登录限制这条任务里，大致会这样跑：</p>
-<ol>
-<li>按 Plan 建 <code>LockService.ts</code>（Task DAG 里它排在前面）</li>
-<li>改 <code>AuthService</code>，接上计数和锁定</li>
-<li>跑 <code>pnpm test packages/auth</code></li>
-<li>红了？读失败信息，改代码，再跑。不是改测试让它变绿</li>
-<li>再跑 <code>oauth.regression.ts</code>，确认共享的 <code>TokenService</code> 没被误伤</li>
-<li><code>git diff</code> 自己先看：有没有进 <code>packages/oauth</code></li>
-<li>开 PR，把 Spec、Plan、测试输出贴上</li>
-</ol>
-<p>第 4 步很容易被漏掉。Anthropic 把它叫做 <strong>反馈回路</strong>：交给人之前，先让 Agent 自己查错、自己修。验证命令要写进地图文件；失败时必须返回非零退出码；“完成”的定义里也要明确哪些命令跑过。UI 任务可以用截图对比闭环。修 Bug 时，则先写一条会失败的测试，确认它真的红，再让 Agent 修到变绿，同时用 Hook 拦住它偷偷改测试。</p>
-<p>没有这条回路，Harness 就只是一个会写文件的聊天窗口。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://claude.com/blog/the-ai-native-sdlc-playbook">The AI-Native SDLC playbook</a> — Plan Mode 先产出可独立实现的 <code>plan.md</code>；每个会话在人看到之前要有自检手段</p>
-</blockquote>
-<hr>
-<h2 id="工具系统：手伸出去之前，得知道能碰什么"><a href="#工具系统：手伸出去之前，得知道能碰什么" class="headerlink" title="工具系统：手伸出去之前，得知道能碰什么"></a>工具系统：手伸出去之前，得知道能碰什么</h2><p>循环能转，是因为每一步都能调用工具。读文件、改文件、跑测试、查 Git、开 PR、看浏览器、查日志——这些对工程师是终端里的日常，对 Agent 必须变成可调用的工具。</p>
-<p>MCP 把工具连接这件事标准化了。上一篇用过 USB-C 的类比：桥负责接得上，Skill 负责教它怎么用。到了 L4，还得看桥后面的那只手会不会乱抓。</p>
-<p>工具最好按风险分层，别把 <code>rm -rf</code> 和 <code>grep</code> 放在同一档自动批准里：</p>
+<p>Agent 的所有修改落在 worktree 分支上，不污染主分支。执行失败时，整个 worktree 可以丢弃，比在脏工作区里缝补安全得多。</p>
+<h3 id="1-2-Worktree-与隔离是两件事"><a href="#1-2-Worktree-与隔离是两件事" class="headerlink" title="1.2 Worktree 与隔离是两件事"></a>1.2 Worktree 与隔离是两件事</h3><p>Worktree 解决的是<strong>文件分离</strong>：多个任务不互相踩文件，每个任务有独立的 Git 分支。但 worktree 本身不提供安全隔离——Agent 以相同的操作系统用户身份运行，能读写任何同用户权限的路径，能访问网络和环境变量中的密钥。</p>
+<p>隔离解决的是<strong>安全边界</strong>：限制文件系统可写范围、网络访问、密钥可见性。隔离机制有多种实现方式，安全强度递增：</p>
 <table>
 <thead>
 <tr>
-<th>档</th>
-<th>例子</th>
-<th>运行时默认</th>
+<th>隔离级别</th>
+<th>实现方式</th>
+<th>文件写保护</th>
+<th>网络限制</th>
+<th>密钥隔离</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OS 挂载</td>
+<td>只读 bind-mount + 受限用户</td>
+<td>是</td>
+<td>需额外配置</td>
+<td>部分</td>
+</tr>
+<tr>
+<td>容器</td>
+<td>Docker/OCI 容器 + volume mount</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>VM/远程沙箱</td>
+<td>专用虚拟机或云沙箱</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+</tbody></table>
+<p>没有任何隔离机制能保证绝对不泄漏——它们减小攻击面、限制爆炸半径，但不是万能的。重要的是：<strong>从第一天起就需要有效的系统级隔离，不能只靠 worktree 分支隔离就开始执行。</strong></p>
+<p>试点阶段的最低要求：非可写路径由操作系统强制只读（不是靠 Prompt 约定），Agent 进程不能访问生产凭证。如果做不到这两点，不应该开始自动化执行。</p>
+<hr>
+<h2 id="2-执行状态机"><a href="#2-执行状态机" class="headerlink" title="2. 执行状态机"></a>2. 执行状态机</h2><h3 id="2-1-状态与转换"><a href="#2-1-状态与转换" class="headerlink" title="2.1 状态与转换"></a>2.1 状态与转换</h3><p>一次任务执行不是线性脚本，而是一个有明确状态和转换条件的状态机。这里的状态描述的是<strong>单次执行（run）的生命周期</strong>，不是 Task 本身的状态——一个 Task 可能经历多次 run 才完成。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">stateDiagram-v2</span><br><span class="line">    [*] --&gt; queued: Task 进入队列</span><br><span class="line">    queued --&gt; preparing: 运行时原子领取（租约）</span><br><span class="line">    preparing --&gt; running: 工位就绪 + 隔离生效 + Context Pack 加载</span><br><span class="line">    preparing --&gt; blocked: 隔离环境不可用 / 依赖未就绪</span><br><span class="line">    running --&gt; self_checking: Agent 认为编码完成</span><br><span class="line">    self_checking --&gt; running: 自检未通过，retry &lt; max</span><br><span class="line">    self_checking --&gt; self_checked: 全部自检通过</span><br><span class="line">    self_checking --&gt; failed: retry 达到上限 / 不可恢复错误</span><br><span class="line">    running --&gt; failed: 工具调用失败 / 超时 / 预算耗尽</span><br><span class="line">    running --&gt; blocked: 外部依赖不可用（fail-closed）</span><br><span class="line">    blocked --&gt; running: 阻塞条件解除</span><br><span class="line">    blocked --&gt; cancelled: 阻塞超时 / 人工放弃</span><br><span class="line">    failed --&gt; needs_rework: 诊断根因</span><br><span class="line">    needs_rework --&gt; queued: 返工后重新排队（新 run）</span><br><span class="line">    self_checked --&gt; awaiting_verification: 提交到 L5</span><br><span class="line">    preparing --&gt; cancelled: 人工取消</span><br><span class="line">    running --&gt; cancelled: 人工取消 / 外部中断</span><br><span class="line">    self_checking --&gt; cancelled: 人工取消</span><br><span class="line">    cancelled --&gt; [*]</span><br><span class="line">    awaiting_verification --&gt; [*]</span><br></pre></td></tr></table></figure>
+
+<p>关键转换规则：</p>
+<ul>
+<li><strong>queued -&gt; preparing</strong>：运行时通过原子操作领取 Task，获得租约。同一 Task 同一时间只有一个活跃 run。</li>
+<li><strong>preparing -&gt; running</strong>：工位创建成功、隔离机制生效（非可写路径已被系统强制只读）、Context Pack 加载完成。缺任何一项，不进入 running。</li>
+<li><strong>preparing / running -&gt; blocked</strong>：隔离环境不可用、外部依赖服务宕机等。进入 blocked 而非绕过检查继续执行（fail-closed）。</li>
+<li><strong>running -&gt; self_checking</strong>：Agent 认为编码完成，触发自检（运行测试、检查 diff 范围）。Agent 可以新增测试覆盖新行为，但不得修改或削弱已有测试来使自检通过。</li>
+<li><strong>self_checking -&gt; running</strong>：自检失败且重试次数未达上限。Agent 读取失败信息后修复代码。</li>
+<li><strong>self_checking -&gt; failed</strong>：重试达到硬上限，或遇到不可恢复错误（权限拒绝、隔离违规）。</li>
+<li><strong>self_checked -&gt; awaiting_verification</strong>：本次 run 的自检全部通过，提交变更给 L5。<code>self_checked</code> 表示”本次 run 自检通过”，不表示 Task 已完成——L5 的独立验证还没开始。</li>
+<li><strong>任何活跃状态 -&gt; cancelled</strong>：preparing、running、self_checking 都可以被人工取消。blocked 超时也进入 cancelled。</li>
+</ul>
+<h3 id="2-2-model-调用成功不等于任务成功"><a href="#2-2-model-调用成功不等于任务成功" class="headerlink" title="2.2 model 调用成功不等于任务成功"></a>2.2 model 调用成功不等于任务成功</h3><p>模型返回了一段代码，HTTP 200，token 消耗正常——这是 model 调用成功。但任务层面，代码可能编译不过、测试可能失败、修改可能越界。</p>
+<p>运行时必须区分三个层次的”成功”：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>判断依据</th>
+<th>失败时的动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>model 调用</td>
+<td>API 返回正常、未超时</td>
+<td>重试调用或换 model</td>
+</tr>
+<tr>
+<td>代码执行</td>
+<td>构建通过、测试通过、lint 通过</td>
+<td>Agent 读取失败信息后修复</td>
+</tr>
+<tr>
+<td>任务完成</td>
+<td>Spec 验收条件全部满足、未越界、Evidence 记录完整</td>
+<td>交由 L5 判定，可能回退到 Plan 或 Spec</td>
+</tr>
+</tbody></table>
+<p>只有第三层通过，任务才算完成。自检覆盖前两层，L5 负责第三层。</p>
+<hr>
+<h2 id="3-工具协议与权限"><a href="#3-工具协议与权限" class="headerlink" title="3. 工具协议与权限"></a>3. 工具协议与权限</h2><h3 id="3-1-MCP-标准化工具连接"><a href="#3-1-MCP-标准化工具连接" class="headerlink" title="3.1 MCP 标准化工具连接"></a>3.1 MCP 标准化工具连接</h3><p>Agent 执行任务需要调用工具：读文件、改文件、跑测试、查 Git 历史、开 PR。MCP（Model Context Protocol）把工具连接标准化——工具注册自己的能力和参数 schema，Agent 按协议调用，运行时记录每次调用和结果。</p>
+<p>对于试点，工具按风险分档管理：</p>
+<table>
+<thead>
+<tr>
+<th>风险档位</th>
+<th>工具示例</th>
+<th>默认策略</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>只读</td>
-<td>搜代码、查图、看 diff</td>
-<td>自动</td>
+<td>搜索代码、查 Git log、读文件</td>
+<td>自动执行</td>
 </tr>
 <tr>
 <td>本地写</td>
-<td>改 worktree 里的文件、跑单测</td>
-<td>自动，但要审计</td>
+<td>修改 worktree 中的文件</td>
+<td>自动执行 + 审计日志</td>
+</tr>
+<tr>
+<td>测试</td>
+<td>运行 <code>pnpm test</code>、<code>pnpm lint</code></td>
+<td>自动执行 + 记录输出</td>
 </tr>
 <tr>
 <td>仓库写</td>
-<td>commit、开 PR</td>
-<td>自动 + 审计，或按仓库策略</td>
+<td><code>git commit</code>、创建 PR</td>
+<td>按策略控制</td>
 </tr>
 <tr>
 <td>基础设施</td>
@@ -503,94 +549,485 @@
 </tr>
 <tr>
 <td>生产</td>
-<td>生产日志、生产发布、迁库</td>
-<td>人工批准</td>
+<td>生产发布、数据库迁移</td>
+<td>必须人工批准</td>
 </tr>
 </tbody></table>
-<p>GitHub 把这个思想做到了 Agentic Workflow 里：Agent 默认只读，真正写 GitHub 的动作走声明式 <code>safe-outputs</code>，在隔离环境里校验后再执行。Agent 表达”我想开一个 PR”，不等于它手里已经握着写权限。</p>
-<p>这层先讲到风险分档就够。谁批准、出了问题谁负责，是第 06 篇治理要展开的。运行时这边记住一句：<strong>工具不是能力清单，是权限边界。</strong> 给得太少，任务做不完；给得太猛，它会在你没盯着的时候把不该动的地方动掉。</p>
-<p>OpenAI 接入的也不只 Git 和测试。应用能按 worktree 拉起实例，再接上浏览器、日志和指标。Agent 可以自己点页面、查 Trace。有的单次任务会跑六个小时，正好发生在人去睡觉的那段时间。到这一步，它做的早就不只是“帮我写个函数”，而是沿着环境里编码好的开发回路往前走。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://github.blog/changelog/2026-06-11-github-agentic-workflows-is-now-in-public-preview/">GitHub Agentic Workflows</a> — 默认只读，写操作经 sandbox、防火墙和 Safe Outputs</p>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://kiro.dev/docs/how-kiro-works/">How Kiro works</a> — Harness 在各端行为一致：同一套 Steering、权限、沙箱和压缩策略</p>
-</blockquote>
-<hr>
-<h2 id="工位：Worktree-和沙箱不是可选项"><a href="#工位：Worktree-和沙箱不是可选项" class="headerlink" title="工位：Worktree 和沙箱不是可选项"></a>工位：Worktree 和沙箱不是可选项</h2><p>两个 Agent 同时改同一个工作区，结局通常是：A 写的文件被 B 覆盖，分支纠缠，回滚都不知道回谁的。</p>
-<p>Git Worktree 把工位拆开。每个会话、每个 Subagent 可以有一份独立的工作树，改动互不踩脚，主分支保持干净。Claude Code 已经把 <code>--worktree</code> 和 Subagent 的 <code>isolation: worktree</code> 做成一等能力：子任务在临时 worktree 里干，干完没改动就自动清掉，有改动的留下来等人收。</p>
-<p>沙箱是另一道墙。文件系统隔离、网络隔离，减少”要不要批准这次命令”的弹窗，也减少 Agent 摸到密钥、扫到内网的机会。生产级运行时里，Workspace 至少要回答三个问题：</p>
+<p>谁批准、出了问题谁负责，是第 06 篇治理展开的内容。运行时这边的要点是：<strong>工具不是能力清单，是权限边界。</strong></p>
+<h3 id="3-2-权限由外部执行器强制，不靠-Prompt-或本地-Hook"><a href="#3-2-权限由外部执行器强制，不靠-Prompt-或本地-Hook" class="headerlink" title="3.2 权限由外部执行器强制，不靠 Prompt 或本地 Hook"></a>3.2 权限由外部执行器强制，不靠 Prompt 或本地 Hook</h3><p>在 Task 描述中写”不要修改 <code>packages/oauth</code>“是必要的，但不能作为唯一的权限控制。模型可能忽略指令、误解边界或通过间接路径绕过限制。</p>
+<p>同样，本地 pre-commit hook 和 chmod 也不是可靠的强制手段。Agent 以相同用户身份运行时，可以 <code>--no-verify</code> 跳过 hook，也可以 <code>chmod</code> 改回写权限。这些是”提醒”而非”强制”。</p>
+<p>权限必须由 Agent 无法绑定的外部执行器在系统层面强制执行：</p>
 <ul>
-<li>这份改动落在哪棵树上？</li>
-<li>这棵树能不能随便出网、随便读密钥？</li>
-<li>失败了能不能整棵丢掉，而不是在原分支上缝缝补补？</li>
+<li><strong>OS / 容器层面</strong>：非可写路径通过只读 bind-mount 挂载，或运行在受限用户/容器中。Agent 进程没有权限修改挂载配置。</li>
+<li><strong>服务端 CI 层面</strong>：push 到远端时，服务端钩子（不是本地 hook）检查 diff 范围，包含禁止路径的 push 被拒绝。Agent 无法修改服务端配置。</li>
+<li><strong>工具代理层面</strong>：Agent 不直接调用系统命令，而是通过受控的工具代理。代理根据权限策略过滤请求，越权调用被拦截并记录。</li>
 </ul>
-<p>登录限制如果拆成两个 Task——一个建 <code>LockService</code>，一个建 Redis 计数——它们不改同一批文件，就可以两个 worktree 并行。等两者都绿了，再在第三个工位上改 <code>AuthService</code> 把它们接起来。第 02 篇的 Task DAG，到这里才变成真正的并行，而不只是图画得好看。</p>
+<p>Prompt 告诉 Agent “不应该”做什么，本地 hook 是低成本的早期拦截，外部执行器保证它”不能”做什么。三者层层递进，核心保障在最外层。</p>
 <hr>
-<h2 id="一个不够用的时候，再拆"><a href="#一个不够用的时候，再拆" class="headerlink" title="一个不够用的时候，再拆"></a>一个不够用的时候，再拆</h2><p>第 01 篇写过：真实工程任务常常要规划、编码、测试、评审、安全检查。让一个 Agent 全干，不如让专门的角色各干各的。</p>
-<p>道理没错，但很容易用过头。</p>
-<p>如果改动只落在两三个文件，验收命令也明确，单 Agent 加反馈回路往往更稳。没必要让它一边放开手写代码，一边又换张脸给自己挑刺。多 Agent 会额外带来上下文分散和信息转发，中间丢东西很常见。</p>
-<p>再看该拆的信号：</p>
-<p><strong>任务太长，一个窗口装不下。</strong> 迁移、全仓巡检、大重构。拆开，让每个 Agent 只吃一段。</p>
-<p><strong>角色互相打架。</strong> 你没法在同一份系统提示词里，既让它大胆实现，又让它苛刻审查。Coder 和 Reviewer 分开，比在一个脑子里精神分裂有效。</p>
-<p><strong>工作天然能并行。</strong> 第 02 篇里 <code>TASK-001</code> 建 LockService、<code>TASK-002</code> 建计数器，没有互相依赖。GitHub Copilot CLI 的 <code>/fleet</code> 干的就是这个：编排者把目标拆成独立工作项，能并行的就同时派，子 Agent 各有窗口、共享文件系统、彼此不直接聊天，由编排者收口。</p>
-<p>Anthropic 把并行分成两种，别混：</p>
+<h2 id="4-失败分层返工"><a href="#4-失败分层返工" class="headerlink" title="4. 失败分层返工"></a>4. 失败分层返工</h2><h3 id="4-1-按根因回退到对应层级"><a href="#4-1-按根因回退到对应层级" class="headerlink" title="4.1 按根因回退到对应层级"></a>4.1 按根因回退到对应层级</h3><p>执行失败不应一律在 Task 层面重试。根据失败原因，返工应回退到对应层级：</p>
+<table>
+<thead>
+<tr>
+<th>失败类型</th>
+<th>根因所在层</th>
+<th>返工动作</th>
+<th>试点中的例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>编译错误、测试失败</td>
+<td>Task（实现）</td>
+<td>Agent 读取错误信息后修复，在当前工位重试</td>
+<td><code>LockService</code> 缺少 <code>RedisClient</code> import</td>
+</tr>
+<tr>
+<td>技术假设不成立</td>
+<td>Plan</td>
+<td>标记当前 Task 为 blocked，回退到 Plan 修订</td>
+<td>现有 RedisClient 不支持需要的原子递增</td>
+</tr>
+<tr>
+<td>验收条件缺失或矛盾</td>
+<td>Spec</td>
+<td>暂停执行，请求 Spec 修订并重新审批</td>
+<td>未定义锁定时长和解锁条件</td>
+</tr>
+<tr>
+<td>业务范围变化</td>
+<td>Intent</td>
+<td>暂停执行，请求 Intent 修订</td>
+<td>产品决定将 OAuth 也纳入限制范围</td>
+</tr>
+</tbody></table>
+<p>沿产物血缘回退时，<strong>只失效受影响的下游产物</strong>。Plan 修订后，只有依赖该 Plan 条目的 Task 需要重新执行，已完成且不受影响的 Task 保持不变。</p>
+<p>旧的已批准内容不能被 Agent 静默改写。Agent 可以提出修订建议并记录在 Evidence 中，但 Spec 和 Plan 的变更必须经过审批流程——Agent 提出修订请求，人批准后生成新版本。</p>
+<p>OAuth 相关的业务约束（如是否将 OAuth 纳入失败限制范围）由 Spec 判定，不由运行时在执行过程中自行决定。</p>
+<h3 id="4-2-保存失败-Evidence"><a href="#4-2-保存失败-Evidence" class="headerlink" title="4.2 保存失败 Evidence"></a>4.2 保存失败 Evidence</h3><p>失败的执行同样需要记录 Evidence：失败原因、尝试次数、错误日志、最终状态。</p>
+<p>这些记录有两个作用：</p>
+<ol>
+<li><strong>诊断返工方向</strong>：是实现问题、Plan 问题还是 Spec 问题。</li>
+<li><strong>防止重复失败</strong>：后续任务或重试时，可以参考之前的失败记录避免相同错误。</li>
+</ol>
+<p>Evidence 不是只有成功时才生成。”这次执行失败了，原因是 X，尝试了 Y 次，最后停在 Z 状态”本身就是有价值的工程记录。</p>
+<hr>
+<h2 id="5-恢复、取消与预算限额"><a href="#5-恢复、取消与预算限额" class="headerlink" title="5. 恢复、取消与预算限额"></a>5. 恢复、取消与预算限额</h2><h3 id="5-1-去重与防重入"><a href="#5-1-去重与防重入" class="headerlink" title="5.1 去重与防重入"></a>5.1 去重与防重入</h3><p>分布式环境中无法保证 exactly-once 执行。网络中断、进程崩溃或超时重启都可能导致同一个 Task 被重复领取。</p>
+<p>同一个 Agent 对同一个分支重复执行，也不保证产生相同的代码——模型调用本身是非确定性的。因此”Git 分支隔离”不等于”幂等”。</p>
+<p>应对策略不是追求 exactly-once，而是用去重机制加可恢复设计：</p>
 <ul>
-<li><strong>并行会话</strong>：另一个完整实例，自己的 worktree，彼此不知道对方。适合完全独立的任务。</li>
-<li><strong>子智能体</strong>：长在同一个会话里，自己有窗口和工具限制，干完把结果交回。适合”去验证一下应用是不是真的起来了”这种重复活。</li>
+<li><strong>operation_key</strong>：由 Task 版本引用和关键配置的哈希值组成（如 <code>TASK-002@v1 + config_hash</code>），标识”要做什么”。相同 operation_key 的重复请求被识别为同一个任务。</li>
+<li><strong>原子领取与租约</strong>：运行时通过原子操作领取 Task 并获得有时效的租约。租约未过期时，其他 runner 不能领取同一 Task。租约到期未续租，Task 回到可领取状态。</li>
+<li><strong>attempt_id 与 fencing token</strong>：每次尝试分配唯一的 <code>attempt_id</code>，但<strong>一个唯一 ID 本身不能让 Git 或 CI 拒绝旧执行者</strong>——Git 和 CI 不认识这个 token，它们只认分支引用和权限。真正的 fencing 依赖执行网关或状态库：它原子地保存当前持有的 lease epoch（单调递增）或现任 token，并在每次产生副作用前校验调用方是否仍是当前持有者。旧 attempt 的 epoch 已过期时，网关拒绝其请求，而不是把 token 转交给 Git 去判断。</li>
+<li><strong>外部系统不支持时降级</strong>：如果外部系统无法参与这个校验（例如它既不能携带 epoch 也不能在写入前回调网关），就不要假设 fencing 生效。此时选择串行化（同一 operation_key 同一时间只允许一个 run，旧 run 必须确认终止）或转人工恢复，并明确记录这是已知限制。</li>
+<li><strong>可恢复检查点</strong>：执行状态持久化到日志，崩溃后可以从最近的检查点恢复，而不是从头开始。但恢复不等于重放——从检查点继续时，Agent 可能生成不同的代码。</li>
 </ul>
-<p>实际协作时，有条规则很管用：Subagent 应该共享 <strong>Artifact + Context + Policy</strong>，而不是整段聊天记录。父会话的流水账塞给 Reviewer，只会把噪声一起带过去。给它 Spec、Plan、Diff 和测试输出，评审目标反而更清楚。</p>
-<p>登录限制落到角色上，可以很克制：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Orchestrator 读 Task DAG</span><br><span class="line">    ├── Coder A：LockService（worktree 1）</span><br><span class="line">    ├── Coder B：Redis Counter（worktree 2）</span><br><span class="line">    └── 两者完成后</span><br><span class="line">            Coder C：改 AuthService</span><br><span class="line">                 └── Tester：跑 auth + oauth 回归</span><br><span class="line">                      └── Reviewer：只看 diff 和越界</span><br></pre></td></tr></table></figure>
+<h3 id="5-2-取消与外部动作处理"><a href="#5-2-取消与外部动作处理" class="headerlink" title="5.2 取消与外部动作处理"></a>5.2 取消与外部动作处理</h3><p>取消场景包括：人工主动取消、Spec 被修订导致当前 Task 失效、外部依赖长时间不可用、blocked 超时。</p>
+<p>取消不等于”撤销一切”。有些外部动作一旦发起就无法保证完全撤回（CI 已触发、PR 已创建）。取消时的处理流程：</p>
+<ol>
+<li><strong>停止分发</strong>：不再发起新的工具调用。</li>
+<li><strong>尝试取消</strong>：对进行中的外部动作（CI run、PR）发送取消请求。</li>
+<li><strong>查询结果</strong>：对无法取消的动作，查询其最终状态。部分动作可能处于不确定状态（已触发但结果未知）。</li>
+<li><strong>补偿</strong>：对已完成但不应保留的外部动作执行补偿（关闭 PR、标记 CI 结果无效）。</li>
+<li><strong>记录</strong>：保留所有已产生的日志、部分结果和外部动作的最终状态（包括不确定状态）。不丢弃 Evidence。</li>
+</ol>
+<p>Worktree 标记为 abandoned，不合并到主分支。状态更新为 <code>cancelled</code>，记录取消原因和各外部动作的最终状态。</p>
+<p>超时是取消的一种特殊形式。每次执行应有时间上限（由系统强制），超时后按取消流程处理。</p>
+<h3 id="5-3-Token、调用与时间预算"><a href="#5-3-Token、调用与时间预算" class="headerlink" title="5.3 Token、调用与时间预算"></a>5.3 Token、调用与时间预算</h3><p>不受限的执行是危险的。Agent 可能在错误的方向上反复重试，消耗大量 token 和时间却没有进展。</p>
+<p>预算限额必须由执行器在系统层面强制，不能仅靠对话中的口头约定。”在聊天里说最多修 3 轮”不是硬上限——Agent 可能忽略指令继续重试。</p>
+<table>
+<thead>
+<tr>
+<th>预算类型</th>
+<th>设置方式</th>
+<th>超出时的动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Token 总量</td>
+<td>执行器配置硬上限（如简单修改 50K，中等任务 200K）</td>
+<td>执行器强制暂停，记录当前状态，请求人工判断</td>
+</tr>
+<tr>
+<td>工具调用次数</td>
+<td>执行器配置硬上限</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>重试次数</td>
+<td>执行器配置硬上限（如 3 次）</td>
+<td>标记为 failed，进入返工诊断</td>
+</tr>
+<tr>
+<td>墙钟时间</td>
+<td>执行器配置硬上限</td>
+<td>超时取消</td>
+</tr>
+</tbody></table>
+<p>预算耗尽不等于任务失败——它意味着”在给定资源内没有完成”，可能是任务拆分不够细、上下文不足或 Plan 有误。记录这个事实本身就是有价值的反馈。</p>
+<hr>
+<h2 id="6-单-Agent-优先，并行在依赖允许时合并"><a href="#6-单-Agent-优先，并行在依赖允许时合并" class="headerlink" title="6. 单 Agent 优先，并行在依赖允许时合并"></a>6. 单 Agent 优先，并行在依赖允许时合并</h2><h3 id="6-1-何时单-Agent-就够"><a href="#6-1-何时单-Agent-就够" class="headerlink" title="6.1 何时单 Agent 就够"></a>6.1 何时单 Agent 就够</h3><p>如果改动只涉及两三个文件，验收命令明确，单 Agent 加反馈回路通常更稳定。多 Agent 会带来上下文分散、信息转发和协调开销，中间丢信息的风险不低。</p>
+<p>判断标准：</p>
+<ul>
+<li>修改范围在一个模块内，且文件数可控 – 单 Agent</li>
+<li>验收条件可以用一组测试命令覆盖 – 单 Agent</li>
+<li>任务在合理的 token 和时间预算内可完成 – 单 Agent</li>
+</ul>
+<h3 id="6-2-依赖链与并行条件"><a href="#6-2-依赖链与并行条件" class="headerlink" title="6.2 依赖链与并行条件"></a>6.2 依赖链与并行条件</h3><p>在本篇的试点示例中，TASK-001（新增 LockService）和 TASK-002（改 AuthService 接入 LockService）存在依赖关系，必须顺序执行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"># 假设试点示例，与第 02 篇 Task 编号一致</span><br><span class="line">Task 依赖链:</span><br><span class="line">  TASK-001@v1: 新增 LockService  (worktree-1)</span><br><span class="line">  TASK-002@v1: 改 AuthService    (worktree-2，依赖 TASK-001)</span><br><span class="line"></span><br><span class="line">执行流程:</span><br><span class="line">  TASK-001 先执行并通过自检</span><br><span class="line">  -&gt; 合并到集成分支</span><br><span class="line">  -&gt; TASK-002 在合并后的分支上执行</span><br><span class="line">  -&gt; 全部完成后提交到 L5 验证</span><br></pre></td></tr></table></figure>
 
-<p>三个 Coder 不是因为”多就是强”，是因为 DAG 允许并行，且文件边界清楚。Reviewer 单独出来，是因为写代码的人不该给自己打分——第 02 篇里那个”测试过了但 OAuth 被顺手改了”的 PR，就是自己审自己的典型结局。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://github.blog/ai-and-ml/github-copilot/run-multiple-agents-at-once-with-fleet-in-copilot-cli/">Run multiple agents at once with /fleet</a> — 编排者拆任务、并行派发、子 Agent 不共享对话历史</p>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/worktrees">Run parallel sessions with worktrees</a> — 并行会话用 worktree 隔离文件编辑；Subagent 可单独隔离</p>
-</blockquote>
-<hr>
-<h2 id="失败了怎么办，比成功路径更重要"><a href="#失败了怎么办，比成功路径更重要" class="headerlink" title="失败了怎么办，比成功路径更重要"></a>失败了怎么办，比成功路径更重要</h2><p>演示里的 Agent 总是一遍成功，进了真实仓库就没这么省心了。</p>
-<p>运行时如果没有 Recovery，循环就会在失败处空转，或者直接把烂 diff 丢给你。一套能用的恢复策略，按代价从低到高：</p>
-<p><strong>有限地再试一次。</strong> 测试偶发失败、网络抖一下、锁没抢到，都可以重试，但次数必须封顶。</p>
-<p><strong>换条路。</strong> 同一处改了三轮还红，多半不是再改一次就能解决。回到 Plan，看看任务是不是拆错了，或者上下文包漏了共享下游。</p>
-<p><strong>必要时丢掉整个工位。</strong> Worktree 的价值就在这里：失败实验可以直接舍弃，主分支不受影响，比在脏工作区里继续缝补安全得多。</p>
-<p><strong>该停就交给人。</strong> 跑了几轮仍不满足验收，或者必须碰生产、迁库、修改 <code>packages/oauth</code> 这类明确禁区，就别再硬闯。Agent 卡住往往也是环境发出的信号：缺的是工具、护栏，还是文档？把缺口补进仓库，再让它重新走一遍。人修环境，Agent 修代码。长期反过来做，Harness 最后还是会退回普通 IDE。</p>
-<p>编排规模再往上，人盯会话会先崩。OpenAI 发现一个人舒服地管 3～5 个 Codex 会话，再多就开始忘谁在干什么。他们做了 Symphony：把 Issue Tracker 变成控制面，每个开放任务配一个 Agent 工位，崩了就拉起来，新任务自动领。人不再管理窗口，改为管理队列和结果。</p>
-<p>这已经接近”Agent 劳动力调度”。大多数团队现在用不到。但方向要清楚：L4 的终点不是你开十个聊天窗口，是 Task 进入队列之后，运行时自己领、自己跑、自己在失败时按策略恢复。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://openai.com/index/open-source-codex-orchestration-symphony/">An open-source spec for Codex orchestration: Symphony</a> — 不要让人管理 Agent Session，让 Agent 从工作队列领取任务</p>
-</blockquote>
-<hr>
-<h2 id="你现在就能接上的，和必须做成平台的"><a href="#你现在就能接上的，和必须做成平台的" class="headerlink" title="你现在就能接上的，和必须做成平台的"></a>你现在就能接上的，和必须做成平台的</h2><p>对照自己让 Agent 干活的方式，多半能对上其中一档。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">L0  对话式改代码</span><br><span class="line">    你催一步，它走一步，测试和 PR 都是你的</span><br><span class="line"></span><br><span class="line">L1  有循环、有验证命令</span><br><span class="line">    地图文件里写了 make test；失败了它会自己再改</span><br><span class="line"></span><br><span class="line">L2  有工位</span><br><span class="line">    worktree / 沙箱，并行任务互不踩；计划模式是默认入口</span><br><span class="line"></span><br><span class="line">L3  有角色</span><br><span class="line">    Coder / Tester / Reviewer 分开，共享的是产物和上下文，不是聊天记录</span><br><span class="line"></span><br><span class="line">L4  有队列</span><br><span class="line">    Task 进来自动领工位，崩溃重启，人只看 PR 和升级单</span><br></pre></td></tr></table></figure>
-
-<p>L0 到 L1，今天就能做。给仓库一条验证命令，写进 <code>AGENTS.md</code>，完成定义里必须跑过它。修 Bug 时先固定失败测试。这是投入最小、体感最明显的一步。</p>
-<p>L1 到 L2，打开计划模式当默认，并行任务用 worktree。别在同一个脏目录里让两个 Agent 抢文件。</p>
-<p>L2 到 L3，只在 DAG 真的能并行、或者审查必须独立时再拆。两三个文件的小改动，硬上舰队，编排本身比改代码还贵。</p>
-<p>L3 到 L4 是平台活：把第 02 篇的 Task 当成队列里的工作项，而不是聊天里的一句话。做到这一档，Agent 才算进入研发系统，而不只是进了你的编辑器。</p>
-<p>工程师的日常也会跟着变化：少写一些重复代码，多花时间把意图写成 Task，把环境补到 Agent 真能使用。遇到失败时，也不只是催一句“再试一次”，而是看看工作现场缺了什么。</p>
-<p>OpenAI 那句话翻成工作语言，大概就是：<strong>人掌舵，Agent 划桨；桨划不动，先修船，别急着跳下去游。</strong></p>
-<hr>
-<h2 id="📝-小结"><a href="#📝-小结" class="headerlink" title="📝 小结"></a>📝 小结</h2><ul>
-<li>完整工程任务不是生成 diff，是从 Task 走到可提交的变更：计划、实现、自检、PR</li>
-<li>Harness 是 Agent 的工作现场：Runtime、工具、工位、编排、恢复，缺一块就会停在半路</li>
-<li>循环能转，是因为每一步有工具、每一步有反馈；没有非零退出的验证命令，Agent 不知道什么叫做完</li>
-<li>工具要按风险分档；MCP 是桥，权限才是边界</li>
-<li>Worktree 和沙箱让并行和失败可丢弃；多 Agent 只在任务够长、角色冲突、或能并行时才划算</li>
-<li>Subagent 共享产物和策略，不要共享整段聊天；人最终管的是队列和结果，不是十个会话窗口</li>
-<li>下一层才证明它做对了——测试绿了不等于任务对了</li>
-</ul>
-<hr>
-<h2 id="🔮-下一篇预告"><a href="#🔮-下一篇预告" class="headerlink" title="🔮 下一篇预告"></a>🔮 下一篇预告</h2><p>Agent 把活干完了，测试也绿了。就该合并吗？</p>
-<p>不一定。它可能改了不该改的地方，删了旧测试，引入了新的 Redis 客户端。传统测试回答”代码跑起来没有失败”。AI Native 还要回答”Agent 有没有做对这件工程任务”。</p>
-<p>下一篇进入 L5——<strong>持续验证：从 Test 到 Eval 到 Evidence</strong>。怎么证明这次变更可信，以及为什么 PR 里不该只剩一个 Diff。</p>
-<hr>
-<blockquote>
-<p>📚 <strong>系列导航</strong></p>
+<p>并行执行的前提是 Task 之间没有文件级依赖，可以各自在独立 worktree 中执行后再合并。以下信号出现时考虑并行：</p>
 <ul>
-<li>第 00 篇：代码不再是瓶颈，那瓶颈在哪？</li>
+<li><strong>DAG 允许</strong>：两个 Task 修改不同模块、不共享文件，合并时不会冲突。</li>
+<li><strong>角色冲突</strong>：编码和审查不应在同一个 Agent 中进行——写代码的人不该给自己打分。</li>
+<li><strong>任务太长</strong>：单个 Agent 的 token 预算或上下文窗口无法容纳完整任务。</li>
+</ul>
+<p>Subagent 之间共享的是产物（Spec、Plan、Context Pack）和策略（权限、预算），不是整段聊天记录。父会话的对话流水账塞给 Reviewer，只会把噪声一起带过去。给它 Spec、Diff 和测试输出，审查目标反而更清楚。</p>
+<hr>
+<h2 id="7-Execution-run：一次执行的完整记录"><a href="#7-Execution-run：一次执行的完整记录" class="headerlink" title="7. Execution-run：一次执行的完整记录"></a>7. Execution-run：一次执行的完整记录</h2><h3 id="7-1-YAML-示例"><a href="#7-1-YAML-示例" class="headerlink" title="7.1 YAML 示例"></a>7.1 YAML 示例</h3><p>以下是一份假设试点中的 execution-run 记录，对应 TASK-002（改 AuthService 接入 LockService）的一次执行。实际格式可根据团队工具链调整，核心是把执行过程和结果记录完整：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 假设试点示例，非本仓库已有文件</span></span><br><span class="line"><span class="attr">execution-run:</span></span><br><span class="line">  <span class="comment"># --- 标识 ---</span></span><br><span class="line">  <span class="attr">run_id:</span> <span class="string">&quot;run-20260910-002-a1b2c3&quot;</span></span><br><span class="line">  <span class="attr">attempt_id:</span> <span class="string">&quot;att-20260910-002-002&quot;</span>     <span class="comment"># 当前最终尝试的唯一标识</span></span><br><span class="line">  <span class="attr">lease_epoch:</span> <span class="number">7</span>                         <span class="comment"># 网关原子保存的当前持有者世代号，副作用前校验</span></span><br><span class="line">  <span class="attr">operation_key:</span> <span class="string">&quot;TASK-002@v1:cfg-8f3e&quot;</span>  <span class="comment"># Task 版本 + 配置哈希，用于去重</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 产物引用 ---</span></span><br><span class="line">  <span class="attr">task_ref:</span> <span class="string">&quot;TASK-002@v1&quot;</span></span><br><span class="line">  <span class="attr">spec_version:</span> <span class="string">&quot;SPEC-001@v1&quot;</span></span><br><span class="line">  <span class="attr">plan_version:</span> <span class="string">&quot;PLAN-001@v1&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 工位 ---</span></span><br><span class="line">  <span class="attr">workspace:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">worktree</span></span><br><span class="line">    <span class="attr">root:</span> <span class="string">&quot;/srv/runs/run-20260910-002&quot;</span>   <span class="comment"># 该 run 的根目录，worktree/context/logs 都落在这里</span></span><br><span class="line">    <span class="attr">branch:</span> <span class="string">&quot;agent/TASK-002-auth-lock&quot;</span></span><br><span class="line">    <span class="attr">base_commit:</span> <span class="string">&quot;abc1234&quot;</span>               <span class="comment"># 执行基准 commit</span></span><br><span class="line">    <span class="attr">head_commit:</span> <span class="string">&quot;def5678&quot;</span>               <span class="comment"># 执行完成后的 commit（运行中为空）</span></span><br><span class="line">    <span class="attr">container:</span></span><br><span class="line">      <span class="attr">image:</span> <span class="string">&quot;ci/node:20-bookworm-slim&quot;</span>  <span class="comment"># 固定 tag（生产建议锁 digest）</span></span><br><span class="line">      <span class="attr">mount:</span> <span class="string">&quot;/srv/runs/run-20260910-002/worktree -&gt; /work&quot;</span></span><br><span class="line">      <span class="attr">user:</span> <span class="string">&quot;1001:1001&quot;</span>                  <span class="comment"># 非 root，与其他 run 隔离</span></span><br><span class="line">    <span class="attr">isolation:</span></span><br><span class="line">      <span class="attr">method:</span> <span class="string">&quot;container&quot;</span>                <span class="comment"># os-mount | container | vm</span></span><br><span class="line">      <span class="attr">readonly_enforced:</span> <span class="literal">true</span>            <span class="comment"># 非可写路径由系统强制只读</span></span><br><span class="line">      <span class="attr">network_policy:</span> <span class="string">&quot;deny-all-except-registry&quot;</span></span><br><span class="line">      <span class="attr">secrets_accessible:</span> <span class="literal">false</span>          <span class="comment"># Agent 进程不可见生产凭证</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 上下文 ---</span></span><br><span class="line">  <span class="attr">context_pack:</span></span><br><span class="line">    <span class="attr">ref:</span> <span class="string">&quot;CTX-TASK-002@v1&quot;</span></span><br><span class="line">    <span class="attr">includes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;repo-map.md&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;auth-callgraph.json&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;test-inventory.md&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 权限 ---</span></span><br><span class="line">  <span class="attr">permissions:</span></span><br><span class="line">    <span class="attr">deny_overrides:</span> <span class="literal">true</span>                 <span class="comment"># 路径同时命中多条规则时，deny/no_access 优先</span></span><br><span class="line">    <span class="attr">writable:</span>                            <span class="comment"># 精确到文件，不给整包写权限</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/AuthService.ts&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/__tests__/auth.lock.test.ts&quot;</span>   <span class="comment"># 新增测试，覆盖新行为</span></span><br><span class="line">    <span class="attr">read_only:</span>                           <span class="comment"># 可读不可写，由系统强制</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/TokenService.ts&quot;</span>               <span class="comment"># 被 OAuth 共享，禁止改动</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/LockService.ts&quot;</span>                <span class="comment"># TASK-001 产物，本 Task 只消费</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/shared/**&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/oauth/**&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/__tests__/acceptance/**&quot;</span>       <span class="comment"># 受保护验收用例</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;.github/workflows/**&quot;</span>                            <span class="comment"># CI 门禁定义</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;policy/**&quot;</span>                                       <span class="comment"># 权限与审批策略</span></span><br><span class="line">    <span class="attr">no_access:</span>                           <span class="comment"># 绝对禁止，既不读也不写</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;/run/secrets/prod/**&quot;</span>                           <span class="comment"># 生产凭证</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;/var/log/audit/**&quot;</span>                              <span class="comment"># 审计日志</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;infra/authorization/**&quot;</span>                         <span class="comment"># 授权策略库</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 预算 ---</span></span><br><span class="line">  <span class="attr">budget:</span></span><br><span class="line">    <span class="attr">max_tokens:</span> <span class="number">200000</span></span><br><span class="line">    <span class="attr">max_tool_calls:</span> <span class="number">150</span></span><br><span class="line">    <span class="attr">max_retries:</span> <span class="number">3</span>                       <span class="comment"># 由执行器硬性强制</span></span><br><span class="line">    <span class="attr">max_wall_time:</span> <span class="string">&quot;30m&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 执行结果 ---</span></span><br><span class="line">  <span class="attr">execution:</span></span><br><span class="line">    <span class="attr">status:</span> <span class="string">self_checked</span>                 <span class="comment"># queued | preparing | running | blocked</span></span><br><span class="line">                                         <span class="comment"># | self_checking | self_checked | failed | cancelled</span></span><br><span class="line">    <span class="attr">started_at:</span> <span class="string">&quot;2026-09-10T14:00:00Z&quot;</span></span><br><span class="line">    <span class="attr">finished_at:</span> <span class="string">&quot;2026-09-10T14:18:32Z&quot;</span></span><br><span class="line">    <span class="attr">tokens_used:</span> <span class="number">87420</span></span><br><span class="line">    <span class="attr">tool_calls_used:</span> <span class="number">47</span></span><br><span class="line">    <span class="attr">retries_used:</span> <span class="number">1</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- 自检 ---</span></span><br><span class="line">  <span class="attr">self_check:</span></span><br><span class="line">    <span class="attr">build:</span> <span class="string">pass</span></span><br><span class="line">    <span class="attr">lint:</span> <span class="string">pass</span></span><br><span class="line">    <span class="attr">test_auth:</span> <span class="string">pass</span></span><br><span class="line">    <span class="attr">test_regression:</span> <span class="string">pass</span>                <span class="comment"># 回归测试，确认未影响 OAuth 等已有行为</span></span><br><span class="line">    <span class="attr">diff_scope:</span> <span class="string">pass</span>                     <span class="comment"># diff 未包含 read_only/no_access 路径的写入</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># --- Evidence ---</span></span><br><span class="line">  <span class="attr">evidence:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">execution</span></span><br><span class="line">    <span class="attr">outcome:</span> <span class="string">pass</span>                        <span class="comment"># pass | fail | partial，仅指最终一次自检</span></span><br><span class="line">    <span class="attr">test_log:</span> <span class="string">&quot;logs/test-output/run-002-att-002.txt&quot;</span></span><br><span class="line">    <span class="attr">diff_ref:</span> <span class="string">&quot;abc1234..def5678&quot;</span>         <span class="comment"># base_commit..head_commit</span></span><br><span class="line">    <span class="attr">attempts:</span>                            <span class="comment"># 各次尝试的引用，历史失败不因最终通过而抹去</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">attempt_id:</span> <span class="string">&quot;att-20260910-002-001&quot;</span></span><br><span class="line">        <span class="attr">status:</span> <span class="string">failed</span></span><br><span class="line">        <span class="attr">test_log:</span> <span class="string">&quot;logs/test-output/run-002-att-001.txt&quot;</span></span><br><span class="line">        <span class="attr">reason:</span> <span class="string">&quot;构建失败：AuthService 注入 LockService 时参数类型不匹配（未引入 LockService 导出的类型）&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">attempt_id:</span> <span class="string">&quot;att-20260910-002-002&quot;</span></span><br><span class="line">        <span class="attr">status:</span> <span class="string">self_checked</span></span><br><span class="line">        <span class="attr">test_log:</span> <span class="string">&quot;logs/test-output/run-002-att-002.txt&quot;</span></span><br><span class="line">    <span class="attr">failures:</span> []                         <span class="comment"># 仅列出本次最终自检的失败项，不含历史 attempt</span></span><br><span class="line">    <span class="attr">notes:</span> <span class="string">&quot;共 2 次 attempt；att-001 构建失败后修复，att-002 通过。历史失败见 attempts。&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">next_step:</span> <span class="string">awaiting_verification</span>       <span class="comment"># 提交到 L5</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="7-2-逐字段说明"><a href="#7-2-逐字段说明" class="headerlink" title="7.2 逐字段说明"></a>7.2 逐字段说明</h3><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>run_id</code></td>
+<td>本次执行的唯一标识，用于日志关联和追溯</td>
+</tr>
+<tr>
+<td><code>attempt_id</code></td>
+<td>本次尝试的唯一标识，用于日志关联；单独不能阻止旧执行者写入</td>
+</tr>
+<tr>
+<td><code>lease_epoch</code></td>
+<td>网关/状态库原子保存的当前持有者世代号（单调递增）；副作用前校验调用方是否仍为现任持有者，过期请求被拒绝</td>
+</tr>
+<tr>
+<td><code>operation_key</code></td>
+<td>Task 版本 + 配置哈希，标识”要做什么”；相同 key 的重复请求视为同一任务，用于去重</td>
+</tr>
+<tr>
+<td><code>task_ref</code></td>
+<td>关联的 Task 版本引用（如 TASK-002@v1），可追溯到 Plan 和 Spec</td>
+</tr>
+<tr>
+<td><code>spec_version</code></td>
+<td>执行依据的 Spec 版本（如 SPEC-001@v1），确保可复现</td>
+</tr>
+<tr>
+<td><code>plan_version</code></td>
+<td>执行依据的 Plan 版本（如 PLAN-001@v1）</td>
+</tr>
+<tr>
+<td><code>workspace.type</code></td>
+<td>工位类型：worktree（独立分支）或 container（专用容器）</td>
+</tr>
+<tr>
+<td><code>workspace.root</code></td>
+<td>该 run 的根目录，worktree、context、logs 都落在此目录下，便于整体清理</td>
+</tr>
+<tr>
+<td><code>workspace.branch</code></td>
+<td>独立分支名，所有修改落在此分支</td>
+</tr>
+<tr>
+<td><code>workspace.base_commit</code></td>
+<td>基准 commit，明确”从哪个点开始改”，固定引用而非浮动分支名</td>
+</tr>
+<tr>
+<td><code>workspace.head_commit</code></td>
+<td>执行完成后的最终 commit，与 base_commit 构成完整 diff 范围</td>
+</tr>
+<tr>
+<td><code>workspace.container.image</code></td>
+<td>容器镜像，建议固定 tag；生产环境锁 digest 以防镜像漂移</td>
+</tr>
+<tr>
+<td><code>workspace.container.mount</code></td>
+<td>宿主机目录到容器内路径的挂载关系</td>
+</tr>
+<tr>
+<td><code>workspace.container.user</code></td>
+<td>容器内运行用户（非 root），与其他 run 隔离</td>
+</tr>
+<tr>
+<td><code>workspace.isolation.method</code></td>
+<td>隔离实现方式：os-mount（OS 只读挂载）、container、vm</td>
+</tr>
+<tr>
+<td><code>workspace.isolation.readonly_enforced</code></td>
+<td>非可写路径是否由系统强制只读（不是靠 Prompt 约定）</td>
+</tr>
+<tr>
+<td><code>workspace.isolation.network_policy</code></td>
+<td>网络访问策略，如仅允许包注册表</td>
+</tr>
+<tr>
+<td><code>workspace.isolation.secrets_accessible</code></td>
+<td>Agent 进程是否能访问生产凭证</td>
+</tr>
+<tr>
+<td><code>context_pack.ref</code></td>
+<td>Context Pack 版本引用（如 CTX-TASK-002@v1），确保上下文可追溯</td>
+</tr>
+<tr>
+<td><code>context_pack.includes</code></td>
+<td>Context Pack 中包含的资源文件列表</td>
+</tr>
+<tr>
+<td><code>permissions.deny_overrides</code></td>
+<td>同一路径命中多条规则时的优先级：deny/no_access 优先于 writable</td>
+</tr>
+<tr>
+<td><code>permissions.writable</code></td>
+<td>允许 Agent 读写的路径，应精确到文件而非整个包，避免连带修改 TokenService 或受保护测试</td>
+</tr>
+<tr>
+<td><code>permissions.read_only</code></td>
+<td>允许读取但禁止写入的路径：OAuth 共享模块、上游 Task 产物、受保护验收用例、CI 门禁与策略目录</td>
+</tr>
+<tr>
+<td><code>permissions.no_access</code></td>
+<td>完全不读不写的路径：生产凭证、审计日志、授权策略库。不使用空列表占位</td>
+</tr>
+<tr>
+<td><code>budget.max_tokens</code></td>
+<td>Token 消耗硬上限，由执行器强制</td>
+</tr>
+<tr>
+<td><code>budget.max_tool_calls</code></td>
+<td>工具调用次数硬上限</td>
+</tr>
+<tr>
+<td><code>budget.max_retries</code></td>
+<td>自检失败后重试次数硬上限</td>
+</tr>
+<tr>
+<td><code>budget.max_wall_time</code></td>
+<td>墙钟时间硬上限</td>
+</tr>
+<tr>
+<td><code>execution.status</code></td>
+<td>本次 run 的最终状态，对应状态机中的终态或当前态</td>
+</tr>
+<tr>
+<td><code>execution.started_at</code> / <code>finished_at</code></td>
+<td>执行起止时间</td>
+</tr>
+<tr>
+<td><code>execution.tokens_used</code></td>
+<td>实际消耗的 token 数</td>
+</tr>
+<tr>
+<td><code>execution.tool_calls_used</code></td>
+<td>实际工具调用次数</td>
+</tr>
+<tr>
+<td><code>execution.retries_used</code></td>
+<td>实际重试次数，配合 <code>max_retries</code> 理解预算使用情况</td>
+</tr>
+<tr>
+<td><code>self_check.build</code> / <code>lint</code></td>
+<td>构建和静态分析是否通过</td>
+</tr>
+<tr>
+<td><code>self_check.test_auth</code></td>
+<td>与当前任务直接相关的测试是否通过</td>
+</tr>
+<tr>
+<td><code>self_check.test_regression</code></td>
+<td>回归测试是否通过（确认未破坏已有行为）</td>
+</tr>
+<tr>
+<td><code>self_check.diff_scope</code></td>
+<td>diff 是否超出了 permissions 中声明的可写范围</td>
+</tr>
+<tr>
+<td><code>evidence.type</code></td>
+<td>Evidence 类型，此处为 execution（执行记录）</td>
+</tr>
+<tr>
+<td><code>evidence.outcome</code></td>
+<td>本次 run 的自检结论：pass / fail / partial</td>
+</tr>
+<tr>
+<td><code>evidence.test_log</code></td>
+<td>最终一次执行的测试输出路径</td>
+</tr>
+<tr>
+<td><code>evidence.diff_ref</code></td>
+<td>diff 引用，使用 base_commit..head_commit 格式（固定 commit 引用）</td>
+</tr>
+<tr>
+<td><code>evidence.attempts</code></td>
+<td>各次 attempt 的 attempt_id、状态、日志与失败原因；最终通过也不抹去历史失败记录</td>
+</tr>
+<tr>
+<td><code>evidence.failures</code></td>
+<td>本次最终自检的失败项，全部通过时为空数组；不代表历史上没有失败，历史见 <code>attempts</code></td>
+</tr>
+<tr>
+<td><code>evidence.notes</code></td>
+<td>执行过程中的关键事件，如重试原因</td>
+</tr>
+<tr>
+<td><code>next_step</code></td>
+<td>执行完成后的去向：awaiting_verification（提交 L5）、needs_rework、cancelled</td>
+</tr>
+</tbody></table>
+<p>这份 YAML 不是运行时的配置文件，而是执行完成后的记录。它让后续的 L5 验证、人工审查和事故追溯都能回到”这次执行到底发生了什么”。</p>
+<hr>
+<h2 id="8-安全降级与产物保护"><a href="#8-安全降级与产物保护" class="headerlink" title="8. 安全降级与产物保护"></a>8. 安全降级与产物保护</h2><h3 id="8-1-安全降级不默认-fail-open"><a href="#8-1-安全降级不默认-fail-open" class="headerlink" title="8.1 安全降级不默认 fail-open"></a>8.1 安全降级不默认 fail-open</h3><p>当依赖的安全服务（如隔离环境、权限检查）不可用时，运行时应暂停执行而非绕过安全检查继续运行。</p>
+<p>fail-open（安全组件故障时放行所有操作）在安全敏感场景中不可接受。默认行为应是 fail-closed：安全检查不可用时，执行进入 <code>blocked</code> 状态，等待服务恢复或人工介入。</p>
+<table>
+<thead>
+<tr>
+<th>不可用组件</th>
+<th>默认行为</th>
+<th>不应该做的</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>隔离环境（容器/挂载）</td>
+<td>进入 blocked，等待恢复或人工启动隔离</td>
+<td>在无隔离环境中直接运行</td>
+</tr>
+<tr>
+<td>权限检查服务</td>
+<td>进入 blocked，等待恢复</td>
+<td>跳过权限检查继续执行</td>
+</tr>
+<tr>
+<td>测试服务</td>
+<td>暂停自检，不进入 self_checked</td>
+<td>跳过测试直接提交</td>
+</tr>
+</tbody></table>
+<h3 id="8-2-沿血缘只失效受影响产物"><a href="#8-2-沿血缘只失效受影响产物" class="headerlink" title="8.2 沿血缘只失效受影响产物"></a>8.2 沿血缘只失效受影响产物</h3><p>执行过程中发现 Spec 需要修订（例如缺少解锁条件定义），回退时只失效依赖该 Spec 条目的下游产物。已批准且不受影响的其他 Task 结果保持有效。</p>
+<p>Agent 可以在 Evidence 中记录”发现 Spec 缺少 X 定义，建议修订”，但不能直接修改已批准的 Spec 内容。已批准产物的变更必须经过审批流程——Agent 提出修订请求，人批准后生成新版本。</p>
+<h3 id="8-3-验证前不得发布"><a href="#8-3-验证前不得发布" class="headerlink" title="8.3 验证前不得发布"></a>8.3 验证前不得发布</h3><p>执行状态进入 <code>self_checked</code> 仅表示本次 run 的自检通过。在 L5 的独立验证完成之前，变更不得合并到主分支或触发发布流程。</p>
+<p>完整的状态流转：<code>self_checked</code> -&gt; <code>awaiting_verification</code> -&gt; （L5 通过）-&gt; <code>verified</code> -&gt; （审批通过）-&gt; 可合并/发布。</p>
+<p>跳过 L5 直接发布，等于让 Agent 的自检结果成为发布依据。自检是”我觉得我做对了”，独立验证是”有人检查过你确实做对了”——二者不能互相替代。</p>
+<hr>
+<h2 id="9-试点实践与验收"><a href="#9-试点实践与验收" class="headerlink" title="9. 试点实践与验收"></a>9. 试点实践与验收</h2><h3 id="9-1-今天就能做的实践步骤"><a href="#9-1-今天就能做的实践步骤" class="headerlink" title="9.1 今天就能做的实践步骤"></a>9.1 今天就能做的实践步骤</h3><p>不需要等完整平台建好。以下步骤可以在现有工具链上逐步推进：</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>具体动作</th>
+<th>对应本篇内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 给执行加反馈回路</td>
+<td>在仓库地图文件（如 AGENTS.md）中写明测试命令；要求 Agent 完成后必须运行并报告结果</td>
+<td>状态机中的 self_checking</td>
+</tr>
+<tr>
+<td>2. 用 worktree + 系统隔离</td>
+<td>Agent 任务在独立分支上执行；非可写路径通过 OS 只读挂载或容器 volume mount 强制保护</td>
+<td>第 1 节工位隔离</td>
+</tr>
+<tr>
+<td>3. 设置系统级预算</td>
+<td>在执行器/工具链中配置 token 上限、重试硬上限和超时时间，不依赖对话约定</td>
+<td>第 5.3 节预算限额</td>
+</tr>
+<tr>
+<td>4. 记录执行过程</td>
+<td>保留测试输出、diff、重试原因到 PR 描述中</td>
+<td>第 7 节 execution-run</td>
+</tr>
+<tr>
+<td>5. 服务端权限保护</td>
+<td>服务端钩子拒绝超出 scope 的 push；Agent 不能直接 push 到主分支，必须通过 PR</td>
+<td>第 3.2 节权限强制</td>
+</tr>
+</tbody></table>
+<h3 id="9-2-失败时怎么处置"><a href="#9-2-失败时怎么处置" class="headerlink" title="9.2 失败时怎么处置"></a>9.2 失败时怎么处置</h3><table>
+<thead>
+<tr>
+<th>失败场景</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>测试反复失败，重试达到上限</td>
+<td>执行器强制停止，保存日志和失败 Evidence，检查 Plan 假设是否成立</td>
+</tr>
+<tr>
+<td>Agent 修改了只读路径</td>
+<td>系统级只读挂载直接拒绝写入；若通过其他途径提交，服务端钩子拒绝 push，记录越界事件</td>
+</tr>
+<tr>
+<td>Token 预算耗尽</td>
+<td>执行器强制暂停，保存当前状态，评估任务拆分是否合理</td>
+</tr>
+<tr>
+<td>隔离环境不可用</td>
+<td>进入 blocked（fail-closed），不在无隔离环境中执行</td>
+</tr>
+<tr>
+<td>Spec 存在遗漏</td>
+<td>记录发现到 Evidence，暂停执行，提请 Spec 修订</td>
+</tr>
+</tbody></table>
+<h3 id="9-3-验收指标"><a href="#9-3-验收指标" class="headerlink" title="9.3 验收指标"></a>9.3 验收指标</h3><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>想回答什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自检通过率</td>
+<td>Agent 首次自检通过的比例，反映 Context Pack 和 Plan 质量</td>
+</tr>
+<tr>
+<td>平均重试次数</td>
+<td>每次执行的平均重试次数，过高说明 Plan 或上下文有问题</td>
+</tr>
+<tr>
+<td>权限拦截有效性</td>
+<td>通过主动边界测试（负向演练）验证隔离机制是否工作；正常任务中的越界次数应趋近于零</td>
+</tr>
+<tr>
+<td>执行到验证的时间</td>
+<td>从 Task 进入队列到提交 L5 的时间</td>
+</tr>
+<tr>
+<td>失败 Evidence 完整率</td>
+<td>失败执行是否都有原因、日志和状态记录</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="10-小结"><a href="#10-小结" class="headerlink" title="10. 小结"></a>10. 小结</h2><ul>
+<li>执行不是一段脚本，是一个状态机：queued -&gt; preparing -&gt; running -&gt; self_checking -&gt; self_checked / failed / blocked / cancelled。<code>self_checked</code> 表示本次 run 自检通过，不表示 Task 已完成。</li>
+<li>从第一天起需要有效的系统级隔离（OS 只读挂载或容器），不能只靠 worktree 分支隔离。没有任何隔离是完美的，但没有隔离是不可接受的。</li>
+<li>model 调用成功不等于任务成功。自检覆盖代码层面，L5 验证覆盖任务层面。</li>
+<li>权限由外部执行器强制执行（OS 挂载、服务端钩子、工具代理），不靠 Prompt 约定或可绕过的本地 hook。</li>
+<li>失败按根因回退：实现问题回 Task，假设不成立回 Plan，条件缺失回 Spec。沿血缘只失效受影响产物，旧批准内容不能静默改写。</li>
+<li>安全降级不默认 fail-open。验证前不得发布。</li>
+<li>分布式环境不保证 exactly-once：用 operation_key 去重、原子领取加租约、lease epoch 做 fencing，不假设 Git 写隔离等于幂等。唯一 ID 不足以拒绝旧执行者，必须由网关或状态库原子保存当前 epoch 并在副作用前校验；外部系统无法参与校验时改为串行或人工恢复。</li>
+<li>取消不等于撤销：停止分发、尝试取消、查询结果、补偿、保留不确定状态。</li>
+<li>预算（token、重试、时间）由执行器硬性强制，不靠对话约定。</li>
+<li>Agent 可以新增测试覆盖新行为，但不得修改或削弱已有测试。</li>
+<li>单 Agent 优先。只在 DAG 允许并行、角色冲突或任务过长时才拆分。</li>
+<li>失败的 Evidence 和成功的一样重要，都要保存。</li>
+</ul>
+<h3 id="10-1-下一篇：证明它做对了"><a href="#10-1-下一篇：证明它做对了" class="headerlink" title="10.1 下一篇：证明它做对了"></a>10.1 下一篇：证明它做对了</h3><p>Agent 自检通过了，但自检不等于独立验证。下一篇进入 L5——持续验证：从 Test 到 Eval 到 Evidence。怎样证明这次变更可信，以及为什么 PR 里不该只剩一个 Diff。</p>
+<hr>
+<h2 id="参考与系列导航"><a href="#参考与系列导航" class="headerlink" title="参考与系列导航"></a>参考与系列导航</h2><p>本篇的执行模型参考 <a target="_blank" rel="noopener" href="https://openai.com/index/harness-engineering/">OpenAI：Harness engineering</a> 和 <a target="_blank" rel="noopener" href="https://claude.com/blog/the-ai-native-sdlc-playbook">Anthropic：The AI-Native SDLC playbook</a> 的公开实践。execution-run YAML、状态机和试点步骤是本系列用于组织讨论的假设示例，不是已部署的生产系统。</p>
+<blockquote>
+<p><strong>系列导航</strong></p>
+<ul>
+<li>第 00 篇：AI时代下研发的瓶颈</li>
 <li>第 01 篇：7 层架构——AI Native 研发平台的骨架</li>
 <li>第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条</li>
-<li>第 03 篇：上下文工程——让 Agent 真正理解你的代码库</li>
-<li><strong>第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行</strong> ⬅️ 你在这里</li>
+<li>第 03 篇：上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界</li>
+<li><strong>第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行（本篇）</strong></li>
 <li>第 05 篇：持续验证——从 Test 到 Eval 到 Evidence</li>
 <li>第 06 篇：治理与边界——Agent 能做什么，不能做什么</li>
 <li>第 07 篇：生产闭环——线上数据怎么反馈回研发流程</li>
@@ -653,7 +1090,7 @@
         </li>
         <li>
           <strong>本文链接：</strong>
-          <a href="https://www.qborfy.com/ailearn/aisdlc/04.html" title="AI Native 研发流程（04）—— Agent 运行时：一个任务怎么被 Agent 完整执行" target="_blank">https://www.qborfy.com/ailearn/aisdlc/04.html</a>
+          <a href="https://www.qborfy.com/ailearn/aisdlc/04.html" title="重构AI研发流程(4) —— Agent 运行时：一个任务怎么被 Agent 完整执行" target="_blank">https://www.qborfy.com/ailearn/aisdlc/04.html</a>
         </li>
         
         <li>
@@ -766,14 +1203,14 @@
       <i class="icon-circle-left"></i>
       <div class="article-nav-title">
         
-          AI Native 研发流程（05）—— 持续验证：从 Test 到 Eval 到 Evidence
+          重构AI研发流程(5) —— 持续验证：从 Test 到 Eval 到 Evidence
         
       </div>
     </a>
   
   
     <a href="/ailearn/aisdlc/03.html" id="article-nav-older" class="article-nav-link-wrap">
-      <div class="article-nav-title">AI Native 研发流程（03）—— 上下文工程：让 Agent 真正理解你的代码库</div>
+      <div class="article-nav-title">重构AI研发流程(3) —— 上下文工程落地：让 Agent 在仓库里少猜、敢改、不越界</div>
       <i class="icon-circle-right"></i>
     </a>
   
@@ -800,7 +1237,7 @@
                 </span>
                 <span class="tooltip-content">
                     <div class="toc-article">
-                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%99%E4%BB%A3%E7%A0%81%EF%BC%8C%E5%8F%AA%E6%98%AF%E4%BB%BB%E5%8A%A1%E7%9A%84%E4%B8%AD%E9%97%B4%E4%B8%80%E6%AE%B5"><span class="toc-number">1.</span> <span class="toc-text">写代码，只是任务的中间一段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Harness%EF%BC%9A%E4%B8%8D%E6%98%AF%E9%A9%AC%EF%BC%8C%E6%98%AF%E9%A9%AC%E5%85%B7"><span class="toc-number">2.</span> <span class="toc-text">Harness：不是马，是马具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E6%AC%A1%E4%BB%BB%E5%8A%A1%E5%9C%A8%E8%BF%90%E8%A1%8C%E6%97%B6%E9%87%8C%E6%80%8E%E4%B9%88%E8%B5%B0"><span class="toc-number">3.</span> <span class="toc-text">一次任务在运行时里怎么走</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7%E7%B3%BB%E7%BB%9F%EF%BC%9A%E6%89%8B%E4%BC%B8%E5%87%BA%E5%8E%BB%E4%B9%8B%E5%89%8D%EF%BC%8C%E5%BE%97%E7%9F%A5%E9%81%93%E8%83%BD%E7%A2%B0%E4%BB%80%E4%B9%88"><span class="toc-number">4.</span> <span class="toc-text">工具系统：手伸出去之前，得知道能碰什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E4%BD%8D%EF%BC%9AWorktree-%E5%92%8C%E6%B2%99%E7%AE%B1%E4%B8%8D%E6%98%AF%E5%8F%AF%E9%80%89%E9%A1%B9"><span class="toc-number">5.</span> <span class="toc-text">工位：Worktree 和沙箱不是可选项</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E4%B8%8D%E5%A4%9F%E7%94%A8%E7%9A%84%E6%97%B6%E5%80%99%EF%BC%8C%E5%86%8D%E6%8B%86"><span class="toc-number">6.</span> <span class="toc-text">一个不够用的时候，再拆</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%B1%E8%B4%A5%E4%BA%86%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%8C%E6%AF%94%E6%88%90%E5%8A%9F%E8%B7%AF%E5%BE%84%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="toc-number">7.</span> <span class="toc-text">失败了怎么办，比成功路径更重要</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%A0%E7%8E%B0%E5%9C%A8%E5%B0%B1%E8%83%BD%E6%8E%A5%E4%B8%8A%E7%9A%84%EF%BC%8C%E5%92%8C%E5%BF%85%E9%A1%BB%E5%81%9A%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84"><span class="toc-number">8.</span> <span class="toc-text">你现在就能接上的，和必须做成平台的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9D-%E5%B0%8F%E7%BB%93"><span class="toc-number">9.</span> <span class="toc-text">📝 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E4%B8%8B%E4%B8%80%E7%AF%87%E9%A2%84%E5%91%8A"><span class="toc-number">10.</span> <span class="toc-text">🔮 下一篇预告</span></a></li></ol>
+                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%BB%8E-Task-%E5%88%B0%E6%89%A7%E8%A1%8C%E7%8E%B0%E5%9C%BA"><span class="toc-number">1.</span> <span class="toc-text">1. 从 Task 到执行现场</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-Task-Context-Pack-%E8%BF%9B%E5%85%A5%E7%8B%AC%E7%AB%8B%E5%B7%A5%E4%BD%8D"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 Task + Context Pack 进入独立工位</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-Worktree-%E4%B8%8E%E9%9A%94%E7%A6%BB%E6%98%AF%E4%B8%A4%E4%BB%B6%E4%BA%8B"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 Worktree 与隔离是两件事</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%89%A7%E8%A1%8C%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="toc-number">2.</span> <span class="toc-text">2. 执行状态机</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%8A%B6%E6%80%81%E4%B8%8E%E8%BD%AC%E6%8D%A2"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 状态与转换</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-model-%E8%B0%83%E7%94%A8%E6%88%90%E5%8A%9F%E4%B8%8D%E7%AD%89%E4%BA%8E%E4%BB%BB%E5%8A%A1%E6%88%90%E5%8A%9F"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 model 调用成功不等于任务成功</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%B7%A5%E5%85%B7%E5%8D%8F%E8%AE%AE%E4%B8%8E%E6%9D%83%E9%99%90"><span class="toc-number">3.</span> <span class="toc-text">3. 工具协议与权限</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-MCP-%E6%A0%87%E5%87%86%E5%8C%96%E5%B7%A5%E5%85%B7%E8%BF%9E%E6%8E%A5"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 MCP 标准化工具连接</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%9D%83%E9%99%90%E7%94%B1%E5%A4%96%E9%83%A8%E6%89%A7%E8%A1%8C%E5%99%A8%E5%BC%BA%E5%88%B6%EF%BC%8C%E4%B8%8D%E9%9D%A0-Prompt-%E6%88%96%E6%9C%AC%E5%9C%B0-Hook"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 权限由外部执行器强制，不靠 Prompt 或本地 Hook</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%A4%B1%E8%B4%A5%E5%88%86%E5%B1%82%E8%BF%94%E5%B7%A5"><span class="toc-number">4.</span> <span class="toc-text">4. 失败分层返工</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E6%8C%89%E6%A0%B9%E5%9B%A0%E5%9B%9E%E9%80%80%E5%88%B0%E5%AF%B9%E5%BA%94%E5%B1%82%E7%BA%A7"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 按根因回退到对应层级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E4%BF%9D%E5%AD%98%E5%A4%B1%E8%B4%A5-Evidence"><span class="toc-number">4.2.</span> <span class="toc-text">4.2 保存失败 Evidence</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E6%81%A2%E5%A4%8D%E3%80%81%E5%8F%96%E6%B6%88%E4%B8%8E%E9%A2%84%E7%AE%97%E9%99%90%E9%A2%9D"><span class="toc-number">5.</span> <span class="toc-text">5. 恢复、取消与预算限额</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E5%8E%BB%E9%87%8D%E4%B8%8E%E9%98%B2%E9%87%8D%E5%85%A5"><span class="toc-number">5.1.</span> <span class="toc-text">5.1 去重与防重入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E5%8F%96%E6%B6%88%E4%B8%8E%E5%A4%96%E9%83%A8%E5%8A%A8%E4%BD%9C%E5%A4%84%E7%90%86"><span class="toc-number">5.2.</span> <span class="toc-text">5.2 取消与外部动作处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-Token%E3%80%81%E8%B0%83%E7%94%A8%E4%B8%8E%E6%97%B6%E9%97%B4%E9%A2%84%E7%AE%97"><span class="toc-number">5.3.</span> <span class="toc-text">5.3 Token、调用与时间预算</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E5%8D%95-Agent-%E4%BC%98%E5%85%88%EF%BC%8C%E5%B9%B6%E8%A1%8C%E5%9C%A8%E4%BE%9D%E8%B5%96%E5%85%81%E8%AE%B8%E6%97%B6%E5%90%88%E5%B9%B6"><span class="toc-number">6.</span> <span class="toc-text">6. 单 Agent 优先，并行在依赖允许时合并</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E4%BD%95%E6%97%B6%E5%8D%95-Agent-%E5%B0%B1%E5%A4%9F"><span class="toc-number">6.1.</span> <span class="toc-text">6.1 何时单 Agent 就够</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E4%BE%9D%E8%B5%96%E9%93%BE%E4%B8%8E%E5%B9%B6%E8%A1%8C%E6%9D%A1%E4%BB%B6"><span class="toc-number">6.2.</span> <span class="toc-text">6.2 依赖链与并行条件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-Execution-run%EF%BC%9A%E4%B8%80%E6%AC%A1%E6%89%A7%E8%A1%8C%E7%9A%84%E5%AE%8C%E6%95%B4%E8%AE%B0%E5%BD%95"><span class="toc-number">7.</span> <span class="toc-text">7. Execution-run：一次执行的完整记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-YAML-%E7%A4%BA%E4%BE%8B"><span class="toc-number">7.1.</span> <span class="toc-text">7.1 YAML 示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">7.2.</span> <span class="toc-text">7.2 逐字段说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%AE%89%E5%85%A8%E9%99%8D%E7%BA%A7%E4%B8%8E%E4%BA%A7%E7%89%A9%E4%BF%9D%E6%8A%A4"><span class="toc-number">8.</span> <span class="toc-text">8. 安全降级与产物保护</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E5%AE%89%E5%85%A8%E9%99%8D%E7%BA%A7%E4%B8%8D%E9%BB%98%E8%AE%A4-fail-open"><span class="toc-number">8.1.</span> <span class="toc-text">8.1 安全降级不默认 fail-open</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E6%B2%BF%E8%A1%80%E7%BC%98%E5%8F%AA%E5%A4%B1%E6%95%88%E5%8F%97%E5%BD%B1%E5%93%8D%E4%BA%A7%E7%89%A9"><span class="toc-number">8.2.</span> <span class="toc-text">8.2 沿血缘只失效受影响产物</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-3-%E9%AA%8C%E8%AF%81%E5%89%8D%E4%B8%8D%E5%BE%97%E5%8F%91%E5%B8%83"><span class="toc-number">8.3.</span> <span class="toc-text">8.3 验证前不得发布</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E8%AF%95%E7%82%B9%E5%AE%9E%E8%B7%B5%E4%B8%8E%E9%AA%8C%E6%94%B6"><span class="toc-number">9.</span> <span class="toc-text">9. 试点实践与验收</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E4%BB%8A%E5%A4%A9%E5%B0%B1%E8%83%BD%E5%81%9A%E7%9A%84%E5%AE%9E%E8%B7%B5%E6%AD%A5%E9%AA%A4"><span class="toc-number">9.1.</span> <span class="toc-text">9.1 今天就能做的实践步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E5%A4%B1%E8%B4%A5%E6%97%B6%E6%80%8E%E4%B9%88%E5%A4%84%E7%BD%AE"><span class="toc-number">9.2.</span> <span class="toc-text">9.2 失败时怎么处置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-%E9%AA%8C%E6%94%B6%E6%8C%87%E6%A0%87"><span class="toc-number">9.3.</span> <span class="toc-text">9.3 验收指标</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E5%B0%8F%E7%BB%93"><span class="toc-number">10.</span> <span class="toc-text">10. 小结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E4%B8%8B%E4%B8%80%E7%AF%87%EF%BC%9A%E8%AF%81%E6%98%8E%E5%AE%83%E5%81%9A%E5%AF%B9%E4%BA%86"><span class="toc-number">10.1.</span> <span class="toc-text">10.1 下一篇：证明它做对了</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%B8%8E%E7%B3%BB%E5%88%97%E5%AF%BC%E8%88%AA"><span class="toc-number">11.</span> <span class="toc-text">参考与系列导航</span></a></li></ol>
                     </div>
                 </span>
             </div>
@@ -1356,6 +1793,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

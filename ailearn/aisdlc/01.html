@@ -8,19 +8,19 @@
   <meta name="renderer" content="webkit">
   <meta http-equiv="X-UA-Compatible" content="IE=edge" >
   <link rel="dns-prefetch" href="https://www.qborfy.com">
-  <title>AI Native 研发流程（01）—— 7 层架构：AI 研发平台的骨架 | Qborfy知识库</title>
+  <title>重构AI研发流程(1) —— 7 层架构：AI 研发平台的骨架 | Qborfy知识库</title>
   <meta name="generator" content="hexo-theme-yilia-plus">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
-  <meta name="description" content="AI Native 研发平台不是一个工具，而是一套分层系统。本篇从一个真实的困惑出发，拆解 AI Native SDLC 的 7 层参考架构，讲清楚每一层解决什么问题、和 Anthropic&#x2F;OpenAI&#x2F;GitHub&#x2F;Kiro 的方案怎么对应，以及哪些是你现在就能落地的。">
+  <meta name="description" content="从七层能力模型入手，说明每层解决什么问题、输入输出是什么、由谁承担，以及哪些职责已有现成工具可以覆盖。用密码登录失败限制任务演示一次跨层协作的完整路径，并给出最小试点所需的能力清单和验收标准。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="AI Native 研发流程（01）—— 7 层架构：AI 研发平台的骨架">
+<meta property="og:title" content="重构AI研发流程(1) —— 7 层架构：AI 研发平台的骨架">
 <meta property="og:url" content="https://www.qborfy.com/ailearn/aisdlc/01.html">
 <meta property="og:site_name" content="Qborfy知识库">
-<meta property="og:description" content="AI Native 研发平台不是一个工具，而是一套分层系统。本篇从一个真实的困惑出发，拆解 AI Native SDLC 的 7 层参考架构，讲清楚每一层解决什么问题、和 Anthropic&#x2F;OpenAI&#x2F;GitHub&#x2F;Kiro 的方案怎么对应，以及哪些是你现在就能落地的。">
+<meta property="og:description" content="从七层能力模型入手，说明每层解决什么问题、输入输出是什么、由谁承担，以及哪些职责已有现成工具可以覆盖。用密码登录失败限制任务演示一次跨层协作的完整路径，并给出最小试点所需的能力清单和验收标准。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-09-03T02:00:00.000Z">
-<meta property="article:modified_time" content="2026-09-02T10:09:19.766Z">
+<meta property="article:modified_time" content="2026-11-13T04:54:33.113Z">
 <meta property="article:author" content="Qborfy">
 <meta property="article:tag" content="学习总结">
 <meta property="article:tag" content="AI学习">
@@ -368,7 +368,7 @@
   
   
     <h1 class="article-title" itemprop="name">
-      AI Native 研发流程（01）—— 7 层架构：AI 研发平台的骨架
+      重构AI研发流程(1) —— 7 层架构：AI 研发平台的骨架
       
     </h1>
   
@@ -395,7 +395,7 @@
       <!-- 百度字体平台:http://fontstore.baidu.com/static/editor/index.html -->
       <i class="icon-statistics"></i>
       <span class="post-meta-item-text"> 字数统计:</span>
-      <span class="post-count">4.8k字</span>
+      <span class="post-count">4.7k字</span>
     </span>
   </span>
 
@@ -404,7 +404,7 @@
     <span class="post-meta-item-icon">
       <i class="icon-book icon"></i>
       <span class="post-meta-item-text"> 阅读时长≈</span>
-      <span class="post-count">19分</span>
+      <span class="post-count">17分</span>
     </span>
   </span>
 </div>
@@ -416,306 +416,331 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>架构概览</strong>，适合想系统理解 AI Native 研发平台的读者。有一定研发经验会更容易理解，但不是必须。<br><strong>🎁 核心收获</strong>：读完本篇你将能够理解 AI Native 研发平台的 7 层架构，知道每一层解决什么问题，以及 Anthropic、OpenAI、GitHub、Kiro 各自在哪一层最强。</p>
+<p><strong>系列难度说明</strong>：本篇为架构概览，适合想系统理解 AI Native 研发能力的开发者和技术负责人。有研发经验会更容易理解，但不是必须。<br><strong>核心收获</strong>：理解七层能力各自解决什么问题、需要什么输入输出，知道哪些能力已被现有工具覆盖，并拿到一份最小试点的能力清单。</p>
 </blockquote>
-<p>有人问我：AI Native 研发平台和普通的 AI 编码工具，到底差在哪？</p>
-<p>我想了一下，给了个比较直接的回答：<strong>差在有没有架构</strong>。</p>
-<p>用 Cursor 写代码，是在用一个工具。搭一套 AI Native 研发平台，是在设计一个系统。工具解决单点问题，系统解决流程问题。</p>
-<p>这篇就来讲这个系统长什么样。</p>
+<p>第 00 篇诊断了瓶颈：编码提速没有带来交付提速，因为需求、上下文、验证、审批和反馈环节没有跟上。</p>
+<p>知道卡在哪里之后，下一步是画清能力地图——哪些职责缺失、分别由谁承担、手上已有什么可以复用。先把地图画出来，再决定下一步补哪一块，而不是直接采购一套平台或多加几个 Agent。</p>
 <span id="more"></span>
 
 <hr>
-<h2 id="先说一个让我困惑了很久的问题"><a href="#先说一个让我困惑了很久的问题" class="headerlink" title="先说一个让我困惑了很久的问题"></a>先说一个让我困惑了很久的问题</h2><p>我研究 Anthropic、OpenAI、GitHub、AWS Kiro 这几家的方案时，发现一件有意思的事：他们讲的东西好像都不一样。</p>
-<p>Anthropic 讲的是 <code>intent.md</code>、<code>spec.md</code>、Plan Mode、Continuous Evals。</p>
-<p>OpenAI 讲的是 Harness、Repository Context、Agent 工作环境。</p>
-<p>GitHub 讲的是 Issue → Agent → PR → Actions → Merge。</p>
-<p>Kiro 讲的是 Requirement → Design → Spec → Tasks → Code。</p>
-<p>这四家到底在说同一件事吗？</p>
-<p>说是，但切入点完全不同。Anthropic 在重构整个研发流程，OpenAI 在构建 Agent 的运行环境，GitHub 在把 Agent 嵌入工程控制面，Kiro 在解决需求到代码的转化问题。</p>
-<p><strong>他们不是竞争关系，而是在解决同一个大问题的不同层次。</strong></p>
-<p>这就是为什么我觉得需要一个统一的架构框架——把这些分散的方案放到同一张地图上，才能看清楚全貌。</p>
+<h2 id="1-为什么先画能力地图"><a href="#1-为什么先画能力地图" class="headerlink" title="1. 为什么先画能力地图"></a>1. 为什么先画能力地图</h2><h3 id="1-1-能力层不是阶段：一次任务可能同时涉及多层"><a href="#1-1-能力层不是阶段：一次任务可能同时涉及多层" class="headerlink" title="1.1 能力层不是阶段：一次任务可能同时涉及多层"></a>1.1 能力层不是阶段：一次任务可能同时涉及多层</h3><p>上一篇提到七层能力时用了 L1 到 L7 的编号。这些编号是组织讨论用的，不是执行顺序。</p>
+<p>一个工程任务在执行中，L7 的权限检查贯穿始终，L3 的上下文在 L4 执行过程中可能反复查询，L5 的验证在编码阶段就开始介入。把它们理解为”先做完 L1 再做 L2”会误导建设方向——你不会等基础设施全部完工才开始写 Spec。</p>
+<p>正确的理解方式：七层是<strong>职责分区</strong>，每个分区回答一类问题。检查团队能力时，逐层核对”这件事谁在做、做得是否可靠”，比按阶段排期更有用。</p>
+<h3 id="1-2-这是本系列的参考模型，不是行业统一标准"><a href="#1-2-这是本系列的参考模型，不是行业统一标准" class="headerlink" title="1.2 这是本系列的参考模型，不是行业统一标准"></a>1.2 这是本系列的参考模型，不是行业统一标准</h3><p>这七层是基于 Anthropic、OpenAI、GitHub 等公开实践抽象出来的参考架构，目的是为本系列后续讨论提供一致的坐标系。</p>
+<p>不同团队的分层方式可能不同。有的把 L2 和 L3 合并，有的在 L5 和 L7 之间加入独立的安全层。一个工具也可能覆盖多层——CI 系统同时属于 L1 和 L5，Git 同时支撑 L1、L3 和 L4。</p>
+<p>重点不在层数是否正好是七，而在每项职责有没有被可靠承担。</p>
 <hr>
-<h2 id="7-层架构：一张地图看清全貌"><a href="#7-层架构：一张地图看清全貌" class="headerlink" title="7 层架构：一张地图看清全貌"></a>7 层架构：一张地图看清全貌</h2><p>基于对这几家方案的研究，我把 AI Native 研发平台抽象成 7 层：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line">    L1[&quot;L1 · 工程基础设施层\nGit · Repo · Build · CI/CD · Cloud&quot;]</span><br><span class="line">    L2[&quot;L2 · 规格与研发资产层\nIntent · Spec · Design · Plan · Task&quot;]</span><br><span class="line">    L3[&quot;L3 · 上下文工程层\nCode Graph · Knowledge · Memory · Git History&quot;]</span><br><span class="line">    L4[&quot;L4 · Agent 运行与编排层\nPlanner · Coder · Reviewer · Tester · SRE&quot;]</span><br><span class="line">    L5[&quot;L5 · 质量验证与交付层\nTest · Eval · Security · CI/CD · Evidence&quot;]</span><br><span class="line">    L6[&quot;L6 · 生产反馈层\nObservability · Incident · Feedback&quot;]</span><br><span class="line">    L7[&quot;L7 · 组织治理层\nPolicy · Permission · Risk · Compliance&quot;]</span><br><span class="line">    L1 --&gt; L2</span><br><span class="line">    L2 --&gt; L3</span><br><span class="line">    L3 --&gt; L4</span><br><span class="line">    L4 --&gt; L5</span><br><span class="line">    L5 --&gt; L6</span><br><span class="line">    L6 --&gt; L7</span><br><span class="line">    style L1 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style L2 fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br><span class="line">    style L3 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style L4 fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br><span class="line">    style L5 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style L6 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style L7 fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br></pre></td></tr></table></figure>
+<h2 id="2-七层架构全景"><a href="#2-七层架构全景" class="headerlink" title="2. 七层架构全景"></a>2. 七层架构全景</h2><h3 id="2-1-架构图：左右两列看七对职责"><a href="#2-1-架构图：左右两列看七对职责" class="headerlink" title="2.1 架构图：左右两列看七对职责"></a>2.1 架构图：左右两列看七对职责</h3><p>下图展示能力层（左）与对应职责（右）的对应关系。箭头仅表示”这层负责这些事”，不表示跨层调用或数据流方向：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    subgraph Layers[&quot;7 层能力&quot;]</span><br><span class="line">        direction TB</span><br><span class="line">        L7[&quot;L7 · 组织治理层&quot;]</span><br><span class="line">        L6[&quot;L6 · 生产反馈层&quot;]</span><br><span class="line">        L5[&quot;L5 · 质量验证与交付层&quot;]</span><br><span class="line">        L4[&quot;L4 · Agent 运行与编排层&quot;]</span><br><span class="line">        L3[&quot;L3 · 上下文工程层&quot;]</span><br><span class="line">        L2[&quot;L2 · 规格与研发资产层&quot;]</span><br><span class="line">        L1[&quot;L1 · 代码与工程基础设施层&quot;]</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">    subgraph Details[&quot;每层负责什么&quot;]</span><br><span class="line">        direction TB</span><br><span class="line">        D7[&quot;身份、权限、风险与审批&lt;br/&gt;限定 Agent 的行动边界&quot;]</span><br><span class="line">        D6[&quot;指标、事故与用户反馈&lt;br/&gt;让线上问题回到研发&quot;]</span><br><span class="line">        D5[&quot;Test、Eval、CI/CD 与 Evidence&lt;br/&gt;验证变更并提供交付依据&quot;]</span><br><span class="line">        D4[&quot;任务执行、工具与角色编排&lt;br/&gt;在受控环境中完成工作&quot;]</span><br><span class="line">        D3[&quot;地图、结构、语义与记忆&lt;br/&gt;装配任务所需的可信上下文&quot;]</span><br><span class="line">        D2[&quot;Intent、Spec、Plan 与 Task&lt;br/&gt;明确目标、验收和执行范围&quot;]</span><br><span class="line">        D1[&quot;Git、仓库、构建与运行环境&lt;br/&gt;提供可复现的工程基础&quot;]</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">    L7 --&gt; D7</span><br><span class="line">    L6 --&gt; D6</span><br><span class="line">    L5 --&gt; D5</span><br><span class="line">    L4 --&gt; D4</span><br><span class="line">    L3 --&gt; D3</span><br><span class="line">    L2 --&gt; D2</span><br><span class="line">    L1 --&gt; D1</span><br><span class="line"></span><br><span class="line">    classDef layer fill:#162235,stroke:#58a6ff,color:#e6edf3</span><br><span class="line">    classDef detail fill:#0f1724,stroke:#44546a,color:#c9d1d9</span><br><span class="line">    classDef agent fill:#0d4a2a,stroke:#3fb950,color:#e6edf3</span><br><span class="line">    classDef asset fill:#2d1b00,stroke:#f0883e,color:#e6edf3</span><br><span class="line">    class L1,L3,L5,L6,L7 layer</span><br><span class="line">    class L2 asset</span><br><span class="line">    class L4 agent</span><br><span class="line">    class D1,D2,D3,D4,D5,D6,D7 detail</span><br></pre></td></tr></table></figure>
 
-<p>先说一个重要的事：<strong>这不是 Anthropic 或 OpenAI 官方提出的模型</strong>。这是我基于这几家公开实践抽象出来的参考架构，目的是把分散的方案统一到一张图里。</p>
-<p>另外，这 7 层不是简单的上下调用关系。实际上它是一个双向闭环——L6 的生产数据会反馈回 L2 触发新一轮研发，L7 横切所有层做治理控制。</p>
-<p>用一句话记住这 7 层：</p>
-<ul>
-<li>L1 是 Agent 工作的工程环境；</li>
-<li>L2 定义 Agent 要做什么；</li>
-<li>L3 告诉 Agent 需要知道什么；</li>
-<li>L4 负责 Agent 怎么做；</li>
-<li>L5 证明它做对了；</li>
-<li>L6 判断线上是否真的工作；</li>
-<li>L7 决定 Agent 在什么边界内可以自主行动。</li>
-</ul>
-<p>或者更简洁：<code>Where · What · Know · How · Prove · Observe · Govern</code>。</p>
-<hr>
-<h2 id="L1：工程基础设施层——Agent-工作的地方"><a href="#L1：工程基础设施层——Agent-工作的地方" class="headerlink" title="L1：工程基础设施层——Agent 工作的地方"></a>L1：工程基础设施层——Agent 工作的地方</h2><p>L1 是整个系统的底座。Git、代码仓库、构建系统、CI/CD、云基础设施——这些东西在 AI 出现之前就有了，AI 出现之后也没消失，反而更重要了。</p>
-<p>为什么更重要？因为以前这些基础设施是给人用的，现在 <strong>Agent 也要直接用它们</strong>。</p>
-<p>这个变化听起来简单，但影响很深。一个 Agent 要完成一个工程任务，它需要能够：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">git diff          # 看改了什么</span><br><span class="line">git log           # 看历史</span><br><span class="line">git worktree      # 并行工作</span><br><span class="line">pnpm test         # 跑测试</span><br><span class="line">docker build      # 构建镜像</span><br><span class="line">kubectl apply     # 部署</span><br><span class="line">gh pr create      # 提 PR</span><br></pre></td></tr></table></figure>
-
-<p>这些命令，Agent 要能直接调用，就像工程师在终端里操作一样。OpenAI 在 Harness 实验里明确说过：真正限制 Agent 的不是模型能力，而是<strong>环境有没有给 Agent 足够的工具、上下文和反馈</strong>。</p>
-<p>所以 L1 的核心变化是：从”工程师使用的基础设施”变成”<strong>Agent 可访问的工程基础设施</strong>“。</p>
-<p>对大多数团队来说，L1 不需要从头搭——你已经有 Git、有 CI、有云环境了。需要做的是<strong>让这些基础设施对 Agent 可访问</strong>，比如提供标准化的工具接口、沙箱环境、权限控制。</p>
-<hr>
-<h2 id="L2：规格与研发资产层——Agent-要做什么"><a href="#L2：规格与研发资产层——Agent-要做什么" class="headerlink" title="L2：规格与研发资产层——Agent 要做什么"></a>L2：规格与研发资产层——Agent 要做什么</h2><p>这是 AI Native SDLC 和传统研发差异最大的一层，也是最容易被忽视的一层。</p>
-<p>传统研发里，需求信息散落在各处：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">需求管理系统 里有 User Story</span><br><span class="line">Git系统 里有 PRD</span><br><span class="line">Wiki文档 里有 讨论</span><br><span class="line">会议记录里有决策</span><br><span class="line">产品经理脑子里有背景</span><br></pre></td></tr></table></figure>
-
-<p>人能靠上下文和沟通把这些信息拼起来。Agent 不行。Agent 需要<strong>结构化的、机器可读的输入</strong>，才能可靠地执行任务。</p>
-<p>这就是 L2 要解决的问题：<strong>把研发过程中的中间状态，全部变成可版本控制的产物（Artifact）</strong>。</p>
-<p>Anthropic 的方案里，这条产物链是这样的：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line">    I[&quot;intent.md\n为什么做&quot;] --&gt; R[&quot;requirements.md\n做什么&quot;]</span><br><span class="line">    R --&gt; S[&quot;spec.md\n做到什么程度&quot;]</span><br><span class="line">    S --&gt; D[&quot;design.md\n怎么设计&quot;]</span><br><span class="line">    D --&gt; P[&quot;plan.md\n怎么实现&quot;]</span><br><span class="line">    P --&gt; T[&quot;task\n谁执行&quot;]</span><br><span class="line">    T --&gt; E[&quot;evidence\n证明做对了&quot;]</span><br><span class="line">    style I fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br><span class="line">    style E fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>每个产物都有明确的职责：</p>
-<table>
+<h3 id="2-2-各层职责、输入输出与-Owner"><a href="#2-2-各层职责、输入输出与-Owner" class="headerlink" title="2.2 各层职责、输入输出与 Owner"></a>2.2 各层职责、输入输出与 Owner</h3><table>
 <thead>
 <tr>
-<th>产物</th>
-<th>回答的问题</th>
+<th>层</th>
+<th>核心职责</th>
+<th>主要输入</th>
+<th>主要输出</th>
+<th>典型 Owner</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>intent.md</code></td>
-<td>为什么要做这件事</td>
+<td><strong>L1</strong> 工程基础设施</td>
+<td>提供可复现的代码、构建与运行环境</td>
+<td>仓库配置、CI 定义、运行时依赖</td>
+<td>可用的 Git 仓库、构建产物、可执行环境</td>
+<td>平台/基础设施工程师</td>
 </tr>
 <tr>
-<td><code>requirements.md</code></td>
-<td>要做什么</td>
+<td><strong>L2</strong> 规格与资产</td>
+<td>定义目标、范围与验收条件</td>
+<td>业务意图、约束、历史决策</td>
+<td>Intent、Spec、Plan、Task 的版本化产物</td>
+<td>产品/技术负责人</td>
 </tr>
 <tr>
-<td><code>spec.md</code></td>
-<td>做到什么程度算完成</td>
+<td><strong>L3</strong> 上下文工程</td>
+<td>为任务装配可信的上下文</td>
+<td>仓库结构、代码图谱、文档、记忆</td>
+<td>Context Pack（带来源、版本和适用范围）</td>
+<td>工程师/工具链</td>
 </tr>
 <tr>
-<td><code>design.md</code></td>
-<td>技术上怎么设计</td>
+<td><strong>L4</strong> 运行与编排</td>
+<td>在受控环境中执行任务</td>
+<td>Task、Context Pack、工具清单、权限</td>
+<td>代码变更、执行日志、自检结果</td>
+<td>工程师/技术负责人</td>
 </tr>
 <tr>
-<td><code>plan.md</code></td>
-<td>具体怎么实现</td>
+<td><strong>L5</strong> 验证与交付</td>
+<td>验证变更正确且未越界</td>
+<td>Diff、Test、Eval 规则、Spec</td>
+<td>Evidence（验证记录、审批、发布依据）</td>
+<td>QA/工程师</td>
 </tr>
 <tr>
-<td><code>task</code></td>
-<td>哪个 Agent 执行哪个子任务</td>
+<td><strong>L6</strong> 生产反馈</td>
+<td>观察线上效果，回链问题</td>
+<td>监控指标、日志、事故报告、用户反馈</td>
+<td>Incident 记录、新 Intent、回归 Eval</td>
+<td>SRE/运维</td>
 </tr>
 <tr>
-<td><code>evidence</code></td>
-<td>有什么可追溯的证明</td>
+<td><strong>L7</strong> 组织治理</td>
+<td>控制权限、风险与审批</td>
+<td>角色定义、风险分级、合规要求</td>
+<td>权限策略、审批记录、审计日志</td>
+<td>安全/管理层</td>
 </tr>
 </tbody></table>
-<p>这些产物进入版本控制，形成审计链。更重要的是，<strong>它们是 Agent 之间传递信息的载体</strong>——<code>intent.md</code> 批准后触发 <code>spec.md</code> 的生成，<code>spec.md</code> 批准后触发 Plan Mode，Plan Mode 完成后分解成 Task 交给 Agent 执行。</p>
-<p>这就是 Anthropic 说的 Event-driven SDLC：<strong>下一阶段由上一阶段的 Artifact 自动触发</strong>，而不是靠人工推动。</p>
-<p>AWS Kiro 的核心思想也在这里——先把需求变成结构化的 Spec，再让 Agent 去实现。这解决了一个很实际的问题：没有 Spec，Agent 不知道”做到什么程度算完成”，容易做多或做少。</p>
 <hr>
-<h2 id="L3：上下文工程层——Agent-需要知道什么"><a href="#L3：上下文工程层——Agent-需要知道什么" class="headerlink" title="L3：上下文工程层——Agent 需要知道什么"></a>L3：上下文工程层——Agent 需要知道什么</h2><p>这是我认为 AI 研发平台<strong>技术壁垒最高的一层</strong>，也是最容易被低估的一层。</p>
-<p>很多人以为给 Agent 加个 RAG 就够了。但对于真实的软件工程任务，RAG 远远不够。</p>
-<p>举个例子。Agent 接到一个任务：”修改用户登录逻辑，增加失败次数限制”。</p>
-<p>普通 RAG 的做法：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">search(&quot;login&quot;)</span><br><span class="line">→ 返回 login.ts、auth.ts、user.ts 的片段</span><br></pre></td></tr></table></figure>
-
-<p>这些片段告诉 Agent 登录相关的代码在哪，但没告诉它：</p>
-<ul>
-<li><code>AuthService</code> 被哪些地方调用？</li>
-<li>修改它会影响哪些 API？</li>
-<li>最近有没有人改过这块？</li>
-<li>有没有相关的测试？</li>
-<li>这个改动会不会破坏 OAuth 流程？</li>
-</ul>
-<p>这些问题，需要的不是”文本相似度搜索”，而是<strong>对代码库结构的深度理解</strong>。</p>
-<p>这就是 Code Graph 的价值所在。Code Graph 可以回答：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">LoginController</span><br><span class="line">   ↓ 调用</span><br><span class="line">AuthService</span><br><span class="line">   ↓ 依赖</span><br><span class="line">TokenService + UserRepository</span><br><span class="line">   ↓ 被以下 API 使用</span><br><span class="line">/api/login, /api/refresh, /api/oauth/callback</span><br><span class="line">   ↓ 相关测试</span><br><span class="line">auth.test.ts, login.e2e.ts</span><br><span class="line">   ↓ 最近修改</span><br><span class="line">Commit abc123 (3天前, 修复了 token 过期问题)</span><br></pre></td></tr></table></figure>
-
-<p>这才是 Agent 真正需要的上下文。</p>
-<p>L3 的完整内容不只是 Code Graph，还包括：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">flowchart BT</span><br><span class="line">    subgraph CTX[&quot;L3 上下文工程层&quot;]</span><br><span class="line">        CG[&quot;Code Graph\n代码结构与依赖&quot;]</span><br><span class="line">        KG[&quot;Knowledge Graph\n业务知识与规则&quot;]</span><br><span class="line">        GH[&quot;Git History\n变更历史与原因&quot;]</span><br><span class="line">        DOC[&quot;Documentation\n设计文档与 ADR&quot;]</span><br><span class="line">        MEM[&quot;Agent Memory\n跨任务记忆&quot;]</span><br><span class="line">        ARCH[&quot;Architecture\n系统架构与约束&quot;]</span><br><span class="line">        POL[&quot;Policy\n编码规范与安全策略&quot;]</span><br><span class="line">    end</span><br><span class="line">    CTX --&gt; AGENT[&quot;Agent&quot;]</span><br><span class="line">    style CTX fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>OpenAI 在 Harness 实验里把这个概念叫做”Repository as System of Record”——代码仓库不只是存代码的地方，而是 Agent 理解整个软件系统的知识来源。</p>
-<p>字节跳动的 TRAE 把自己定位为”Context Engineer”而不是”Coding Assistant”，核心思路也在这里：<strong>Agent 的能力上限，取决于它能获取多少高质量的上下文</strong>。</p>
+<h2 id="3-逐层解读"><a href="#3-逐层解读" class="headerlink" title="3. 逐层解读"></a>3. 逐层解读</h2><p>以下按从底到顶的顺序说明每层解决什么问题。每层只做概述——L2 的产物 schema 在第 02 篇展开，L3 的 Context Pack 在第 03 篇展开，L4 的执行协议在第 04 篇展开。</p>
+<h3 id="3-1-L1-代码与工程基础设施层"><a href="#3-1-L1-代码与工程基础设施层" class="headerlink" title="3.1 L1 代码与工程基础设施层"></a>3.1 L1 代码与工程基础设施层</h3><p>L1 在 AI 出现之前就有：Git 仓库、构建系统、CI/CD 流水线、运行时环境。AI Native 的变化在于，这些基础设施不再只供人操作，Agent 也要直接使用。</p>
+<p>Agent 需要能 <code>git clone</code>、<code>git diff</code>、运行测试、构建镜像。如果 CI 命令没有标准化、构建在本地跑不起来、环境变量只在某台机器上有，Agent 会和新入职的工程师一样卡住——区别是它不会去问隔壁同事。</p>
+<p>L1 的改造通常不需要新建系统，而是让现有基础设施对 Agent 可访问：标准化命令入口、提供沙箱环境、确保构建可复现。</p>
+<h3 id="3-2-L2-规格与研发资产层"><a href="#3-2-L2-规格与研发资产层" class="headerlink" title="3.2 L2 规格与研发资产层"></a>3.2 L2 规格与研发资产层</h3><p>传统研发中，需求散落在工单系统、聊天记录、会议纪要和产品经理脑中。人能靠沟通拼起来，Agent 不行。</p>
+<p>L2 把研发过程中的中间状态变成版本化产物：Intent 说明为什么做，Spec 定义做到什么程度算完成，Plan 描述怎么实施，Task 是可分配的执行单元。每个产物有身份、版本、状态和上下游关系。</p>
+<p>“Spec 已批准”应该是可追溯的状态变更，不是聊天里的一句”可以”。产物 schema、版本规则和返工机制在第 02 篇展开。</p>
+<h3 id="3-3-L3-上下文工程层"><a href="#3-3-L3-上下文工程层" class="headerlink" title="3.3 L3 上下文工程层"></a>3.3 L3 上下文工程层</h3><p>Agent 接到”修改登录逻辑，增加失败次数限制”的任务。仓库里搜 <code>login</code> 能找到若干文件，但搜索结果不能回答：<code>AuthService</code> 被哪些路径调用、<code>TokenService</code> 是否被 OAuth 共享、最近谁改过这块、相关测试在哪里。</p>
+<p>L3 的职责是把仓库地图、代码结构、语义检索、历史记忆和已验证的事实，装配成一份 Context Pack——带来源、带版本、带适用范围的任务输入。</p>
+<p>Task 中写”不得修改 OAuth”，并不代表 Agent 知道 <code>TokenService</code> 同时被 OAuth 使用。没有结构和共享依赖信息，文字边界仍可能在代码里被间接突破。第 03 篇详细展开 Context Pack 的装配方式。</p>
+<h3 id="3-4-L4-Agent-运行与编排层"><a href="#3-4-L4-Agent-运行与编排层" class="headerlink" title="3.4 L4 Agent 运行与编排层"></a>3.4 L4 Agent 运行与编排层</h3><p>上下文齐了，Agent 可以动手。但完整的工程任务不是改一个文件——还要开分支、跑测试、处理失败、自检、提 PR。</p>
+<p>L4 提供的是 Agent 的工作现场：独立工位（worktree/沙箱）、工具调用（Git、终端、MCP）、执行循环（Plan-Edit-Test-Verify）和失败恢复。OpenAI 把这个工作现场叫 Harness。</p>
+<p>一个 Agent 够用就不拆多个。只在任务够长、角色冲突或 DAG 允许并行时才引入 Subagent。第 04 篇展开执行状态机、工具协议和失败处置。</p>
+<h3 id="3-5-L5-质量验证与交付层"><a href="#3-5-L5-质量验证与交付层" class="headerlink" title="3.5 L5 质量验证与交付层"></a>3.5 L5 质量验证与交付层</h3><p>测试通过不等于任务完成。Agent 可能把功能测试跑绿了，但同时修改了禁止路径、削弱了旧测试或引入了未批准依赖。</p>
+<p>L5 在代码测试之上补全任务结果与执行边界的检查：Test 验证代码行为，Eval 检查 Agent 是否满足任务目标和范围约束，Evidence 记录检查执行了什么、针对哪个版本、还有哪些判断需要人工确认。</p>
+<p>三者不能互相替代。第 05 篇展开验证矩阵和 Evidence 记录方式。</p>
+<h3 id="3-6-L6-生产反馈层"><a href="#3-6-L6-生产反馈层" class="headerlink" title="3.6 L6 生产反馈层"></a>3.6 L6 生产反馈层</h3><p>代码上线后，监控、告警和用户反馈构成生产信号。传统做法是人看 Dashboard、分析问题、创建工单。AI Native 的改造目标是让生产证据回链到需求和代码变更，触发新的 Intent 和回归 Eval。</p>
+<p>事故复盘如果停留在消息或报告里，类似问题会反复出现。L6 要把 Incident 和变更关联起来，让”这次故障和哪个 PR 有关”变成可查询的事实。第 07 篇展开生产闭环机制。</p>
+<h3 id="3-7-L7-组织治理层"><a href="#3-7-L7-组织治理层" class="headerlink" title="3.7 L7 组织治理层"></a>3.7 L7 组织治理层</h3><p>Agent 越来越强，权限边界问题越来越突出：它能读哪些代码、能改哪些文件、能否部署到生产环境、出了问题谁负责。</p>
+<p>L7 把权限体系从”人”扩展到”Agent”，按角色和风险级别控制工具调用和发布动作。Coder Agent 可以写 worktree 里的文件但不能直接 push 到 main；Deploy Agent 可以部署 staging 但生产需要人工批准。</p>
+<p>治理不是最后才补的安全审查。试点第一天就应有基本的权限边界和审计记录。第 06 篇展开风险分级和审批矩阵。</p>
 <hr>
-<h2 id="L4：Agent-运行与编排层——Agent-怎么做"><a href="#L4：Agent-运行与编排层——Agent-怎么做" class="headerlink" title="L4：Agent 运行与编排层——Agent 怎么做"></a>L4：Agent 运行与编排层——Agent 怎么做</h2><p>到了这一层，才真正进入 Agent 本身。但这里有一个很重要的认知：<strong>一个 Agent 通常不够用</strong>。</p>
-<p>真实的工程任务往往需要多个专业角色协作。一个功能从需求到上线，需要：规划、编码、测试、代码评审、安全检查、部署……这些事情，让一个 Agent 全干，效果往往不如让专门的 Agent 各司其职。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    ORCH[&quot;Orchestrator\n编排者&quot;]</span><br><span class="line">    P[&quot;Planner\n规划 Agent&quot;]</span><br><span class="line">    C[&quot;Coder\n编码 Agent&quot;]</span><br><span class="line">    R[&quot;Reviewer\n评审 Agent&quot;]</span><br><span class="line">    T[&quot;Tester\n测试 Agent&quot;]</span><br><span class="line">    S[&quot;Security Agent\n安全 Agent&quot;]</span><br><span class="line">    D[&quot;Debugger\n调试 Agent&quot;]</span><br><span class="line">    ORCH --&gt; P</span><br><span class="line">    ORCH --&gt; C</span><br><span class="line">    ORCH --&gt; R</span><br><span class="line">    ORCH --&gt; T</span><br><span class="line">    ORCH --&gt; S</span><br><span class="line">    ORCH --&gt; D</span><br><span class="line">    P --&gt; C</span><br><span class="line">    C --&gt; T</span><br><span class="line">    T --&gt; D</span><br><span class="line">    D --&gt; C</span><br><span class="line">    C --&gt; R</span><br><span class="line">    R --&gt; C</span><br><span class="line">    style ORCH fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br><span class="line">    style C fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>不过，多 Agent 只是 L4 的一部分。更准确的概念是 OpenAI 提出的 <strong>Harness</strong>——把 Agent 放进一个能够提供上下文、工具、权限和反馈的可控执行环境。</p>
-<p>Harness 包含五个子系统：</p>
-<p><strong>Agent Runtime</strong>：模型 + 上下文 + 工具调用 + 记忆 + 状态管理</p>
-<p><strong>Orchestrator</strong>：任务分解 → Planner → Subagents → 依赖管理</p>
-<p><strong>Tool System</strong>：Git、GitHub、文件系统、终端、浏览器、数据库、MCP</p>
-<p><strong>Workspace</strong>：Git Worktree、沙箱容器、隔离环境</p>
-<p><strong>Recovery</strong>：失败诊断 → 重试 → 回滚 → 升级人工处理</p>
-<p>OpenAI 的 Harness 实验里，Codex 可以修改代码、运行测试、启动应用、操作浏览器、查看截图、查询日志、创建 PR、处理 Review、修复 CI，最终 Merge。这些能力组合在一起，才是一个真正能完成工程任务的 Agent。</p>
+<h2 id="4-一次任务怎样把七层连接起来"><a href="#4-一次任务怎样把七层连接起来" class="headerlink" title="4. 一次任务怎样把七层连接起来"></a>4. 一次任务怎样把七层连接起来</h2><h3 id="4-1-登录失败限制的跨层协作"><a href="#4-1-登录失败限制的跨层协作" class="headerlink" title="4.1 登录失败限制的跨层协作"></a>4.1 登录失败限制的跨层协作</h3><p>用一个假设任务串起七层的协作关系：密码登录连续失败达到阈值时限制继续尝试，不修改 OAuth，复用现有 RedisClient，阈值和解锁规则由已批准 Spec 确定。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>涉及层</th>
+<th>做什么</th>
+<th>交出什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>L2</td>
+<td>产品提出 Intent；技术据此写 Spec 和 Plan，明确阈值、锁定时长、解锁条件，以及非目标（OAuth 不在范围内）。</td>
+<td>已批准的 Spec v1、Plan v1、Task 列表</td>
+</tr>
+<tr>
+<td>2</td>
+<td>L3</td>
+<td>按 Task 所涉模块，装配 Context Pack：AuthService 调用图、TokenService 共享关系、现有测试清单、RedisClient 用法示例。</td>
+<td>Context Pack（带来源版本）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>L7</td>
+<td>检查 Task 的工具权限：允许读写 <code>packages/auth</code>，只读 <code>packages/shared</code>，禁止写 <code>packages/oauth</code>。</td>
+<td>权限策略</td>
+</tr>
+<tr>
+<td>4</td>
+<td>L4+L1</td>
+<td>Agent 在独立 worktree 中按 Plan 修改 AuthService，新增 LockService，运行 <code>pnpm test packages/auth</code>；失败则读日志修复后重试。</td>
+<td>代码变更 + 执行日志</td>
+</tr>
+<tr>
+<td>5</td>
+<td>L5</td>
+<td>运行 auth 测试和 oauth 回归；Eval 检查 diff 是否进入禁止路径、是否引入新依赖；生成 Evidence。</td>
+<td>Evidence（含通过项和失败项）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>L7</td>
+<td>审批门禁：Evidence 满足要求则允许合并；高风险项需人工确认。</td>
+<td>审批记录</td>
+</tr>
+<tr>
+<td>7</td>
+<td>L6</td>
+<td>上线后观察登录成功率和锁定误触率；异常回链到 L2 触发新 Intent。</td>
+<td>监控数据 / Incident</td>
+</tr>
+</tbody></table>
+<p>注意第 3 步中的身份认证和读取授权必须在第 2 步的上下文检索之前或同时生效——Agent 的身份和可读范围先确定，L3 才知道哪些文件可以检索。确定身份后，上下文装配（L3）和写权限范围检查（L7）可以并行推进。第 4 步中 Agent 执行时，完整的权限策略已经生效，不是等编码完成才做安全审查。</p>
+<p>这份走查只展示协作关系。产物 schema 在第 02 篇展开，Context Pack 装配方式在第 03 篇展开，执行状态机在第 04 篇展开。</p>
 <hr>
-<h2 id="L5：质量验证与交付层——证明它做对了"><a href="#L5：质量验证与交付层——证明它做对了" class="headerlink" title="L5：质量验证与交付层——证明它做对了"></a>L5：质量验证与交付层——证明它做对了</h2><p>这是 AI Native SDLC 和传统 DevOps 差异最大的地方之一。</p>
-<p>传统的质量保障是这样的：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">代码 → 单元测试 → E2E → Code Review → CI → 发布</span><br></pre></td></tr></table></figure>
-
-<p>AI Native 的质量保障多了一个维度：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Agent 生成代码 → 自测 → Agent Review → Eval → 安全扫描 → CI → Human Gate → 发布</span><br></pre></td></tr></table></figure>
-
-<p>多出来的那个 <strong>Eval</strong>，是关键。</p>
-<p>传统测试回答的是：<strong>代码运行时有没有失败？</strong></p>
-<p>AI Eval 回答的是：<strong>Agent 是否完成了正确的工程任务？</strong></p>
-<p>这两个问题不一样。一个 Agent 可能把所有测试都跑过了，但它改了不该改的地方，或者没改该改的地方。Eval 就是用来发现这类问题的。</p>
-<p>Anthropic 把 Continuous Evals 定义为”AI Native 版本的 stage-gate QA”，并建议把真实研发任务转换成 Eval Case，生产事故也应该反向加入 Eval Suite。</p>
-<p>L5 最终产生的不是”测试通过”，而是 <strong>Evidence</strong>——一份可追溯的证明，说明这个改动满足了哪些需求、通过了哪些验证、有哪些风险。</p>
-<p>一个 AI Native 的 PR，应该长这样：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">PR #1234</span><br><span class="line">├── Spec（做什么）</span><br><span class="line">├── Plan（怎么做）</span><br><span class="line">├── Diff（改了什么）</span><br><span class="line">├── Unit Tests（功能测试结果）</span><br><span class="line">├── E2E（端到端测试结果）</span><br><span class="line">├── Agent Eval（Agent 行为验证结果）</span><br><span class="line">├── Security Scan（安全扫描结果）</span><br><span class="line">├── Review（代码评审意见）</span><br><span class="line">└── Evidence（可追溯证明）</span><br></pre></td></tr></table></figure>
-
-<p>这不是在增加流程负担，而是<strong>把原来散落在各处的信息，结构化地聚合在一起</strong>，让 Human Gate 的审批更高效、更有依据。</p>
-<hr>
-<h2 id="L6：生产反馈层——判断线上是否真的工作"><a href="#L6：生产反馈层——判断线上是否真的工作" class="headerlink" title="L6：生产反馈层——判断线上是否真的工作"></a>L6：生产反馈层——判断线上是否真的工作</h2><p>L6 是传统 DevOps 里已经存在的东西——监控、日志、告警。但 AI Native 会把它进一步自动化，而且会改变它的定位。</p>
-<p>传统的生产反馈是这样的：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">告警触发 → SRE 看 Dashboard → 分析 → 修复 → 发 Ticket → 开发处理</span><br></pre></td></tr></table></figure>
-
-<p>AI Native 的生产反馈是这样的：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    PROD[&quot;生产环境&quot;]</span><br><span class="line">    M[&quot;Metrics&quot;] &amp; L[&quot;Logs&quot;] &amp; T[&quot;Traces&quot;] &amp; U[&quot;用户反馈&quot;] --&gt; DETECT[&quot;异常检测&quot;]</span><br><span class="line">    DETECT --&gt; DIAG[&quot;Agent 诊断&quot;]</span><br><span class="line">    DIAG --&gt; RCA[&quot;根因分析&quot;]</span><br><span class="line">    RCA --&gt; INTENT[&quot;生成新的 intent.md&quot;]</span><br><span class="line">    INTENT --&gt; SPEC[&quot;触发新一轮研发&quot;]</span><br><span class="line">    style PROD fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style INTENT fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>Anthropic 的 Playbook 里明确提到：生产环境的 Control Band 被突破后，Agent 可以自动诊断，把结果写成新的 <code>intent.md</code>，重新进入整个研发流程。</p>
-<p>这就是真正的闭环——<strong>生产问题自动触发研发任务</strong>，而不是靠人工发现、人工创建 Ticket、人工分配。</p>
-<p>L6 还有一个有意思的趋势：<strong>Code Graph 和 Observability Graph 会逐渐融合</strong>。</p>
-<p>未来的 SRE Agent 不只是知道”A 调用了 B”，还应该知道：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → Database → Latency ↑ → Error Rate ↑ → Deployment #123 → Commit abc123</span><br></pre></td></tr></table></figure>
-
-<p>把代码结构、调用链路、性能指标、部署历史串在一起，才能真正做到快速定位根因。</p>
-<hr>
-<h2 id="L7：组织治理层——Agent-在什么边界内行动"><a href="#L7：组织治理层——Agent-在什么边界内行动" class="headerlink" title="L7：组织治理层——Agent 在什么边界内行动"></a>L7：组织治理层——Agent 在什么边界内行动</h2><p>这是最容易被忽略，但企业最终一定要面对的一层。</p>
-<p>Agent 越来越强以后，有几个问题绕不开：</p>
-<ul>
-<li>Agent 能读哪些代码？能改哪些？</li>
-<li>谁有权限让 Agent 部署到生产环境？</li>
-<li>Agent 做了什么，有没有审计记录？</li>
-<li>出了问题，谁负责？</li>
-</ul>
-<p>这些问题，不是技术问题，是治理问题。</p>
-<p>L7 的核心是<strong>把权限体系从”人”扩展到”Agent”</strong>。</p>
-<p>传统的权限是这样的：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Developer → Git Permission → 可以 push 到 main</span><br></pre></td></tr></table></figure>
-
-<p>AI Native 的权限需要更细粒度：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Planner Agent    → 只读 Repo + 只读 Spec，不能写代码</span><br><span class="line">Coder Agent      → 读 Repo + 写 Worktree + 运行测试</span><br><span class="line">Reviewer Agent   → 读 Diff + 读测试结果，不能改代码</span><br><span class="line">Deploy Agent     → 读 CI 结果 + 部署到 Staging，生产需要人工审批</span><br></pre></td></tr></table></figure>
-
-<p>GitHub Agentic Workflows 已经在做这件事——默认只读权限，写操作通过声明式 <code>safe-outputs</code>，结合沙箱、网络隔离、工具白名单和人工审批。</p>
-<p>L7 还包括：审计日志（Agent 做了什么）、风险分类（哪些操作需要审批）、成本控制（Agent 调用了多少 API）、合规检查（生成的代码有没有安全问题）。</p>
-<hr>
-<h2 id="四大厂商各自在哪一层最强？"><a href="#四大厂商各自在哪一层最强？" class="headerlink" title="四大厂商各自在哪一层最强？"></a>四大厂商各自在哪一层最强？</h2><p>把这 7 层和四家主流方案对应起来，会发现一个很有意思的规律：</p>
+<h2 id="5-现有工具能覆盖哪些能力"><a href="#5-现有工具能覆盖哪些能力" class="headerlink" title="5. 现有工具能覆盖哪些能力"></a>5. 现有工具能覆盖哪些能力</h2><p>不必为七层分别新建系统。先盘点手上已有的，找到真正缺失的部分再补。</p>
 <table>
 <thead>
 <tr>
 <th>层</th>
-<th>Anthropic</th>
-<th>OpenAI</th>
-<th>GitHub</th>
-<th>AWS Kiro</th>
+<th>已有工具举例</th>
+<th>已经覆盖的能力</th>
+<th>待核对项</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>L1 基础</td>
-<td>Git / CI / Runtime</td>
-<td>Repo / CI / DevTools</td>
-<td><strong>GitHub</strong></td>
-<td>AWS / Git</td>
+<td>L1</td>
+<td>Git、GitHub/GitLab CI、Docker</td>
+<td>版本控制、自动构建、容器化环境</td>
+<td>Agent 是否有标准化命令入口；构建是否可复现</td>
 </tr>
 <tr>
-<td>L2 规格</td>
-<td><strong>intent/spec/plan</strong></td>
-<td>Intent / Exec Plans</td>
-<td>Issue / PR</td>
-<td><strong>Requirements/Design/Tasks</strong></td>
+<td>L2</td>
+<td>Jira/Linear、Markdown 文档</td>
+<td>需求记录、任务跟踪</td>
+<td>Spec/Plan 是否版本化；验收条件是否机器可读</td>
 </tr>
 <tr>
-<td>L3 上下文</td>
-<td>CLAUDE.md / Skills</td>
-<td><strong>Repo as System of Record</strong></td>
-<td>Repo Context</td>
-<td>Steering</td>
+<td>L3</td>
+<td>IDE 索引、全文搜索、CLAUDE.md</td>
+<td>代码导航、关键词搜索</td>
+<td>是否有结构化依赖分析；上下文是否按任务装配</td>
 </tr>
 <tr>
-<td>L4 Agent</td>
-<td>Claude Code / Subagents</td>
-<td><strong>Codex / Harness</strong></td>
-<td>Coding Agent</td>
-<td>Kiro Agent</td>
+<td>L4</td>
+<td>Claude Code、Cursor、Codex</td>
+<td>编码、对话式任务执行</td>
+<td>执行是否有独立工位；失败后能否恢复而非丢弃（具体工具的能力边界因版本而异，需按团队实际核对）</td>
 </tr>
 <tr>
-<td>L5 验证</td>
-<td><strong>Continuous Evals</strong></td>
-<td>Feedback Loop</td>
-<td>Actions / Checks</td>
-<td>Tests / Validation</td>
+<td>L5</td>
+<td>Jest/Vitest、ESLint、SonarQube</td>
+<td>单元测试、lint、静态分析</td>
+<td>是否有越界检查；验证结果是否作为 Evidence 保留</td>
 </tr>
 <tr>
-<td>L6 生产</td>
-<td><strong>Closing Loop</strong></td>
-<td>Observability</td>
-<td>Actions / Events</td>
-<td>AWS Operations</td>
+<td>L6</td>
+<td>Prometheus/Grafana、PagerDuty</td>
+<td>监控、告警、Incident 管理</td>
+<td>事故是否能回链到具体变更；是否自动生成回归 Eval</td>
 </tr>
 <tr>
-<td>L7 治理</td>
-<td>Hooks / Human Gates</td>
-<td>Harness Policy</td>
-<td><strong>Permissions / Safe Outputs</strong></td>
-<td>Steering / Controls</td>
+<td>L7</td>
+<td>GitHub 分支保护、CODEOWNERS</td>
+<td>合并权限、代码审查要求</td>
+<td>Agent 的工具权限是否独立管控；是否有风险分级</td>
 </tr>
 </tbody></table>
-<p>简单说：</p>
-<ul>
-<li><strong>Anthropic 最强在 L2 + L5 + L6</strong>：Spec 体系 + Eval + 生产闭环</li>
-<li><strong>OpenAI 最强在 L3 + L4</strong>：Context Engineering + Agent Harness</li>
-<li><strong>GitHub 最强在 L1 + L5 + L7</strong>：工程控制面 + CI + 治理</li>
-<li><strong>Kiro 最强在 L2</strong>：Spec-driven Engineering</li>
+<p>大多数团队在 L1、L5（Test 部分）和 L6（监控部分）已有基础。盘点后根据待核对项的结果，决定哪些能力需要补充、哪些可以复用现有工具覆盖。不必预设”一定要新建某个系统”——先确认缺口，再决定补法。</p>
+<hr>
+<h2 id="6-最小试点的能力清单与验收"><a href="#6-最小试点的能力清单与验收" class="headerlink" title="6. 最小试点的能力清单与验收"></a>6. 最小试点的能力清单与验收</h2><h3 id="6-1-试点至少覆盖哪些能力"><a href="#6-1-试点至少覆盖哪些能力" class="headerlink" title="6.1 试点至少覆盖哪些能力"></a>6.1 试点至少覆盖哪些能力</h3><p>第 00 篇建议从一个仓库、一类任务开始。在那个试点中，每层至少需要以下能力才能跑通闭环：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>试点最低要求</th>
+<th>可以暂缓的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1</td>
+<td>仓库可克隆、构建命令可在 CI 中运行、测试命令返回非零退出码表示失败</td>
+<td>容器平台化、多环境部署（有效隔离不可省，OS 只读挂载即可满足最低要求）</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>用 Markdown 写出 Intent + Spec + Plan，有人批准并标记版本</td>
+<td>自动化触发、schema 校验</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>仓库地图文件列出主入口、共享依赖和相关测试；Task 附带文件引用</td>
+<td>代码图谱、语义检索、自动装配</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Agent 在独立分支上编码并运行测试命令；工具的读写范围由执行器强制；失败信息可读</td>
+<td>Worktree 并行、Subagent 编排</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>测试和 lint 实际运行并保留日志；人工检查 diff 是否越界</td>
+<td>自动化 Eval、Evidence 数据库</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>上线后有基本监控，异常能被人发现</td>
+<td>自动回链到 Intent</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>Agent 身份已建立；文件读写边界由系统强制（不仅靠 Prompt）；shell、密钥和网络访问受控；分支保护开启</td>
+<td>自动化审批矩阵、per-tool 细粒度策略</td>
+</tr>
+</tbody></table>
+<p>试点的目标不是建成完整平台，而是用一个真实任务验证：产物链路能串起来、验证能阻断错误结论、人能看见做了什么。</p>
+<h3 id="6-2-验收标准与指标"><a href="#6-2-验收标准与指标" class="headerlink" title="6.2 验收标准与指标"></a>6.2 验收标准与指标</h3><p>试点完成后，用以下标准判断改造是否有效：</p>
+<table>
+<thead>
+<tr>
+<th>验收项</th>
+<th>怎样算通过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务定义可传递</td>
+<td>未参与讨论的人，仅凭 Spec 和 Plan 能说清目标、范围和完成条件。</td>
+</tr>
+<tr>
+<td>Agent 编辑前能说明范围</td>
+<td>给出将修改和不修改的文件清单，以及还缺什么信息。</td>
+</tr>
+<tr>
+<td>验证能阻断错误结论</td>
+<td>测试或 Eval 失败时，”任务完成”的结论被阻断，而不是只存在于日志中。</td>
+</tr>
+<tr>
+<td>交付记录可追溯</td>
+<td>PR 中关联了 Spec 版本、测试结果和审批记录，能回答”为什么允许发布”。</td>
+</tr>
+</tbody></table>
+<p>指标方面，延续第 00 篇的建议：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>想回答什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>端到端交付时间</td>
+<td>从任务被接受到发布，总时间是否缩短？</td>
+</tr>
+<tr>
+<td>首轮验证通过率</td>
+<td>Agent 首次提交的变更，通过 Test + Eval 的比例。</td>
+</tr>
+<tr>
+<td>越界修改次数</td>
+<td>Agent 修改了禁止路径或引入未批准依赖的次数。</td>
+</tr>
+<tr>
+<td>人工介入原因分布</td>
+<td>人是在判断风险，还是在反复补充同样的信息？</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="7-小结"><a href="#7-小结" class="headerlink" title="7. 小结"></a>7. 小结</h2><ul>
+<li>七层架构是职责划分，不是依次执行的阶段，也不是行业统一标准。核对能力时逐层检查”这件事谁在做”，比按阶段排期更有用。</li>
+<li>每层有明确的输入、输出和典型 Owner。同一个工具可以覆盖多层，一个团队也可以用现有 Git、CI 和文档支撑多项能力。</li>
+<li>一次任务会同时涉及多层。L7 的权限贯穿始终，L3 的上下文在执行过程中反复使用，L5 的验证在编码阶段就开始介入。</li>
+<li>大多数团队在 L1 和 L5（Test）已有基础。盘点现有工具后，根据待核对项决定哪些能力需要补充，哪些可以复用已有工具覆盖。</li>
+<li>从最小试点开始：用一个仓库和一类任务跑通闭环，用交付时间、首轮通过率和越界修改次数判断效果。</li>
 </ul>
-<p>这四家不是竞争关系，而是互补的。如果要搭一套完整的 AI Native 研发平台，可以参考：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">研发流程设计  → Anthropic</span><br><span class="line">Agent Runtime → OpenAI Harness</span><br><span class="line">工程控制面    → GitHub</span><br><span class="line">Spec 方法论   → Kiro</span><br><span class="line">上下文基础设施 → Code Graph</span><br></pre></td></tr></table></figure>
-
+<h3 id="7-1-下一篇：把目标交接变成版本化产物"><a href="#7-1-下一篇：把目标交接变成版本化产物" class="headerlink" title="7.1 下一篇：把目标交接变成版本化产物"></a>7.1 下一篇：把目标交接变成版本化产物</h3><p>下一篇进入 L2——产物链路。从 Intent 到 Evidence，每个产物的 schema 是什么，它们之间怎么触发交接和返工，以及怎么在不新建系统的前提下开始使用产物链路。</p>
 <hr>
-<h2 id="哪些是新的，哪些是已有的？"><a href="#哪些是新的，哪些是已有的？" class="headerlink" title="哪些是新的，哪些是已有的？"></a>哪些是新的，哪些是已有的？</h2><p>这里有一个很重要的认知：<strong>AI Native SDLC 不是推翻 DevOps，而是在 DevOps 上面加了新的层</strong>。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    OLD[&quot;传统研发已有&quot;]</span><br><span class="line">    NEW[&quot;AI Native 新增&quot;]</span><br><span class="line">    OLD --&gt; L1[&quot;L1 工程基础设施&quot;]</span><br><span class="line">    OLD --&gt; L5P[&quot;L5 CI / Test 部分&quot;]</span><br><span class="line">    OLD --&gt; L6P[&quot;L6 Observability 部分&quot;]</span><br><span class="line">    OLD --&gt; L7P[&quot;L7 Governance 部分&quot;]</span><br><span class="line">    NEW --&gt; L2[&quot;L2 Spec / Artifact&quot;]</span><br><span class="line">    NEW --&gt; L3[&quot;L3 Context Engineering&quot;]</span><br><span class="line">    NEW --&gt; L4[&quot;L4 Agent Runtime&quot;]</span><br><span class="line">    NEW --&gt; L5N[&quot;L5 Eval / Evidence 部分&quot;]</span><br><span class="line">    style OLD fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style NEW fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>L1 你已经有了。L5 的 CI/Test 你已经有了。L6 的监控你已经有了。L7 的权限管理你已经有了。</p>
-<p>真正需要新建的是 <strong>L2（Spec 体系）、L3（Context Engineering）、L4（Agent Runtime）</strong>，以及 L5 里新增的 <strong>Eval 和 Evidence</strong> 部分。</p>
-<p>这意味着，从传统研发迁移到 AI Native，不需要推倒重来，而是<strong>在现有基础上逐层叠加</strong>。</p>
-<hr>
-<h2 id="一个判断标准：你现在在哪一层？"><a href="#一个判断标准：你现在在哪一层？" class="headerlink" title="一个判断标准：你现在在哪一层？"></a>一个判断标准：你现在在哪一层？</h2><p>如果你的团队现在是这样的：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Jira → Developer → Cursor/Claude → Code → Jenkins</span><br></pre></td></tr></table></figure>
-
-<p>那你在 L1 + 部分 L4，属于 AI-Assisted，不是 AI Native。</p>
-<p>真正的 AI Native 应该是：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Intent → Spec → Context → Agent → Eval → Evidence → Gate → Deploy → Production → Feedback → Intent</span><br></pre></td></tr></table></figure>
-
-<p>并且<strong>每个阶段由上一阶段的 Artifact 自动触发</strong>，不需要人工推动。</p>
-<p>从现在的状态到 AI Native，不是一步到位的事。我建议的路径是：</p>
-<ol>
-<li><strong>先建 L2</strong>：把需求文档结构化，从写 Jira 改成写 <code>intent.md</code> + <code>spec.md</code></li>
-<li><strong>再建 L3</strong>：给 Agent 提供 Code Graph 和 Repository Context</li>
-<li><strong>然后 L4</strong>：引入 Coding Agent，让它能完成完整的工程任务</li>
-<li><strong>接着 L5</strong>：建立 Eval 体系，让 Agent 的输出可验证</li>
-<li><strong>最后 L6 + L7</strong>：打通生产反馈，建立治理机制</li>
-</ol>
-<p>每一步都有实际价值，不需要等全部建好才能用。</p>
-<hr>
-<h2 id="📝-小结"><a href="#📝-小结" class="headerlink" title="📝 小结"></a>📝 小结</h2><ul>
-<li>AI Native 研发平台是一个 7 层系统，不是一个工具</li>
-<li>7 层的记忆口诀：<code>Where · What · Know · How · Prove · Observe · Govern</code></li>
-<li>Anthropic、OpenAI、GitHub、Kiro 各自在不同层最强，是互补关系</li>
-<li>AI Native 不是推翻 DevOps，而是在现有基础上叠加 L2（Spec）、L3（Context）、L4（Agent）、L5 新增部分</li>
-<li>从现在到 AI Native，建议按 L2 → L3 → L4 → L5 → L6/L7 的顺序逐步推进</li>
-</ul>
-<hr>
-<h2 id="🔮-下一篇预告"><a href="#🔮-下一篇预告" class="headerlink" title="🔮 下一篇预告"></a>🔮 下一篇预告</h2><p>7 层架构里，L2 是最容易被忽视但影响最大的一层。</p>
-<p>下一篇，我们深入 L2——<strong>产物链路怎么设计</strong>。从 <code>intent.md</code> 到 <code>evidence</code>，每个产物的 Schema 是什么，它们之间怎么触发，以及怎么让这条链路真正跑起来。</p>
-<hr>
+<h2 id="参考与系列导航"><a href="#参考与系列导航" class="headerlink" title="参考与系列导航"></a>参考与系列导航</h2><p>本篇的七层划分参考 <a target="_blank" rel="noopener" href="https://claude.com/blog/the-ai-native-sdlc-playbook">Anthropic：The AI-Native SDLC playbook</a> 与 <a target="_blank" rel="noopener" href="https://openai.com/index/harness-engineering/">OpenAI：Harness engineering</a> 的公开实践。能力层、职责映射和试点清单是本系列用于组织讨论的参考模型，不是对某家产品能力的承诺。</p>
 <blockquote>
-<p>📚 <strong>系列导航</strong></p>
+<p><strong>系列导航</strong></p>
 <ul>
-<li>第 00 篇：代码不再是瓶颈，那瓶颈在哪？</li>
-<li><strong>第 01 篇：7 层架构——AI Native 研发平台的骨架</strong> ⬅️ 你在这里</li>
+<li>第 00 篇：AI时代下研发的瓶颈</li>
+<li><strong>第 01 篇：7 层架构——AI Native 研发平台的骨架（本篇）</strong></li>
 <li>第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条</li>
-<li>第 03 篇：上下文工程——让 Agent 真正理解你的代码库</li>
+<li>第 03 篇：上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界</li>
 <li>第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行</li>
 <li>第 05 篇：持续验证——从 Test 到 Eval 到 Evidence</li>
 <li>第 06 篇：治理与边界——Agent 能做什么，不能做什么</li>
@@ -779,7 +804,7 @@
         </li>
         <li>
           <strong>本文链接：</strong>
-          <a href="https://www.qborfy.com/ailearn/aisdlc/01.html" title="AI Native 研发流程（01）—— 7 层架构：AI 研发平台的骨架" target="_blank">https://www.qborfy.com/ailearn/aisdlc/01.html</a>
+          <a href="https://www.qborfy.com/ailearn/aisdlc/01.html" title="重构AI研发流程(1) —— 7 层架构：AI 研发平台的骨架" target="_blank">https://www.qborfy.com/ailearn/aisdlc/01.html</a>
         </li>
         
         <li>
@@ -926,7 +951,7 @@
                 </span>
                 <span class="tooltip-content">
                     <div class="toc-article">
-                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E8%AF%B4%E4%B8%80%E4%B8%AA%E8%AE%A9%E6%88%91%E5%9B%B0%E6%83%91%E4%BA%86%E5%BE%88%E4%B9%85%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">1.</span> <span class="toc-text">先说一个让我困惑了很久的问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%B1%82%E6%9E%B6%E6%9E%84%EF%BC%9A%E4%B8%80%E5%BC%A0%E5%9C%B0%E5%9B%BE%E7%9C%8B%E6%B8%85%E5%85%A8%E8%B2%8C"><span class="toc-number">2.</span> <span class="toc-text">7 层架构：一张地图看清全貌</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L1%EF%BC%9A%E5%B7%A5%E7%A8%8B%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD%E5%B1%82%E2%80%94%E2%80%94Agent-%E5%B7%A5%E4%BD%9C%E7%9A%84%E5%9C%B0%E6%96%B9"><span class="toc-number">3.</span> <span class="toc-text">L1：工程基础设施层——Agent 工作的地方</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L2%EF%BC%9A%E8%A7%84%E6%A0%BC%E4%B8%8E%E7%A0%94%E5%8F%91%E8%B5%84%E4%BA%A7%E5%B1%82%E2%80%94%E2%80%94Agent-%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-number">4.</span> <span class="toc-text">L2：规格与研发资产层——Agent 要做什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L3%EF%BC%9A%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E5%B1%82%E2%80%94%E2%80%94Agent-%E9%9C%80%E8%A6%81%E7%9F%A5%E9%81%93%E4%BB%80%E4%B9%88"><span class="toc-number">5.</span> <span class="toc-text">L3：上下文工程层——Agent 需要知道什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L4%EF%BC%9AAgent-%E8%BF%90%E8%A1%8C%E4%B8%8E%E7%BC%96%E6%8E%92%E5%B1%82%E2%80%94%E2%80%94Agent-%E6%80%8E%E4%B9%88%E5%81%9A"><span class="toc-number">6.</span> <span class="toc-text">L4：Agent 运行与编排层——Agent 怎么做</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L5%EF%BC%9A%E8%B4%A8%E9%87%8F%E9%AA%8C%E8%AF%81%E4%B8%8E%E4%BA%A4%E4%BB%98%E5%B1%82%E2%80%94%E2%80%94%E8%AF%81%E6%98%8E%E5%AE%83%E5%81%9A%E5%AF%B9%E4%BA%86"><span class="toc-number">7.</span> <span class="toc-text">L5：质量验证与交付层——证明它做对了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L6%EF%BC%9A%E7%94%9F%E4%BA%A7%E5%8F%8D%E9%A6%88%E5%B1%82%E2%80%94%E2%80%94%E5%88%A4%E6%96%AD%E7%BA%BF%E4%B8%8A%E6%98%AF%E5%90%A6%E7%9C%9F%E7%9A%84%E5%B7%A5%E4%BD%9C"><span class="toc-number">8.</span> <span class="toc-text">L6：生产反馈层——判断线上是否真的工作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#L7%EF%BC%9A%E7%BB%84%E7%BB%87%E6%B2%BB%E7%90%86%E5%B1%82%E2%80%94%E2%80%94Agent-%E5%9C%A8%E4%BB%80%E4%B9%88%E8%BE%B9%E7%95%8C%E5%86%85%E8%A1%8C%E5%8A%A8"><span class="toc-number">9.</span> <span class="toc-text">L7：组织治理层——Agent 在什么边界内行动</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E5%A4%A7%E5%8E%82%E5%95%86%E5%90%84%E8%87%AA%E5%9C%A8%E5%93%AA%E4%B8%80%E5%B1%82%E6%9C%80%E5%BC%BA%EF%BC%9F"><span class="toc-number">10.</span> <span class="toc-text">四大厂商各自在哪一层最强？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%AA%E4%BA%9B%E6%98%AF%E6%96%B0%E7%9A%84%EF%BC%8C%E5%93%AA%E4%BA%9B%E6%98%AF%E5%B7%B2%E6%9C%89%E7%9A%84%EF%BC%9F"><span class="toc-number">11.</span> <span class="toc-text">哪些是新的，哪些是已有的？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%88%A4%E6%96%AD%E6%A0%87%E5%87%86%EF%BC%9A%E4%BD%A0%E7%8E%B0%E5%9C%A8%E5%9C%A8%E5%93%AA%E4%B8%80%E5%B1%82%EF%BC%9F"><span class="toc-number">12.</span> <span class="toc-text">一个判断标准：你现在在哪一层？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9D-%E5%B0%8F%E7%BB%93"><span class="toc-number">13.</span> <span class="toc-text">📝 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E4%B8%8B%E4%B8%80%E7%AF%87%E9%A2%84%E5%91%8A"><span class="toc-number">14.</span> <span class="toc-text">🔮 下一篇预告</span></a></li></ol>
+                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%85%88%E7%94%BB%E8%83%BD%E5%8A%9B%E5%9C%B0%E5%9B%BE"><span class="toc-number">1.</span> <span class="toc-text">1. 为什么先画能力地图</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E8%83%BD%E5%8A%9B%E5%B1%82%E4%B8%8D%E6%98%AF%E9%98%B6%E6%AE%B5%EF%BC%9A%E4%B8%80%E6%AC%A1%E4%BB%BB%E5%8A%A1%E5%8F%AF%E8%83%BD%E5%90%8C%E6%97%B6%E6%B6%89%E5%8F%8A%E5%A4%9A%E5%B1%82"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 能力层不是阶段：一次任务可能同时涉及多层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E8%BF%99%E6%98%AF%E6%9C%AC%E7%B3%BB%E5%88%97%E7%9A%84%E5%8F%82%E8%80%83%E6%A8%A1%E5%9E%8B%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%A1%8C%E4%B8%9A%E7%BB%9F%E4%B8%80%E6%A0%87%E5%87%86"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 这是本系列的参考模型，不是行业统一标准</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%83%E5%B1%82%E6%9E%B6%E6%9E%84%E5%85%A8%E6%99%AF"><span class="toc-number">2.</span> <span class="toc-text">2. 七层架构全景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E6%9E%B6%E6%9E%84%E5%9B%BE%EF%BC%9A%E5%B7%A6%E5%8F%B3%E4%B8%A4%E5%88%97%E7%9C%8B%E4%B8%83%E5%AF%B9%E8%81%8C%E8%B4%A3"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 架构图：左右两列看七对职责</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E5%90%84%E5%B1%82%E8%81%8C%E8%B4%A3%E3%80%81%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E4%B8%8E-Owner"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 各层职责、输入输出与 Owner</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%80%90%E5%B1%82%E8%A7%A3%E8%AF%BB"><span class="toc-number">3.</span> <span class="toc-text">3. 逐层解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-L1-%E4%BB%A3%E7%A0%81%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD%E5%B1%82"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 L1 代码与工程基础设施层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-L2-%E8%A7%84%E6%A0%BC%E4%B8%8E%E7%A0%94%E5%8F%91%E8%B5%84%E4%BA%A7%E5%B1%82"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 L2 规格与研发资产层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-L3-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E5%B1%82"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 L3 上下文工程层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-L4-Agent-%E8%BF%90%E8%A1%8C%E4%B8%8E%E7%BC%96%E6%8E%92%E5%B1%82"><span class="toc-number">3.4.</span> <span class="toc-text">3.4 L4 Agent 运行与编排层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-L5-%E8%B4%A8%E9%87%8F%E9%AA%8C%E8%AF%81%E4%B8%8E%E4%BA%A4%E4%BB%98%E5%B1%82"><span class="toc-number">3.5.</span> <span class="toc-text">3.5 L5 质量验证与交付层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-L6-%E7%94%9F%E4%BA%A7%E5%8F%8D%E9%A6%88%E5%B1%82"><span class="toc-number">3.6.</span> <span class="toc-text">3.6 L6 生产反馈层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-7-L7-%E7%BB%84%E7%BB%87%E6%B2%BB%E7%90%86%E5%B1%82"><span class="toc-number">3.7.</span> <span class="toc-text">3.7 L7 组织治理层</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%B8%80%E6%AC%A1%E4%BB%BB%E5%8A%A1%E6%80%8E%E6%A0%B7%E6%8A%8A%E4%B8%83%E5%B1%82%E8%BF%9E%E6%8E%A5%E8%B5%B7%E6%9D%A5"><span class="toc-number">4.</span> <span class="toc-text">4. 一次任务怎样把七层连接起来</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E7%99%BB%E5%BD%95%E5%A4%B1%E8%B4%A5%E9%99%90%E5%88%B6%E7%9A%84%E8%B7%A8%E5%B1%82%E5%8D%8F%E4%BD%9C"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 登录失败限制的跨层协作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E7%8E%B0%E6%9C%89%E5%B7%A5%E5%85%B7%E8%83%BD%E8%A6%86%E7%9B%96%E5%93%AA%E4%BA%9B%E8%83%BD%E5%8A%9B"><span class="toc-number">5.</span> <span class="toc-text">5. 现有工具能覆盖哪些能力</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%9C%80%E5%B0%8F%E8%AF%95%E7%82%B9%E7%9A%84%E8%83%BD%E5%8A%9B%E6%B8%85%E5%8D%95%E4%B8%8E%E9%AA%8C%E6%94%B6"><span class="toc-number">6.</span> <span class="toc-text">6. 最小试点的能力清单与验收</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E8%AF%95%E7%82%B9%E8%87%B3%E5%B0%91%E8%A6%86%E7%9B%96%E5%93%AA%E4%BA%9B%E8%83%BD%E5%8A%9B"><span class="toc-number">6.1.</span> <span class="toc-text">6.1 试点至少覆盖哪些能力</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86%E4%B8%8E%E6%8C%87%E6%A0%87"><span class="toc-number">6.2.</span> <span class="toc-text">6.2 验收标准与指标</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%B0%8F%E7%BB%93"><span class="toc-number">7.</span> <span class="toc-text">7. 小结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E4%B8%8B%E4%B8%80%E7%AF%87%EF%BC%9A%E6%8A%8A%E7%9B%AE%E6%A0%87%E4%BA%A4%E6%8E%A5%E5%8F%98%E6%88%90%E7%89%88%E6%9C%AC%E5%8C%96%E4%BA%A7%E7%89%A9"><span class="toc-number">7.1.</span> <span class="toc-text">7.1 下一篇：把目标交接变成版本化产物</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%B8%8E%E7%B3%BB%E5%88%97%E5%AF%BC%E8%88%AA"><span class="toc-number">8.</span> <span class="toc-text">参考与系列导航</span></a></li></ol>
                     </div>
                 </span>
             </div>
@@ -1482,6 +1507,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

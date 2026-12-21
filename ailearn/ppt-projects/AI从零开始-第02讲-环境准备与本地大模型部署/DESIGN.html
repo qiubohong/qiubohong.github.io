@@ -19,8 +19,8 @@
 <meta property="og:site_name" content="Qborfy知识库">
 <meta property="og:description" content="DESIGN.md — 第 02 讲：环境准备与本地大模型部署（优化版）1. 画布与全局母版 画布：1280 × 720（16:9），padding 上下 20px、左右 60px。 三区母版（内容页固定）： A · 标题块：0–120px，主标题 36px bold，左上 kicker 标签 14px 琥珀橙 B · 内容区：120–660px（可用 540px） C · 页脚条：660–720">
 <meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-08-25T03:17:53.078Z">
-<meta property="article:modified_time" content="2026-08-25T03:17:53.078Z">
+<meta property="article:published_time" content="2026-11-18T13:45:43.375Z">
+<meta property="article:modified_time" content="2026-11-18T13:45:43.375Z">
 <meta property="article:author" content="Qborfy">
 <meta name="twitter:card" content="summary">
   
@@ -515,9 +515,27 @@
 </tr>
 </tbody></table>
 <ul>
-<li>配图获取：抽象科技氛围图（P1 背景）用 ImageGen 生成；架构/流程/时间轴/规格对比用 SVG/Chart/Diagram 组件；终端命令截图类用 CodeBlock 组件还原（不引用真实截图，避免版权与清晰度问题）。</li>
+<li>配图获取：抽象科技氛围图（P1 背景）与知识蒸馏概念插画（P7）用 ImageGen 生成；架构/流程/规格对比用 SVG/Chart/Diagram 组件；终端命令截图类用 CodeBlock 组件还原（不引用真实截图，避免版权与清晰度问题）。</li>
 <li>风格统一：深蓝科技风，几何抽象插画，避免摄影/3D 混用。</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/knowledge_distillation.png</code></td>
+<td align="left">ImageGen；大型教师机器人向小型学生机器人传递发光知识水滴与光球，学生旁配置轻量芯片，1536×1024</td>
+<td align="left">大模型向小模型蒸馏能力并降低本地部署门槛，无文字、无 Logo，双机器人与芯片完整</td>
+<td align="left">P07 右栏主图</td>
+<td align="left">已核对内容与比例</td>
+</tr>
+</tbody></table>
 <h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
 <thead>
 <tr>
@@ -610,12 +628,12 @@
 <td align="left">07_evolution.slide</td>
 <td align="left">content</td>
 <td align="left">supporting</td>
-<td align="left">时间轴</td>
-<td align="left">timeline.svg</td>
+<td align="left">非对称双栏图文</td>
+<td align="left">knowledge_distillation.png</td>
 <td align="left">140</td>
 <td align="left">20%</td>
 <td align="left">主50+辅25</td>
-<td align="left">Diagram 时间轴+蒸馏卡</td>
+<td align="left">左模型演进+蒸馏卡，右师生机器人插画</td>
 </tr>
 <tr>
 <td align="left">08</td>
@@ -823,7 +841,7 @@
 
 <nav id="article-nav">
   
-    <a href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC02%E8%AE%B2-%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2/STORY.html" id="article-nav-newer" class="article-nav-link-wrap">
+    <a href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC03%E8%AE%B2-Prompt%E6%8F%90%E7%A4%BA%E8%AF%AD%E5%B7%A5%E7%A8%8B/DESIGN.html" id="article-nav-newer" class="article-nav-link-wrap">
       <i class="icon-circle-left"></i>
       <div class="article-nav-title">
         
@@ -879,7 +897,7 @@ if(true){
   	repo: 'qiubohong.github.io',
   	owner: 'qiubohong',
   	admin: ['qiubohong'],
-  	id: 'Tue Aug 25 2026 11:17:53 GMT+0800',
+  	id: 'Wed Nov 18 2026 21:45:43 GMT+0800',
   	distractionFreeMode: 'true',
     proxy: 'https://qborfy.com/proxy',
 })
@@ -1404,6 +1422,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

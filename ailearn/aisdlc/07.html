@@ -8,19 +8,19 @@
   <meta name="renderer" content="webkit">
   <meta http-equiv="X-UA-Compatible" content="IE=edge" >
   <link rel="dns-prefetch" href="https://www.qborfy.com">
-  <title>AI Native 研发流程（07）—— 生产闭环：线上数据怎么反馈回研发流程 | Qborfy知识库</title>
+  <title>重构AI研发流程(7) —— 生产闭环：线上数据怎么反馈回研发流程 | Qborfy知识库</title>
   <meta name="generator" content="hexo-theme-yilia-plus">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
-  <meta name="description" content="发布不是研发流程的终点。本篇深入 L6 生产反馈层：如何把 Metrics、Logs、Traces、Deployment 和 Code Graph 串起来，让线上异常变成可追溯的 Incident、新 Intent 与永久 Eval。">
+  <meta name="description" content="发布不是终点。本篇聚焦 L6 生产反馈层的确定性监控、只读 Agent 诊断、预批准处置与 Incident 回流：如何把 release commit、runtime 环境和生产证据串起来，让异常经过去重和归因后变成可追溯的 Intent、Eval 与已验证记忆。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="AI Native 研发流程（07）—— 生产闭环：线上数据怎么反馈回研发流程">
+<meta property="og:title" content="重构AI研发流程(7) —— 生产闭环：线上数据怎么反馈回研发流程">
 <meta property="og:url" content="https://www.qborfy.com/ailearn/aisdlc/07.html">
 <meta property="og:site_name" content="Qborfy知识库">
-<meta property="og:description" content="发布不是研发流程的终点。本篇深入 L6 生产反馈层：如何把 Metrics、Logs、Traces、Deployment 和 Code Graph 串起来，让线上异常变成可追溯的 Incident、新 Intent 与永久 Eval。">
+<meta property="og:description" content="发布不是终点。本篇聚焦 L6 生产反馈层的确定性监控、只读 Agent 诊断、预批准处置与 Incident 回流：如何把 release commit、runtime 环境和生产证据串起来，让异常经过去重和归因后变成可追溯的 Intent、Eval 与已验证记忆。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-09-18T02:00:00.000Z">
-<meta property="article:modified_time" content="2026-09-04T12:40:40.290Z">
+<meta property="article:modified_time" content="2026-11-13T05:00:05.131Z">
 <meta property="article:author" content="Qborfy">
 <meta property="article:tag" content="学习总结">
 <meta property="article:tag" content="AI学习">
@@ -368,7 +368,7 @@
   
   
     <h1 class="article-title" itemprop="name">
-      AI Native 研发流程（07）—— 生产闭环：线上数据怎么反馈回研发流程
+      重构AI研发流程(7) —— 生产闭环：线上数据怎么反馈回研发流程
       
     </h1>
   
@@ -395,7 +395,7 @@
       <!-- 百度字体平台:http://fontstore.baidu.com/static/editor/index.html -->
       <i class="icon-statistics"></i>
       <span class="post-meta-item-text"> 字数统计:</span>
-      <span class="post-count">6.2k字</span>
+      <span class="post-count">11.4k字</span>
     </span>
   </span>
 
@@ -404,7 +404,7 @@
     <span class="post-meta-item-icon">
       <i class="icon-book icon"></i>
       <span class="post-meta-item-text"> 阅读时长≈</span>
-      <span class="post-count">24分</span>
+      <span class="post-count">44分</span>
     </span>
   </span>
 </div>
@@ -416,295 +416,974 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>企业实践篇</strong>，适合已经接触 CI/CD 和监控、想把 Agent 接进生产反馈流程的读者。不要求有 SRE 背景。<br><strong>🎁 核心收获</strong>：读完本篇你将知道 Dashboard 为什么不等于反馈闭环，理解 Control Band、SRE Agent 和 Production Evidence 的分工，并能设计一条从线上异常回到新 <code>intent.md</code> 的安全路径。</p>
+<p><strong>系列难度说明</strong>：本篇为企业实践篇，适合已接触 CI/CD 和监控、想把 Agent 接入生产反馈流程的读者。不要求有 SRE 背景。<br><strong>核心收获</strong>：理解 Dashboard 为什么不等于反馈闭环；掌握确定性检测、只读 Agent 诊断和预批准处置的分工；能设计一条从线上异常回到新 Intent 和永久 Eval 的安全路径。</p>
 </blockquote>
-<p>登录失败限制终于发布了。</p>
-<p>Canary 跑了半小时，错误率正常，登录 P95 也没变。Release Manager 点下全量发布，大家松了口气。</p>
-<p>一个小时后，OAuth 成功率开始缓慢下降。不是突然归零，只是从 98.7% 掉到 97.9%，接着又滑到 97.2%。Dashboard 上确实有这条线，可没人一直盯着。</p>
-<p>第 05 篇的测试和 Eval 都过了，第 06 篇的审批也没少。问题还是进了生产。</p>
-<p>这并不说明前面的验证白做了。测试环境只能证明我们预先想到的事，生产环境还会回答另一类问题：</p>
+<blockquote>
+<p><strong>假设案例声明</strong>：本篇延续系列统一的假设认证服务，延续第 02 篇的产物标识（<code>SPEC-001@v1</code>、<code>TASK-002@v1</code> 等）。文中所有指标数值、告警阈值、时间线和 YAML 配置均为教学示例，不是真实生产日志。文中提到的工具名称（如 <code>metrics.query</code>、<code>logs.search_redacted</code>）和协议（如 OpenTelemetry 语义约定）是推荐方向，不是本仓库已有的脚本或集成。</p>
+</blockquote>
+<p>假设密码登录失败限制功能（<code>TASK-002@v1</code>）已通过第 05 篇的 Eval 和第 06 篇的审批，发布到生产。Canary 跑了半小时，错误率正常，登录 P95 也没变。Release Manager 批准全量发布。</p>
+<p>一个小时后，OAuth 成功率从假设基线缓慢下滑。Dashboard 上确实有这条线，但没人一直盯着。</p>
+<p>第 05 篇的测试和 Eval 都通过了，第 06 篇的审批也没少。问题还是进了生产。这并不说明前面的验证无效——测试环境只能证明预先想到的事，生产环境还会回答另一类问题：</p>
 <blockquote>
 <p><strong>真实用户、真实流量和真实依赖一起出现时，它到底工作得怎么样？</strong></p>
 </blockquote>
 <span id="more"></span>
 
 <hr>
-<h2 id="发布不是终点，只是事实开始出现"><a href="#发布不是终点，只是事实开始出现" class="headerlink" title="发布不是终点，只是事实开始出现"></a>发布不是终点，只是事实开始出现</h2><p>传统研发流程很容易画成一条线：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">需求 → 开发 → 测试 → 发布 → 完成</span><br></pre></td></tr></table></figure>
-
-<p>“完成”两个字放得太早了。</p>
-<p>发布前，我们拿到的主要是推断：测试通过，安全扫描没问题，灰度计划看起来合理。发布后，真实事实才陆续回来：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">用户到底有没有用</span><br><span class="line">错误率是否真的稳定</span><br><span class="line">下游依赖是否扛得住</span><br><span class="line">性能有没有在高峰期退化</span><br><span class="line">业务目标有没有改善</span><br><span class="line">原来没想到的边界条件是否出现</span><br></pre></td></tr></table></figure>
-
-<p>L6 生产反馈层负责接住这些事实，再送回研发流程。</p>
-<p>它不是“再装一个监控平台”。Metrics、Logs、Traces 早就存在。真正缺的是从观测到行动的那一段：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">看见异常</span><br><span class="line">→ 判断是不是问题</span><br><span class="line">→ 找到受影响的 Release 和代码</span><br><span class="line">→ 形成可审查的诊断</span><br><span class="line">→ 决定回滚、修复还是忽略</span><br><span class="line">→ 把结论写回 Intent 和 Eval</span><br></pre></td></tr></table></figure>
-
-<p>少了后面几步，Dashboard 只是墙上的仪表盘。</p>
-<hr>
-<h2 id="Dashboard-不会自己闭环"><a href="#Dashboard-不会自己闭环" class="headerlink" title="Dashboard 不会自己闭环"></a>Dashboard 不会自己闭环</h2><p>不少团队已经有几十块 Dashboard、上千条告警。值班同学仍然会在凌晨三点经历熟悉的一幕：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">告警响了</span><br><span class="line">→ 打开 Dashboard</span><br><span class="line">→ 翻日志</span><br><span class="line">→ 找最近发布</span><br><span class="line">→ 问群里谁改过</span><br><span class="line">→ 建工单</span><br><span class="line">→ 第二天等开发接手</span><br></pre></td></tr></table></figure>
-
-<p>信息都有，只是散在不同系统里。</p>
-<p>监控知道 <code>oauth_success_rate</code> 下降了，但不知道它跟哪个 Task 有关。部署平台知道刚发了 <code>release-2026-0918-01</code>，却不知道这次 Release 改了哪个符号。Git 知道 Commit，Code Graph 知道调用链，Spec 又在另一个目录。</p>
-<p>AI Native 的变化，不是把“人看 Dashboard”简单换成“Agent 看 Dashboard”。它要把这些对象连起来：</p>
+<h2 id="1-发布之后才开始出现事实"><a href="#1-发布之后才开始出现事实" class="headerlink" title="1. 发布之后才开始出现事实"></a>1. 发布之后才开始出现事实</h2><h3 id="1-1-Dashboard-不等于反馈闭环"><a href="#1-1-Dashboard-不等于反馈闭环" class="headerlink" title="1.1 Dashboard 不等于反馈闭环"></a>1.1 Dashboard 不等于反馈闭环</h3><p>传统研发把流程画成 <code>需求 → 开发 → 测试 → 发布 → 完成</code>。”完成”放得太早了——发布前拿到的主要是推断，发布后真实事实才陆续回来：用户到底有没有用、错误率是否稳定、下游依赖是否扛得住、业务指标有没有改善。</p>
+<p>多数团队已经有 Dashboard 和告警。值班同学在凌晨仍会经历：告警响 → 开 Dashboard → 翻日志 → 找最近发布 → 问群里谁改过 → 建工单。信息散在不同系统里：监控知道 <code>oauth_success_rate</code> 下降，但不知道它跟哪个 Task 有关；部署平台知道刚发了 Release，却不知道改了哪个符号。Git 知道 Commit，Code Graph 知道调用链，Spec 又在另一个目录。</p>
+<p>L6 生产反馈层要做的不是”再装一个监控平台”，而是把这些对象串起来：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    I[&quot;Intent / Spec&quot;] --&gt; T[&quot;Task&quot;]</span><br><span class="line">    T --&gt; C[&quot;Commit&quot;]</span><br><span class="line">    C --&gt; R[&quot;Release&quot;]</span><br><span class="line">    R --&gt; D[&quot;Deployment&quot;]</span><br><span class="line">    D --&gt; O[&quot;Metrics · Logs · Traces&quot;]</span><br><span class="line">    O --&gt; N[&quot;Incident&quot;]</span><br><span class="line">    N --&gt; I2[&quot;New Intent&quot;]</span><br><span class="line">    N --&gt; E[&quot;Regression Eval&quot;]</span><br><span class="line">    style O fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style I2 fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
 
 <p>生产信号不再是孤立曲线，而是某次变更在真实环境里的回声。</p>
-<hr>
-<h2 id="先让遥测知道“这是谁发布的”"><a href="#先让遥测知道“这是谁发布的”" class="headerlink" title="先让遥测知道“这是谁发布的”"></a>先让遥测知道“这是谁发布的”</h2><p>OAuth 成功率下降时，最先要回答的不是“哪行代码错了”，而是：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">从什么时候开始？</span><br><span class="line">影响哪个环境和区域？</span><br><span class="line">变化前后有哪些 Deployment？</span><br><span class="line">当前实例跑的是哪个 Release 和 Commit？</span><br><span class="line">这个 Commit 来自哪个 Task 与 Spec？</span><br></pre></td></tr></table></figure>
+<h3 id="1-2-遥测必须知道”这是谁发布的”"><a href="#1-2-遥测必须知道”这是谁发布的”" class="headerlink" title="1.2 遥测必须知道”这是谁发布的”"></a>1.2 遥测必须知道”这是谁发布的”</h3><p>OAuth 成功率下降时，最先要回答的不是”哪行代码错了”，而是：从什么时候开始、影响哪个环境、变化前后有哪些 Deployment、当前实例跑的是哪个 Release 和 Commit、这个 Commit 来自哪个 Task 与 Spec。</p>
+<p>如果遥测里没有 Release 标识，Agent 只能靠时间猜。十个服务在同一小时发布过，相关性很容易被当成因果。</p>
+<p>每个 Deployment 至少带上这组关联（以下 YAML 为推荐结构示例，不是现成部署脚本）：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">deployment:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">deploy-2026-0918-008</span>        <span class="comment"># 部署唯一标识</span></span><br><span class="line">  <span class="attr">environment:</span> <span class="string">production</span>          <span class="comment"># 目标环境</span></span><br><span class="line">  <span class="attr">region:</span> <span class="string">ap-southeast-1</span>           <span class="comment"># 部署区域</span></span><br><span class="line">  <span class="attr">service:</span> <span class="string">auth-service</span>            <span class="comment"># 服务名</span></span><br><span class="line">  <span class="attr">version:</span> <span class="number">3.18</span><span class="number">.0</span>                  <span class="comment"># 服务版本，对应构建产物</span></span><br><span class="line">  <span class="attr">commit:</span> <span class="string">abc123</span>                   <span class="comment"># 发布的 Git commit（head_commit）</span></span><br><span class="line">  <span class="attr">base_commit:</span> <span class="string">def456</span>              <span class="comment"># 上一版本的 commit</span></span><br><span class="line">  <span class="attr">release:</span> <span class="string">REL-2026-0918-001</span>       <span class="comment"># Release 标识，同一批多个 deploy 共享</span></span><br><span class="line">  <span class="attr">task:</span> <span class="string">&quot;TASK-002@v1&quot;</span>              <span class="comment"># 引发此变更的 Task</span></span><br><span class="line">  <span class="attr">spec:</span></span><br><span class="line">    <span class="attr">id:</span> <span class="string">SPEC-001</span></span><br><span class="line">    <span class="attr">version:</span> <span class="number">1</span>                     <span class="comment"># Spec 版本</span></span><br><span class="line">  <span class="attr">pr:</span> <span class="string">&quot;PR-042&quot;</span>                     <span class="comment"># 对应 Pull Request</span></span><br><span class="line">  <span class="attr">evidence:</span> <span class="string">&quot;EVD-001@v1&quot;</span>           <span class="comment"># 发布前通过的 Evidence</span></span><br><span class="line">  <span class="attr">build_artifact:</span> <span class="string">&quot;auth-3.18.0.tgz&quot;</span>  <span class="comment"># 构建产物标识</span></span><br><span class="line">  <span class="attr">started_at:</span> <span class="string">&quot;2026-09-18T10:30:00Z&quot;</span></span><br><span class="line">  <span class="attr">completed_at:</span> <span class="string">&quot;2026-09-18T10:45:00Z&quot;</span></span><br><span class="line">  <span class="attr">scope:</span> <span class="string">full</span>                      <span class="comment"># 部署范围：canary / percentage / full</span></span><br></pre></td></tr></table></figure>
 
-<p>如果遥测里没有 Release 标识，Agent 只能靠时间猜。十个服务在同一小时发布过，它很容易把相关性当成因果。</p>
-<p>每个 Deployment 至少要带上这组关联信息：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">deployment:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">deploy-2026-0918-008</span></span><br><span class="line">  <span class="attr">environment:</span> <span class="string">production</span></span><br><span class="line">  <span class="attr">service:</span> <span class="string">auth-service</span></span><br><span class="line">  <span class="attr">version:</span> <span class="number">3.18</span><span class="number">.0</span></span><br><span class="line">  <span class="attr">commit:</span> <span class="string">abc123</span></span><br><span class="line">  <span class="attr">release:</span> <span class="string">REL-2026-0918-001</span></span><br><span class="line">  <span class="attr">task:</span> <span class="string">TASK-AUTH-003</span></span><br><span class="line">  <span class="attr">spec:</span></span><br><span class="line">    <span class="attr">id:</span> <span class="string">SPEC-AUTH-001</span></span><br><span class="line">    <span class="attr">version:</span> <span class="number">4</span></span><br></pre></td></tr></table></figure>
-
-<p>服务产生的 Trace、Log 和 Metric 也要能关联其中几个稳定字段：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">service.name</span><br><span class="line">service.version</span><br><span class="line">deployment.environment</span><br><span class="line">deployment.id</span><br><span class="line">release.id</span><br><span class="line">trace_id</span><br></pre></td></tr></table></figure>
-
-<p>这样查询才会从：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">过去一小时 OAuth 为什么变差？</span><br></pre></td></tr></table></figure>
-
-<p>收窄成：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">REL-2026-0918-001 发布后，</span><br><span class="line">auth-service 3.18.0 在 ap-southeast-1 的 OAuth 回调</span><br><span class="line">为什么比前一个版本多了 1.5% 超时？</span><br></pre></td></tr></table></figure>
-
-<p>问题越具体，Agent 胡乱归因的空间越小。</p>
-<p>OpenTelemetry 已经为服务遥测提供了通用模型，GenAI 和 MCP 也开始有专门的语义约定。团队没必要另造一套完全封闭的 Trace 协议。可以沿用 OTel，再补企业自己的 <code>task.id</code>、<code>release.id</code> 和 <code>evidence.id</code>。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://opentelemetry.io/blog/2026/genai-observability/">Inside the LLM Call: GenAI Observability with OpenTelemetry</a> — GenAI Semantic Conventions 统一记录模型、Token、工具等遥测；默认不采集 Prompt 与工具参数正文，避免敏感内容泄漏</p>
-</blockquote>
-<hr>
-<h2 id="Metrics、Logs、Traces-各自知道一部分"><a href="#Metrics、Logs、Traces-各自知道一部分" class="headerlink" title="Metrics、Logs、Traces 各自知道一部分"></a>Metrics、Logs、Traces 各自知道一部分</h2><p>这三个词经常被放在一起说，可它们回答的问题不一样。</p>
-<p><strong>Metric 先告诉你“哪里不对劲”。</strong></p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">oauth_success_rate ↓</span><br><span class="line">login_p95 ↑</span><br><span class="line">redis_timeout_rate ↑</span><br><span class="line">locked_account_ratio ↑</span><br></pre></td></tr></table></figure>
-
-<p>它适合做趋势、对比和触发。代价是细节少，你知道错误率涨了，却不知道是哪一次请求出了错。</p>
-<p><strong>Log 补上“当时发生了什么”。</strong></p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;event&quot;</span><span class="punctuation">:</span> <span class="string">&quot;oauth_callback_failed&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;reason&quot;</span><span class="punctuation">:</span> <span class="string">&quot;lock_state_timeout&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;user_hash&quot;</span><span class="punctuation">:</span> <span class="string">&quot;u_8f21...&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;trace_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;4bf92f...&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-
-<p>日志能看到错误上下文，但一条条翻很容易迷路，还可能夹着 PII。</p>
-<p><strong>Trace 负责“这次请求一路经过了谁”。</strong></p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">OAuthController.callback</span><br><span class="line">  → AuthService.checkAccountState</span><br><span class="line">    → LockService.get</span><br><span class="line">      → Redis GET auth:lock:...</span><br></pre></td></tr></table></figure>
-
-<p>有了 Trace，Agent 才能沿着一次失败请求从 API 走到 Redis，而不是在几百万行日志里搜关键词。</p>
-<p>还缺一块：<strong>Deployment Event</strong>。</p>
-<p>它告诉系统什么时候换了版本、灰度比例怎么变、谁批准、是否回滚。没有它，Metric 曲线上的波动跟代码变更之间就没有可靠的时间锚点。</p>
-<p>四类信息放在一起，顺序通常是：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>部署唯一标识，Metric 和 Trace 通过它关联到具体发布事件</td>
+<td>每次部署（含重试）生成独立 ID</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>区分 staging / production 等环境</td>
+<td>不同环境的 Control Band 和审批路径可能不同</td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td>部署区域</td>
+<td>用于按区域切分异常时定位</td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td>服务名</td>
+<td>与遥测中的 <code>service.name</code> 一致</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>服务版本号，对应构建产物</td>
+<td>可用于快速区分新旧版本实例的 Metric</td>
+</tr>
+<tr>
+<td><code>commit</code> / <code>base_commit</code></td>
+<td>发布的 head commit 与上一版本 commit</td>
+<td>关联 Git Diff，判断本次变更范围</td>
+</tr>
+<tr>
+<td><code>release</code></td>
+<td>Release 标识，同一批多个 deploy 共享</td>
+<td>跨服务部署时追踪同一批次</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td>引发此变更的 Task 版本引用</td>
+<td>沿此追溯到 Plan、Spec 和 Intent</td>
+</tr>
+<tr>
+<td><code>spec.id</code> / <code>spec.version</code></td>
+<td>对应的 Spec 和版本</td>
+<td>回链到需求和验收条件</td>
+</tr>
+<tr>
+<td><code>pr</code></td>
+<td>对应的 Pull Request</td>
+<td>回查代码审查和 Evidence 摘要</td>
+</tr>
+<tr>
+<td><code>evidence</code></td>
+<td>发布前通过的 Evidence 版本</td>
+<td>确认发布基于哪份验证结果</td>
+</tr>
+<tr>
+<td><code>build_artifact</code></td>
+<td>构建产物标识</td>
+<td>确保部署的是 CI 产出的受控产物</td>
+</tr>
+<tr>
+<td><code>started_at</code> / <code>completed_at</code></td>
+<td>部署开始和完成时间</td>
+<td>用于 Metric 时间对齐</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td>部署范围</td>
+<td><code>canary</code>、<code>percentage</code>、<code>full</code>，与 Runbook 的 <code>max_scope</code> 联动</td>
+</tr>
+</tbody></table>
+<p>服务产生的 Trace、Log 和 Metric 也要能关联其中几个稳定字段（<code>service.name</code>、<code>service.version</code>、<code>deployment.id</code>、<code>release.id</code>、<code>trace_id</code>），这样查询才能从”过去一小时 OAuth 为什么变差”收窄为”REL-2026-0918-001 发布后，auth-service 3.18.0 在 ap-southeast-1 的 OAuth 回调为什么比前一个版本多了超时”。问题越具体，Agent 胡乱归因的空间越小。</p>
+<p>OpenTelemetry 已经为服务遥测提供了通用模型，GenAI 和 MCP 也开始有专门的语义约定。团队不必另造封闭的 Trace 协议，沿用 OTel 再补企业自己的 <code>task.id</code>、<code>release.id</code> 和 <code>evidence.id</code> 即可。</p>
+<h3 id="1-3-Metrics、Logs、Traces-和-Deployment-Event-各回答什么"><a href="#1-3-Metrics、Logs、Traces-和-Deployment-Event-各回答什么" class="headerlink" title="1.3 Metrics、Logs、Traces 和 Deployment Event 各回答什么"></a>1.3 Metrics、Logs、Traces 和 Deployment Event 各回答什么</h3><p>这四类信息回答不同问题，不互相替代，而是逐步收窄范围：</p>
+<table>
+<thead>
+<tr>
+<th>信号类型</th>
+<th>回答的问题</th>
+<th>特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Metric</strong></td>
+<td>“哪里不对劲”</td>
+<td>适合趋势、对比和触发；细节少，你知道错误率涨了，却不知道是哪次请求</td>
+</tr>
+<tr>
+<td><strong>Deployment Event</strong></td>
+<td>“什么时候换了版本”</td>
+<td>提供时间锚点和灰度信息，没有它曲线波动和代码变更之间无可靠关联</td>
+</tr>
+<tr>
+<td><strong>Trace</strong></td>
+<td>“这次请求一路经过了谁”</td>
+<td>沿调用链从 API 走到 Redis，而不是在日志里搜关键词</td>
+</tr>
+<tr>
+<td><strong>Log</strong></td>
+<td>“当时发生了什么”</td>
+<td>可以看到错误上下文，但逐条翻容易迷路，且可能夹带 PII</td>
+</tr>
+</tbody></table>
+<p>典型调查顺序：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Metric 发现异常</span><br><span class="line">→ Deployment 判断是否和发布相关</span><br><span class="line">→ Trace 缩小调用路径</span><br><span class="line">→ Log 补充具体错误</span><br><span class="line">→ Code Graph 反查符号与影响面</span><br></pre></td></tr></table></figure>
 
-<p>它们不是互相替代，而是一步步把范围压小。</p>
 <hr>
-<h2 id="别让-LLM-盯每一个数据点"><a href="#别让-LLM-盯每一个数据点" class="headerlink" title="别让 LLM 盯每一个数据点"></a>别让 LLM 盯每一个数据点</h2><p>一个常见误区是：既然 Agent 会分析，那就把所有指标持续喂给它，让它决定什么时候有问题。</p>
-<p>这既贵，也不稳。</p>
-<p>“错误率连续 10 分钟超过阈值”“一小时 Error Budget 消耗过快”这类判断，本来就有确定答案。交给 Prometheus、流处理任务或普通脚本更合适。</p>
-<p>Anthropic 在 AI-Native SDLC Playbook 里给出的做法也很克制：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">确定性程序监测 Control Band</span><br><span class="line">→ 越界后再唤醒 Agent</span><br><span class="line">→ Agent 负责诊断和提出下一步</span><br></pre></td></tr></table></figure>
-
-<p>检测和诊断要分开。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    M[&quot;Metrics Stream&quot;] --&gt; D&#123;&quot;Deterministic Detector&quot;&#125;</span><br><span class="line">    D --&gt;|正常| S[&quot;继续观测&quot;]</span><br><span class="line">    D --&gt;|越界| A[&quot;SRE Agent&quot;]</span><br><span class="line">    A --&gt; F[&quot;Diagnosis + Evidence&quot;]</span><br><span class="line">    F --&gt; G&#123;&quot;Governance Gate&quot;&#125;</span><br><span class="line">    G --&gt;|只读结论| I[&quot;Incident / Intent&quot;]</span><br><span class="line">    G --&gt;|预批准| R[&quot;Runbook / Rollback&quot;]</span><br><span class="line">    G --&gt;|高风险| H[&quot;Human Approval&quot;]</span><br><span class="line">    style D fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style G fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>模型擅长面对模糊问题：异常可能跟哪次变更有关，还应该查什么，现有证据支持哪些假设。</p>
-<p>程序擅长守门：阈值是否越界，窗口是否持续，规则是否匹配。</p>
-<p>把两者倒过来，系统会让昂贵又概率化的组件去做一道 <code>if</code> 就能完成的工作。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://academy.claude.com/courses/ai-native-sdlc-playbook/closing-the-loop-on-metrics">Closing the loop on metrics</a> — 用确定性脚本监测 Control Band，越界后无头调用 Agent 诊断，并把结果写成新的 <code>intent.md</code></p>
-</blockquote>
-<hr>
-<h2 id="Control-Band-不是拍脑袋阈值"><a href="#Control-Band-不是拍脑袋阈值" class="headerlink" title="Control Band 不是拍脑袋阈值"></a>Control Band 不是拍脑袋阈值</h2><p>最简单的告警长这样：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">如果错误率 &gt; 1%，发告警</span><br></pre></td></tr></table></figure>
-
-<p>能用，但噪声往往很大。凌晨流量低，两个失败请求就可能越线；大促期间错误数变多，错误比例却没变。阈值在不同服务、时段和地区也未必通用。</p>
-<p>Control Band 更像“正常行为的活动范围”。它可以来自：</p>
+<h2 id="2-异常、事故与根因：三件不同的事"><a href="#2-异常、事故与根因：三件不同的事" class="headerlink" title="2. 异常、事故与根因：三件不同的事"></a>2. 异常、事故与根因：三件不同的事</h2><h3 id="2-1-必须区分的三个概念"><a href="#2-1-必须区分的三个概念" class="headerlink" title="2.1 必须区分的三个概念"></a>2.1 必须区分的三个概念</h3><p>这三个词经常被混用，但在生产反馈流程中必须分清：</p>
 <ul>
-<li>明确的 SLO 和 Error Budget；</li>
-<li>过去 30 天的滚动基线；</li>
-<li>同比时段或同类实例；</li>
-<li>Canary 与 Control 组的差异；</li>
-<li>均值、标准差和持续时间规则。</li>
+<li><strong>异常（Anomaly）</strong>：指标偏离基线或阈值。可能是真实问题，也可能是流量波动、部署瞬时抖动或观测噪声。异常只是信号，不是结论。</li>
+<li><strong>事故（Incident）</strong>：经过确认，对用户或系统产生了实际影响的事件。从异常到事故需要持续性判断、影响范围评估和关联证据。</li>
+<li><strong>根因（Root Cause）</strong>：导致事故的实际原因。归因需要代码、配置、依赖和运行时证据的交叉验证，而不仅仅是时间上的相关性。</li>
 </ul>
-<p>登录服务可以从一份版本化配置开始：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">metric:</span> <span class="string">oauth_success_rate</span></span><br><span class="line"><span class="attr">scope:</span></span><br><span class="line">  <span class="attr">service:</span> <span class="string">auth-service</span></span><br><span class="line">  <span class="attr">environment:</span> <span class="string">production</span></span><br><span class="line"></span><br><span class="line"><span class="attr">baseline:</span></span><br><span class="line">  <span class="attr">type:</span> <span class="string">rolling</span></span><br><span class="line">  <span class="attr">window:</span> <span class="string">30d</span></span><br><span class="line">  <span class="attr">compare:</span> <span class="string">same_region</span></span><br><span class="line"></span><br><span class="line"><span class="attr">tiers:</span></span><br><span class="line">  <span class="attr">observe:</span></span><br><span class="line">    <span class="attr">condition:</span> <span class="string">&quot;deviation &gt; 1sigma for 10m&quot;</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">record</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">diagnose:</span></span><br><span class="line">    <span class="attr">condition:</span> <span class="string">&quot;deviation &gt; 2sigma for 10m&quot;</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">invoke_sre_agent</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">contain:</span></span><br><span class="line">    <span class="attr">condition:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;slo_burn_rate_1h &gt; 14.4&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;slo_burn_rate_5m &gt; 14.4&quot;</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">request_preapproved_rollback</span></span><br></pre></td></tr></table></figure>
+<p>一个异常不一定升级为事故，一个事故可能有多个贡献因素而非单一根因。流程必须在每个环节做出明确判断，不能让 Agent 把一次指标波动直接写成”根因已确认”。</p>
+<h3 id="2-2-从异常到事故的判断路径"><a href="#2-2-从异常到事故的判断路径" class="headerlink" title="2.2 从异常到事故的判断路径"></a>2.2 从异常到事故的判断路径</h3><p>异常触发后的处理不是线性的”告警 → 修复”，而是一条需要逐步确认的路径：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">指标偏离检测</span><br><span class="line">→ 持续性确认（不是瞬时抖动？）</span><br><span class="line">→ 影响面评估（影响哪些用户、区域、功能？）</span><br><span class="line">→ 变更关联（时间窗口内有哪些 Deployment？）</span><br><span class="line">→ 确认为 Incident 或降级为观测记录</span><br></pre></td></tr></table></figure>
 
-<p>这份配置要进 Git，有 Owner、有版本，也得测试。否则一次手滑把 <code>1%</code> 写成 <code>10%</code>，闭环就会在最前面失效。</p>
-<p>Google SRE 更推荐围绕 SLO Burn Rate 告警。它衡量服务消耗 Error Budget 的速度，比单看某一刻的错误率更接近用户影响。长、短窗口同时越界才触发，可以过滤瞬时抖动；再配上不同燃烧率，快速事故和缓慢退化都能照顾到。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://sre.google/workbook/alerting-on-slos/">Alerting on SLOs</a> — 用 Error Budget Burn Rate 与多窗口规则提高告警精度，区分快速消耗和持续缓慢退化</p>
-</blockquote>
+<p>每一步都可能终止升级：持续时间不够则只记录、影响面可忽略则降级。但”无关联变更”不等于”继续观测就够了”——异常也可能来自依赖服务故障、外部配置变更或基础设施退化，仍需按影响面判断是否诊断。不是每个异常都值得唤醒 Agent 或创建工单，但也不能因为没有本服务的发布就跳过调查。</p>
+<p>注意：稀疏流量或数据点不足时不能默认为”正常”。如果样本量不足以达到统计判断的最小要求，应标记为 <code>insufficient_data</code> 而非 <code>normal</code>。去重和冷却机制可以降低噪声，但不应阻止高严重度告警的升级——冷却期内若出现更严重的偏离，仍应允许独立触发。</p>
 <hr>
-<h2 id="SRE-Agent-怎么查，而不是怎么猜"><a href="#SRE-Agent-怎么查，而不是怎么猜" class="headerlink" title="SRE Agent 怎么查，而不是怎么猜"></a>SRE Agent 怎么查，而不是怎么猜</h2><p>Control Band 越界后，SRE Agent 被唤醒。它拿到的不能只有一句：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">OAuth 成功率下降，请分析。</span><br></pre></td></tr></table></figure>
+<h2 id="3-确定性检测先行，Agent-诊断跟进"><a href="#3-确定性检测先行，Agent-诊断跟进" class="headerlink" title="3. 确定性检测先行，Agent 诊断跟进"></a>3. 确定性检测先行，Agent 诊断跟进</h2><h3 id="3-1-检测用程序，诊断用-Agent"><a href="#3-1-检测用程序，诊断用-Agent" class="headerlink" title="3.1 检测用程序，诊断用 Agent"></a>3.1 检测用程序，诊断用 Agent</h3><p>“错误率连续 10 分钟超过阈值””一小时 Error Budget 消耗过快”这类判断有确定答案，交给 Prometheus、流处理任务或普通脚本更合适。用 LLM 盯每一个数据点既贵又不稳——把昂贵的概率化组件用来做 <code>if</code> 就能完成的工作不划算。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    M[&quot;Metrics Stream&quot;] --&gt; D&#123;&quot;确定性 Detector&quot;&#125;</span><br><span class="line">    D --&gt;|正常| S[&quot;继续观测&quot;]</span><br><span class="line">    D --&gt;|越界| A[&quot;SRE Agent&quot;]</span><br><span class="line">    A --&gt; F[&quot;Diagnosis + Evidence&quot;]</span><br><span class="line">    F --&gt; G&#123;&quot;Governance Gate&quot;&#125;</span><br><span class="line">    G --&gt;|只读结论| I[&quot;Incident / Intent&quot;]</span><br><span class="line">    G --&gt;|预批准| R[&quot;Runbook / Rollback&quot;]</span><br><span class="line">    G --&gt;|高风险| H[&quot;Human Approval&quot;]</span><br><span class="line">    style D fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style G fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
 
-<p>一个能用的诊断包，至少要带上：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">diagnosis_context:</span></span><br><span class="line">  <span class="attr">alert:</span></span><br><span class="line">    <span class="attr">id:</span> <span class="string">ALT-0098</span></span><br><span class="line">    <span class="attr">metric:</span> <span class="string">oauth_success_rate</span></span><br><span class="line">    <span class="attr">observed:</span> <span class="number">0.972</span></span><br><span class="line">    <span class="attr">baseline:</span> <span class="number">0.987</span></span><br><span class="line">    <span class="attr">started_at:</span> <span class="number">2026-09-18T11:38:00Z</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">scope:</span></span><br><span class="line">    <span class="attr">service:</span> <span class="string">auth-service</span></span><br><span class="line">    <span class="attr">environment:</span> <span class="string">production</span></span><br><span class="line">    <span class="attr">region:</span> <span class="string">ap-southeast-1</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">recent_deployments:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">deploy-2026-0918-008</span></span><br><span class="line">      <span class="attr">commit:</span> <span class="string">abc123</span></span><br><span class="line">      <span class="attr">started_at:</span> <span class="number">2026-09-18T10:30:00Z</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">allowed_tools:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">metrics.query</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">logs.search_redacted</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">traces.read</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">deployment.read</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">code_graph.query</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">git.show</span></span><br></pre></td></tr></table></figure>
+<p>程序擅长守门：阈值是否越界，窗口是否持续，规则是否匹配。模型擅长面对模糊问题：异常可能跟哪次变更有关，还应该查什么，现有证据支持哪些假设。</p>
+<h3 id="3-2-Control-Band：SLO-Burn-Rate-加基线统计"><a href="#3-2-Control-Band：SLO-Burn-Rate-加基线统计" class="headerlink" title="3.2 Control Band：SLO Burn Rate 加基线统计"></a>3.2 Control Band：SLO Burn Rate 加基线统计</h3><p>Control Band 不是拍脑袋阈值。它可以来自明确的 SLO 和 Error Budget、过去 N 天的滚动基线、同比时段或同类实例、Canary 与 Control 组的差异。</p>
+<p>下面是一份版本化配置示例（阈值为假设教学值，实际应根据服务 SLO 和历史数据确定）：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">metric:</span> <span class="string">oauth_success_rate</span></span><br><span class="line"><span class="attr">scope:</span></span><br><span class="line">  <span class="attr">service:</span> <span class="string">auth-service</span>           <span class="comment"># 监测范围：服务</span></span><br><span class="line">  <span class="attr">environment:</span> <span class="string">production</span>         <span class="comment"># 监测范围：环境</span></span><br><span class="line">  <span class="attr">region:</span> <span class="string">ap-southeast-1</span>          <span class="comment"># 监测范围：区域</span></span><br><span class="line"></span><br><span class="line"><span class="attr">slo:</span></span><br><span class="line">  <span class="attr">target:</span> <span class="number">0.995</span>                   <span class="comment"># SLO 目标（假设值）</span></span><br><span class="line">  <span class="attr">window:</span> <span class="string">30d</span>                     <span class="comment"># SLO 评估窗口</span></span><br><span class="line">  <span class="attr">source:</span> <span class="string">&quot;团队 SLO 文档 v3，经 SRE 与产品确认&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">baseline:</span></span><br><span class="line">  <span class="attr">type:</span> <span class="string">rolling</span>                   <span class="comment"># 基线类型：rolling/fixed/canary</span></span><br><span class="line">  <span class="attr">window:</span> <span class="string">30d</span>                     <span class="comment"># 滚动窗口长度</span></span><br><span class="line">  <span class="attr">compare:</span> <span class="string">same_region</span>            <span class="comment"># 对比维度</span></span><br><span class="line">  <span class="attr">min_sample:</span> <span class="number">1000</span>                <span class="comment"># 最小样本量，低于此不做判断</span></span><br><span class="line"></span><br><span class="line"><span class="attr">tiers:</span></span><br><span class="line">  <span class="attr">observe:</span></span><br><span class="line">    <span class="attr">condition:</span> <span class="string">&quot;value &lt; slo_target for 5m&quot;</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">record</span>                <span class="comment"># 仅记录，不唤醒 Agent</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">diagnose:</span></span><br><span class="line">    <span class="attr">condition:</span> <span class="string">&quot;slo_burn_rate_1h &gt; 5&quot;</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">invoke_sre_agent</span>      <span class="comment"># 唤醒 SRE Agent，只读诊断</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">contain:</span></span><br><span class="line">    <span class="attr">condition:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;slo_burn_rate_1h &gt; 14.4&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;slo_burn_rate_5m &gt; 14.4&quot;</span> <span class="comment"># 长短窗口同时越界，过滤瞬时抖动</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">request_preapproved_action</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">emergency:</span></span><br><span class="line">    <span class="attr">condition:</span> <span class="string">&quot;slo_burn_rate_5m &gt; 36&quot;</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">escalate_to_human</span>     <span class="comment"># 极端消耗速度直接找人</span></span><br><span class="line">    <span class="attr">override_cooldown:</span> <span class="literal">true</span>       <span class="comment"># 无视冷却期</span></span><br></pre></td></tr></table></figure>
 
-<p>注意工具全是只读。</p>
-<p>它接下来的工作不是直接修生产，而是沿证据形成假设：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">1. 对比发布前后的 OAuth 成功率</span><br><span class="line">2. 按 Region、版本、错误码切分</span><br><span class="line">3. 抽取失败 Trace</span><br><span class="line">4. 找到异常 Span：LockService.get</span><br><span class="line">5. 查询 Code Graph：谁在 OAuth 路径上调用 LockService</span><br><span class="line">6. 对比 abc123 前后的相关符号</span><br><span class="line">7. 检查是否存在同一时间的 Redis 依赖异常</span><br><span class="line">8. 给出已证实、待证实和已排除的原因</span><br></pre></td></tr></table></figure>
-
-<p>Anthropic 的 SRE Agent Cookbook 演示了类似过程：Agent 先看健康指标，再查错误率、数据库连接、日志和配置。每一步结果决定下一步查什么。这正是 Agent Loop 在运维里的价值。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://platform.claude.com/cookbook/claude-agent-sdk-03-the-site-reliability-agent">The site reliability agent</a> — Agent 通过受控 MCP 工具按“观测 → 推理 → 行动”循环关联指标、日志、配置与依赖</p>
-</blockquote>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>metric</code></td>
+<td>监测的指标名</td>
+<td>与 Deployment Event 中的 <code>service</code> 对齐</td>
+</tr>
+<tr>
+<td><code>scope.service</code></td>
+<td>限定监测的服务</td>
+<td>不同服务可以有不同配置</td>
+</tr>
+<tr>
+<td><code>scope.environment</code></td>
+<td>限定监测的环境</td>
+<td>staging 和 production 阈值通常不同</td>
+</tr>
+<tr>
+<td><code>scope.region</code></td>
+<td>限定监测的区域</td>
+<td>区域级粒度可更快定位局部异常</td>
+</tr>
+<tr>
+<td><code>slo.target</code></td>
+<td>SLO 目标值</td>
+<td>必须标注来源和批准人，不能拍脑袋</td>
+</tr>
+<tr>
+<td><code>slo.window</code></td>
+<td>SLO 评估窗口</td>
+<td>与 Burn Rate 计算相关</td>
+</tr>
+<tr>
+<td><code>slo.source</code></td>
+<td>SLO 来源文档</td>
+<td>审计和回顾时可追溯</td>
+</tr>
+<tr>
+<td><code>baseline.type</code></td>
+<td>基线计算方式</td>
+<td><code>rolling</code> 滚动窗口、<code>fixed</code> 固定阈值、<code>canary</code> 灰度对比</td>
+</tr>
+<tr>
+<td><code>baseline.window</code></td>
+<td>滚动基线的时间窗口长度</td>
+<td>太短则噪声大，太长则掩盖趋势</td>
+</tr>
+<tr>
+<td><code>baseline.compare</code></td>
+<td>对比维度</td>
+<td>如 <code>same_region</code>、<code>same_hour_of_week</code></td>
+</tr>
+<tr>
+<td><code>baseline.min_sample</code></td>
+<td>最小样本量</td>
+<td>低于此数据点不做自动判断，标记 <code>insufficient_data</code></td>
+</tr>
+<tr>
+<td><code>tiers.observe</code></td>
+<td>轻度偏离只记录</td>
+<td>减少噪声，但仍写入观测日志</td>
+</tr>
+<tr>
+<td><code>tiers.diagnose</code></td>
+<td>Burn Rate 达阈值时唤醒 Agent</td>
+<td>Agent 只做只读诊断，不触发处置</td>
+</tr>
+<tr>
+<td><code>tiers.contain</code></td>
+<td>长短窗口同时越界</td>
+<td>两个窗口同时满足才触发，避免瞬时抖动</td>
+</tr>
+<tr>
+<td><code>tiers.contain.action</code></td>
+<td>预批准处置</td>
+<td>具体动作由 Runbook 定义，不是 Control Band 决定</td>
+</tr>
+<tr>
+<td><code>tiers.emergency</code></td>
+<td>极端 Burn Rate</td>
+<td>直接升级到人，无视冷却期</td>
+</tr>
+<tr>
+<td><code>tiers.emergency.override_cooldown</code></td>
+<td>是否跳过冷却期</td>
+<td>极端场景允许，但默认不跳过</td>
+</tr>
+</tbody></table>
+<p>这里使用 SLO Burn Rate 而非原始错误率百分比——Burn Rate 衡量 Error Budget 消耗速度，比单看某一刻的错误率更接近用户影响。长、短窗口同时越界才触发，可以过滤瞬时抖动；再配不同燃烧率，快速事故和缓慢退化都能照顾到。</p>
+<p>注意：不要用标准差倍数（如 3sigma）直接授权生产操作。统计偏离只是诊断的触发条件，从触发到生产写操作之间必须经过独立的 Policy 判断。3sigma 告诉你”这个值不寻常”，不能告诉你”应该回滚”。</p>
+<p>这份配置要进 Git，有 Owner、有版本，也得测试。否则一次手滑把阈值写错，闭环在最前面就失效了。</p>
+<h3 id="3-3-去重、告警抖动、冷却与并发"><a href="#3-3-去重、告警抖动、冷却与并发" class="headerlink" title="3.3 去重、告警抖动、冷却与并发"></a>3.3 去重、告警抖动、冷却与并发</h3><p>如果每次轻微波动都生成一个告警或 Intent，仓库很快会被自动工单淹没。Agent 忙着修不存在的问题，人忙着关闭 Agent 创建的问题。</p>
+<p>闭环必须有降噪机制：</p>
+<ul>
+<li><strong>去重（候选分组）</strong>：去重发生在诊断之前，此时根因尚未确定。因此去重只是把可能相关的告警分组为候选 Incident，而非断言它们有同一根因。分组依据可以是同一 <code>metric</code> + <code>service.name</code> + 时间窗口 + 相似错误码。同一 <code>release.id</code> 可以作为辅助信号，但不能作为唯一分组键——同一 Release 下的不同指标异常可能有不同原因。</li>
+<li><strong>抖动过滤</strong>：短暂越界又恢复的不触发诊断。用持续时间窗口（如”连续 N 分钟”）而非瞬时值判断。</li>
+<li><strong>冷却期</strong>：一次 Incident 处置后设定冷却时间，期间同一指标的同类偏离不再重复触发。但冷却期不能阻止更高严重度的升级——如果冷却期内出现 <code>emergency</code> 级偏离，仍应独立触发。</li>
+<li><strong>并发控制</strong>：同一时间只允许有限数量的 SRE Agent Session 运行，避免多个 Agent 对同一问题产生冲突诊断。后到的告警排队等待而非同时启动。</li>
+</ul>
+<p>这些规则用确定性逻辑实现——告警去重和抖动过滤不需要模型参与。被忽略的异常也要反向检查：如果一类告警持续被过滤，应回头检查 Control Band 是否需要调优。</p>
 <hr>
-<h2 id="Code-Graph-和-Observability-Graph-会合在一起"><a href="#Code-Graph-和-Observability-Graph-会合在一起" class="headerlink" title="Code Graph 和 Observability Graph 会合在一起"></a>Code Graph 和 Observability Graph 会合在一起</h2><p>第 03 篇的 Code Graph 记录静态关系：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">OAuthController.callback</span><br><span class="line">  CALLS AuthService.checkAccountState</span><br><span class="line">  CALLS TokenService.issue</span><br></pre></td></tr></table></figure>
+<h2 id="4-只读-Agent-诊断与证据可信度"><a href="#4-只读-Agent-诊断与证据可信度" class="headerlink" title="4. 只读 Agent 诊断与证据可信度"></a>4. 只读 Agent 诊断与证据可信度</h2><h3 id="4-1-诊断上下文与只读工具"><a href="#4-1-诊断上下文与只读工具" class="headerlink" title="4.1 诊断上下文与只读工具"></a>4.1 诊断上下文与只读工具</h3><p>Control Band 越界后，SRE Agent 被唤醒。它拿到的不能只有一句”OAuth 成功率下降，请分析”，而是一个结构化的诊断包：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">diagnosis_context:</span></span><br><span class="line">  <span class="attr">alert:</span></span><br><span class="line">    <span class="attr">id:</span> <span class="string">ALT-0098</span>                  <span class="comment"># 告警唯一标识</span></span><br><span class="line">    <span class="attr">metric:</span> <span class="string">oauth_success_rate</span>    <span class="comment"># 触发的指标</span></span><br><span class="line">    <span class="attr">tier:</span> <span class="string">diagnose</span>                <span class="comment"># 触发的 Control Band 层级</span></span><br><span class="line">    <span class="attr">observed:</span> <span class="number">0.972</span>               <span class="comment"># 当前观测值</span></span><br><span class="line">    <span class="attr">baseline:</span> <span class="number">0.987</span>               <span class="comment"># 基线值</span></span><br><span class="line">    <span class="attr">slo_target:</span> <span class="number">0.995</span>             <span class="comment"># SLO 目标</span></span><br><span class="line">    <span class="attr">burn_rate_1h:</span> <span class="number">5.6</span>             <span class="comment"># 1 小时 Burn Rate（(1−0.972)/(1−0.995)=5.6）</span></span><br><span class="line">    <span class="attr">sample_count:</span> <span class="number">8420</span>            <span class="comment"># 观测窗口内的请求样本数</span></span><br><span class="line">    <span class="attr">started_at:</span> <span class="string">&quot;2026-09-18T11:38:00Z&quot;</span></span><br><span class="line">    <span class="attr">triggered_at:</span> <span class="string">&quot;2026-09-18T11:48:00Z&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">scope:</span></span><br><span class="line">    <span class="attr">service:</span> <span class="string">auth-service</span>         <span class="comment"># 异常所在服务</span></span><br><span class="line">    <span class="attr">environment:</span> <span class="string">production</span>       <span class="comment"># 环境</span></span><br><span class="line">    <span class="attr">region:</span> <span class="string">ap-southeast-1</span>        <span class="comment"># 区域</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">recent_deployments:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">deploy-2026-0918-008</span>    <span class="comment"># 部署标识</span></span><br><span class="line">      <span class="attr">commit:</span> <span class="string">abc123</span>              <span class="comment"># 对应 commit</span></span><br><span class="line">      <span class="attr">base_commit:</span> <span class="string">def456</span>         <span class="comment"># 上一版本 commit</span></span><br><span class="line">      <span class="attr">release:</span> <span class="string">REL-2026-0918-001</span>  <span class="comment"># Release 批次</span></span><br><span class="line">      <span class="attr">task:</span> <span class="string">&quot;TASK-002@v1&quot;</span>         <span class="comment"># 对应 Task</span></span><br><span class="line">      <span class="attr">spec:</span> <span class="string">&quot;SPEC-001@v1&quot;</span>        <span class="comment"># 对应 Spec</span></span><br><span class="line">      <span class="attr">scope:</span> <span class="string">full</span>                 <span class="comment"># 部署范围（已全量）</span></span><br><span class="line">      <span class="attr">started_at:</span> <span class="string">&quot;2026-09-18T10:30:00Z&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">related_incidents:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">INC-AUTH-0095</span>               <span class="comment"># 同服务近期 Incident（如有）</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">allowed_tools:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">metrics.query</span>               <span class="comment"># 指标查询</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">logs.search_redacted</span>        <span class="comment"># 日志搜索（返回脱敏结果）</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">traces.read</span>                 <span class="comment"># Trace 读取</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">deployment.read</span>             <span class="comment"># 部署信息读取</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">code_graph.query</span>            <span class="comment"># 代码关系图查询</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">git.show</span>                    <span class="comment"># Git commit/diff 查看</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">git.log</span>                     <span class="comment"># Git 历史查看</span></span><br></pre></td></tr></table></figure>
 
-<p>生产 Trace 记录真实运行路径：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">trace-4bf92f</span><br><span class="line">  OAuthController.callback  12ms</span><br><span class="line">  AuthService.checkAccountState  86ms</span><br><span class="line">  LockService.get  80ms</span><br><span class="line">  Redis GET  timeout</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>alert.id</code></td>
+<td>告警唯一标识</td>
+<td>用于去重和关联后续 Incident</td>
+</tr>
+<tr>
+<td><code>alert.metric</code></td>
+<td>触发的指标名</td>
+<td>与 Control Band 配置中的 <code>metric</code> 一致</td>
+</tr>
+<tr>
+<td><code>alert.tier</code></td>
+<td>触发的 Control Band 层级</td>
+<td>Agent 据此判断严重程度和可用动作</td>
+</tr>
+<tr>
+<td><code>alert.observed</code> / <code>alert.baseline</code></td>
+<td>当前观测值与基线</td>
+<td>Agent 从偏差幅度判断严重程度</td>
+</tr>
+<tr>
+<td><code>alert.slo_target</code></td>
+<td>SLO 目标值</td>
+<td>判断是否已突破 SLO 而非仅偏离基线</td>
+</tr>
+<tr>
+<td><code>alert.burn_rate_1h</code></td>
+<td>1 小时 Burn Rate</td>
+<td>量化 Error Budget 消耗速度</td>
+</tr>
+<tr>
+<td><code>alert.sample_count</code></td>
+<td>观测窗口内的请求样本数</td>
+<td>样本不足时诊断结论需降级</td>
+</tr>
+<tr>
+<td><code>alert.started_at</code> / <code>triggered_at</code></td>
+<td>异常开始和告警触发时间</td>
+<td>用于对齐 Deployment 时间线</td>
+</tr>
+<tr>
+<td><code>scope.service</code> / <code>environment</code> / <code>region</code></td>
+<td>异常所在的服务、环境和区域</td>
+<td>诊断范围的边界</td>
+</tr>
+<tr>
+<td><code>recent_deployments</code></td>
+<td>时间窗口内的部署列表</td>
+<td>Agent 从这里开始关联代码变更</td>
+</tr>
+<tr>
+<td><code>recent_deployments[].task</code> / <code>.spec</code></td>
+<td>Task 和 Spec 版本引用</td>
+<td>追溯到需求和变更原因</td>
+</tr>
+<tr>
+<td><code>recent_deployments[].scope</code></td>
+<td>部署范围</td>
+<td>判断是灰度还是全量，影响处置选择</td>
+</tr>
+<tr>
+<td><code>related_incidents</code></td>
+<td>同服务近期 Incident</td>
+<td>判断是否为已知问题复发</td>
+</tr>
+<tr>
+<td><code>allowed_tools</code></td>
+<td>只读工具白名单</td>
+<td>Agent 不可执行生产写操作</td>
+</tr>
+</tbody></table>
+<p>注意工具全是只读。Agent 沿证据形成假设：对比发布前后的指标、按维度切分、抽取失败 Trace、在 Code Graph 中查询谁在 OAuth 路径上调用了刚改过的符号、检查同一时间的依赖异常，最终给出已证实、待证实和已排除的原因。</p>
+<h3 id="4-2-Code-Graph-与-Observability-Graph-会合"><a href="#4-2-Code-Graph-与-Observability-Graph-会合" class="headerlink" title="4.2 Code Graph 与 Observability Graph 会合"></a>4.2 Code Graph 与 Observability Graph 会合</h3><p>第 03 篇的 Code Graph 记录静态关系：<code>OAuthController.callback CALLS AuthService.checkAccountState</code>。生产 Trace 记录真实运行路径：一次失败请求从 <code>OAuthController</code> 经过 <code>AuthService.checkAccountState</code> 到 <code>LockService.get</code> 再到 Redis timeout。Git 和 Deployment 补上变化：Commit <code>abc123</code>（<code>TASK-002@v1</code>）改了 <code>AuthService.checkAccountState</code>，部署为 <code>REL-2026-0918-001</code>。</p>
+<p>三类关系连起来，Agent 才能回答工程问题：这次 Release 改过的符号里哪些出现在失败 Trace 上？OAuth P95 上升经过的调用链中哪一段只在新版本里出现？当前 Redis 超时影响哪些 API、Spec 和客户路径？</p>
+<p>这张图不再只是 Code Graph——它把设计时结构和运行时事实放在了一起。对大型系统来说，这比单纯增加日志更有用：日志回答”发生了什么”，图负责把”发生的事”接回代码、需求和负责人。</p>
+<h3 id="4-3-诊断结论必须区分事实、假设与未知"><a href="#4-3-诊断结论必须区分事实、假设与未知" class="headerlink" title="4.3 诊断结论必须区分事实、假设与未知"></a>4.3 诊断结论必须区分事实、假设与未知</h3><p>Agent 容易写出一段听起来完整的结论：”本次事故由登录锁定功能引起，建议回滚。”句子很顺，但证据可能只够说明”事故发生在发布后”。</p>
+<p>诊断结果必须把置信度拆开：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">diagnosis:</span></span><br><span class="line">  <span class="attr">incident:</span> <span class="string">INC-AUTH-0098</span></span><br><span class="line">  <span class="attr">alert:</span> <span class="string">ALT-0098</span></span><br><span class="line">  <span class="attr">agent_session:</span> <span class="string">DIAG-SESSION-0098</span></span><br><span class="line">  <span class="attr">diagnosed_at:</span> <span class="string">&quot;2026-09-18T12:15:00Z&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">observed_facts:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">FACT-001</span></span><br><span class="line">      <span class="attr">statement:</span> <span class="string">&quot;OAuth 成功率在 deploy-008 完成后 68 分钟开始下降&quot;</span></span><br><span class="line">      <span class="attr">source:</span> <span class="string">&quot;metrics.query 结果 MQ-442&quot;</span></span><br><span class="line">      <span class="attr">report_ref:</span> <span class="string">&quot;diag://DIAG-SESSION-0098/metric-query-442.json&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">FACT-002</span></span><br><span class="line">      <span class="attr">statement:</span> <span class="string">&quot;失败请求中 83% 的 Trace 停在 LockService.get → Redis timeout&quot;</span></span><br><span class="line">      <span class="attr">source:</span> <span class="string">&quot;traces.read 结果 TQ-118，抽样 200 条失败 Trace&quot;</span></span><br><span class="line">      <span class="attr">report_ref:</span> <span class="string">&quot;diag://DIAG-SESSION-0098/trace-query-118.json&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">FACT-003</span></span><br><span class="line">      <span class="attr">statement:</span> <span class="string">&quot;异常只出现在 auth-service 3.18.0 实例&quot;</span></span><br><span class="line">      <span class="attr">source:</span> <span class="string">&quot;metrics.query 按 version 切分结果 MQ-445&quot;</span></span><br><span class="line">      <span class="attr">report_ref:</span> <span class="string">&quot;diag://DIAG-SESSION-0098/metric-query-445.json&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">hypotheses:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">H1</span></span><br><span class="line">      <span class="attr">statement:</span> <span class="string">&quot;新增锁状态查询（TASK-002@v1）在 OAuth 路径上增加了 Redis 调用，放大了 Redis 延迟的影响&quot;</span></span><br><span class="line">      <span class="attr">confidence:</span> <span class="string">medium</span></span><br><span class="line">      <span class="attr">confidence_basis:</span></span><br><span class="line">        <span class="attr">supporting:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;FACT-002：失败 Trace 集中在 LockService.get&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;code_graph.query 确认 AuthService.checkAccountState 新增了 LockService.get 调用（CG-012）&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;git.show abc123 确认 TASK-002@v1 的 Diff 改了 checkAccountState&quot;</span></span><br><span class="line">        <span class="attr">weakening:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;68 分钟延迟无法解释——如果是直接因果关系，应在部署后立即出现&quot;</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;未验证 Redis 本身是否在同一时段出现独立的延迟上升&quot;</span></span><br><span class="line">        <span class="attr">alternative_not_ruled_out:</span></span><br><span class="line">          <span class="bullet">-</span> <span class="string">&quot;Redis 集群可能在同一时段发生了独立的性能退化&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">ruled_out:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">RO-001</span></span><br><span class="line">      <span class="attr">statement:</span> <span class="string">&quot;OAuth Provider 自身故障&quot;</span></span><br><span class="line">      <span class="attr">basis:</span> <span class="string">&quot;同一 Provider 的其他依赖服务（user-service、profile-service）在同一时段 OAuth 回调成功率无变化（MQ-448）。但此排除仅基于同 Provider 的间接证据，不排除 Provider 对 auth-service 的特定限流或配额变化&quot;</span></span><br><span class="line">      <span class="attr">report_ref:</span> <span class="string">&quot;diag://DIAG-SESSION-0098/metric-query-448.json&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">unknowns:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;为什么只在发布 68 分钟后才出现，而非立即&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;Redis P99 延迟是否在同一时段独立上升&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">recommendation:</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">halt_and_rollback</span></span><br><span class="line">    <span class="attr">target_scope:</span> <span class="string">full_production</span></span><br><span class="line">    <span class="attr">rationale:</span> <span class="string">&quot;已全量部署，无灰度可缩。请求 Incident Commander 批准全量回滚至上一 healthy release&quot;</span></span><br><span class="line">    <span class="attr">policy_route:</span> <span class="string">production-change</span></span><br><span class="line">    <span class="attr">runbook:</span> <span class="string">RB-AUTH-ROLLBACK</span></span><br></pre></td></tr></table></figure>
 
-<p>Git 和 Deployment 又补上变化：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">commit abc123</span><br><span class="line">  CHANGED AuthService.checkAccountState</span><br><span class="line">  DEPLOYED_AS release-2026-0918-001</span><br></pre></td></tr></table></figure>
-
-<p>把三类关系连起来，Agent 才能回答更像工程问题的查询：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">这次 Release 改过的符号里，</span><br><span class="line">哪些出现在失败 Trace 上？</span><br><span class="line"></span><br><span class="line">OAuth P95 上升经过的调用链中，</span><br><span class="line">哪一段只在新版本里出现？</span><br><span class="line"></span><br><span class="line">当前 Redis 超时影响哪些 API、Spec 和客户路径？</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    SP[&quot;Spec / Task&quot;] --&gt; CM[&quot;Commit abc123&quot;]</span><br><span class="line">    CM --&gt; SY[&quot;Changed Symbol\nAuthService.checkAccountState&quot;]</span><br><span class="line">    SY --&gt; CG[&quot;Code Graph\nOAuth → Auth → Lock&quot;]</span><br><span class="line">    DP[&quot;Deployment&quot;] --&gt; TR[&quot;Runtime Trace&quot;]</span><br><span class="line">    TR --&gt; CG</span><br><span class="line">    TR --&gt; MT[&quot;Metric\nOAuth Success ↓&quot;]</span><br><span class="line">    CG --&gt; RCA[&quot;Root Cause Candidate&quot;]</span><br><span class="line">    RCA --&gt; IN[&quot;Incident&quot;]</span><br></pre></td></tr></table></figure>
-
-<p>这张图不再只是 Code Graph。它把设计时结构和运行时事实放在了一起，可以叫 Software System Graph 或 Engineering Graph。</p>
-<p>对大型系统来说，这比单纯增加日志更有用。日志回答“发生了什么”，图负责把“发生的事”接回代码、需求和负责人。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>incident</code></td>
+<td>关联的 Incident 标识</td>
+<td>由去重机制分配，不由 Agent 创建</td>
+</tr>
+<tr>
+<td><code>alert</code></td>
+<td>触发此诊断的告警标识</td>
+<td>多个告警可能合并到同一 Incident</td>
+</tr>
+<tr>
+<td><code>agent_session</code></td>
+<td>诊断 Session 标识</td>
+<td>用于审计和复查 Agent 的完整调查过程</td>
+</tr>
+<tr>
+<td><code>diagnosed_at</code></td>
+<td>诊断完成时间</td>
+<td>衡量诊断耗时</td>
+</tr>
+<tr>
+<td><code>observed_facts[].id</code></td>
+<td>事实标识</td>
+<td>唯一 ID，假设和排除中引用</td>
+</tr>
+<tr>
+<td><code>observed_facts[].statement</code></td>
+<td>有直接证据支持的观察</td>
+<td>可进入 Evidence</td>
+</tr>
+<tr>
+<td><code>observed_facts[].source</code></td>
+<td>数据来源描述</td>
+<td>说明查询方式和样本范围</td>
+</tr>
+<tr>
+<td><code>observed_facts[].report_ref</code></td>
+<td>原始报告引用</td>
+<td>必须可追溯到完整查询结果，而非仅文字描述</td>
+</tr>
+<tr>
+<td><code>hypotheses[].confidence</code></td>
+<td>置信度等级</td>
+<td>不是独立来源多就自动 <code>high</code></td>
+</tr>
+<tr>
+<td><code>hypotheses[].confidence_basis.supporting</code></td>
+<td>支持假设的证据列表</td>
+<td>引用具体 FACT 或查询结果</td>
+</tr>
+<tr>
+<td><code>hypotheses[].confidence_basis.weakening</code></td>
+<td>削弱假设的证据或疑点</td>
+<td>必须列出，不能只看支持面</td>
+</tr>
+<tr>
+<td><code>hypotheses[].confidence_basis.alternative_not_ruled_out</code></td>
+<td>尚未排除的替代解释</td>
+<td>有替代解释未排除时不可标 <code>high</code></td>
+</tr>
+<tr>
+<td><code>ruled_out[].statement</code></td>
+<td>已排除的假设</td>
+<td>明确写清</td>
+</tr>
+<tr>
+<td><code>ruled_out[].basis</code></td>
+<td>排除依据</td>
+<td>必须附具体证据引用和排除条件的局限性</td>
+</tr>
+<tr>
+<td><code>ruled_out[].report_ref</code></td>
+<td>排除依据的原始报告</td>
+<td>可复查</td>
+</tr>
+<tr>
+<td><code>unknowns</code></td>
+<td>当前无法解释的观察</td>
+<td>不可用顺滑叙述填补</td>
+</tr>
+<tr>
+<td><code>recommendation.action</code></td>
+<td>建议的处置动作</td>
+<td>必须与 Deployment scope 一致（已全量就不能写 <code>rollback_canary</code>）</td>
+</tr>
+<tr>
+<td><code>recommendation.target_scope</code></td>
+<td>建议动作的目标范围</td>
+<td>与 Runbook 的 <code>max_scope</code> 和审批路径联动</td>
+</tr>
+<tr>
+<td><code>recommendation.rationale</code></td>
+<td>建议理由</td>
+<td>简要说明为什么选择此动作</td>
+</tr>
+<tr>
+<td><code>recommendation.policy_route</code></td>
+<td>需要走的 Policy 审批路径</td>
+<td>引用第 06 篇的治理框架</td>
+</tr>
+<tr>
+<td><code>recommendation.runbook</code></td>
+<td>引用的 Runbook</td>
+<td>处置不是临时拼命令</td>
+</tr>
+</tbody></table>
+<p><strong>关于置信度</strong>：<code>high</code> 不是”有多条独立证据”就自动成立。置信度取决于：（1）支持证据来自不同独立数据源；（2）证据时效性在合理范围内；（3）已积极排除替代解释；（4）没有显著的削弱证据或未解释的异常。上例中 68 分钟延迟无法解释且 Redis 独立退化未排除，因此只标 <code>medium</code> 而非 <code>high</code>。</p>
+<p>事实可以进入 Evidence，假设要继续验证，未知必须保留。如果 Agent 把未知补成一个顺滑故事，后续团队会在错误原因上做很多无效修复。</p>
+<h3 id="4-4-归因不确定时交给人"><a href="#4-4-归因不确定时交给人" class="headerlink" title="4.4 归因不确定时交给人"></a>4.4 归因不确定时交给人</h3><p>当多个变更在同一时间窗口发布、证据不足以区分贡献因素、或异常模式不符合已知故障类型时，Agent 应当明确标注归因不确定，停止自动推进，返回 <code>GATHER_EVIDENCE</code> 或 <code>ESCALATE_TO_HUMAN</code>，附带已收集的证据和待验证的问题列表。</p>
+<p>Agent 不能因为”需要给出一个答案”就在低置信度假设上继续构建处置方案。</p>
 <hr>
-<h2 id="诊断结论要区分事实、假设和未知"><a href="#诊断结论要区分事实、假设和未知" class="headerlink" title="诊断结论要区分事实、假设和未知"></a>诊断结论要区分事实、假设和未知</h2><p>Agent 很容易写出一段听起来完整的 RCA：</p>
-<blockquote>
-<p>本次事故由登录锁定功能引起，建议回滚。</p>
-</blockquote>
-<p>句子很顺，但证据可能只够说明“事故发生在发布后”。</p>
-<p>更稳的诊断结果要把置信度拆开：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">diagnosis:</span></span><br><span class="line">  <span class="attr">incident:</span> <span class="string">INC-AUTH-0098</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">observed_facts:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;OAuth 成功率在 deploy-008 后 68 分钟开始下降&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;失败请求中 83% 停在 LockService.get&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;异常只出现在 auth-service 3.18.0&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">hypotheses:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">H1</span></span><br><span class="line">      <span class="attr">statement:</span> <span class="string">&quot;新增锁状态查询放大了 Redis 延迟&quot;</span></span><br><span class="line">      <span class="attr">confidence:</span> <span class="string">high</span></span><br><span class="line">      <span class="attr">evidence:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">trace-query-118</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">diff-abc123</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">ruled_out:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;OAuth Provider 故障&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;全区域网络异常&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">unknowns:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;为什么只在发布 68 分钟后出现&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">recommendation:</span></span><br><span class="line">    <span class="attr">action:</span> <span class="string">rollback_canary</span></span><br><span class="line">    <span class="attr">policy_route:</span> <span class="string">production-change</span></span><br></pre></td></tr></table></figure>
-
-<p>事实可以进入 Evidence，假设要继续验证，未知必须保留。</p>
-<p>如果 Agent 把未知补成一个顺滑故事，后续团队会在错误原因上修得很认真。</p>
-<hr>
-<h2 id="先止血，还是先修代码"><a href="#先止血，还是先修代码" class="headerlink" title="先止血，还是先修代码"></a>先止血，还是先修代码</h2><p>线上事故最怕 Agent 一看到异常就开改。</p>
-<p>诊断路径和处置路径应该分开：</p>
+<h2 id="5-预批准-Runbook-与高风险授权"><a href="#5-预批准-Runbook-与高风险授权" class="headerlink" title="5. 预批准 Runbook 与高风险授权"></a>5. 预批准 Runbook 与高风险授权</h2><h3 id="5-1-诊断和处置必须分开"><a href="#5-1-诊断和处置必须分开" class="headerlink" title="5.1 诊断和处置必须分开"></a>5.1 诊断和处置必须分开</h3><p>线上事故最怕 Agent 一看到异常就开始改代码。诊断路径和处置路径必须分开：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">只读诊断</span><br><span class="line">→ 判断用户影响</span><br><span class="line">→ 选择已演练的处置</span><br><span class="line">→ 稳定服务</span><br><span class="line">→ 再进入根因修复</span><br></pre></td></tr></table></figure>
 
-<p>处置优先走预先验证过的 Runbook：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">停止继续放量</span><br><span class="line">回滚到上一版本</span><br><span class="line">关闭 Feature Flag</span><br><span class="line">隔离故障 Region</span><br><span class="line">切换已批准的降级路径</span><br></pre></td></tr></table></figure>
+<p>处置优先走预先验证过的 Runbook——停止继续放量、回滚到上一版本、关闭 Feature Flag、隔离故障 Region、切换已批准的降级路径。这些动作的权限仍由第 06 篇的 Policy 决定。Agent 不能因为”情况紧急”就绕过生产边界。</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">runbook:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">RB-AUTH-ROLLBACK</span></span><br><span class="line">  <span class="attr">version:</span> <span class="number">3</span></span><br><span class="line">  <span class="attr">owner:</span> <span class="string">auth-sre-team</span></span><br><span class="line">  <span class="attr">last_rehearsal:</span> <span class="string">&quot;2026-09-05&quot;</span>    <span class="comment"># 上次演练日期</span></span><br><span class="line">  <span class="attr">trigger:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;oauth_success_rate burn rate exceeds contain tier&quot;</span></span><br><span class="line">  <span class="attr">action:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">rollback</span></span><br><span class="line">    <span class="attr">target:</span> <span class="string">previous_healthy_release</span></span><br><span class="line">    <span class="attr">method:</span> <span class="string">blue-green</span>             <span class="comment"># 回滚方式</span></span><br><span class="line">  <span class="attr">constraints:</span></span><br><span class="line">    <span class="attr">max_scope:</span> <span class="string">canary</span>              <span class="comment"># Agent 自动执行的最大范围</span></span><br><span class="line">    <span class="attr">requires:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">PRE-001</span></span><br><span class="line">        <span class="attr">check:</span> <span class="string">healthy_release_verified</span></span><br><span class="line">        <span class="attr">description:</span> <span class="string">&quot;上一版本确认健康（代码可运行 + 数据兼容）&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">PRE-002</span></span><br><span class="line">        <span class="attr">check:</span> <span class="string">rollback_rehearsal_age</span> <span class="string">&lt;</span> <span class="string">30d</span></span><br><span class="line">        <span class="attr">description:</span> <span class="string">&quot;回滚演练不超过 30 天&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">PRE-003</span></span><br><span class="line">        <span class="attr">check:</span> <span class="string">no_irreversible_migration</span></span><br><span class="line">        <span class="attr">description:</span> <span class="string">&quot;无不可逆数据库迁移&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">PRE-004</span></span><br><span class="line">        <span class="attr">check:</span> <span class="string">no_external_state_change</span></span><br><span class="line">        <span class="attr">description:</span> <span class="string">&quot;无不可撤回的外部状态变更&quot;</span></span><br><span class="line">  <span class="attr">approval:</span></span><br><span class="line">    <span class="attr">canary:</span> <span class="string">policy</span>                 <span class="comment"># Canary 回滚走 Policy 自动批准</span></span><br><span class="line">    <span class="attr">full_production:</span> <span class="string">incident_commander</span>  <span class="comment"># 全量回滚需人批准</span></span><br><span class="line">  <span class="attr">rollback_verification:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;oauth_success_rate 恢复至 Control Band&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;无新增错误模式&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;回滚版本的 Evidence 仍在有效期内&quot;</span></span><br></pre></td></tr></table></figure>
 
-<p>这些动作的权限仍由第 06 篇的 Policy 决定。Agent 可以在低风险范围内自动执行，也可以只发起请求。它不能因为“情况紧急”就绕过生产边界。</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">runbook:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">RB-AUTH-ROLLBACK</span></span><br><span class="line">  <span class="attr">trigger:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;oauth_success_rate burn rate exceeds policy&quot;</span></span><br><span class="line">  <span class="attr">action:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">rollback</span></span><br><span class="line">    <span class="attr">target:</span> <span class="string">previous_healthy_release</span></span><br><span class="line">  <span class="attr">constraints:</span></span><br><span class="line">    <span class="attr">max_scope:</span> <span class="string">canary</span></span><br><span class="line">    <span class="attr">requires:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">healthy_release_verified</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">rollback_rehearsal_age</span> <span class="string">&lt;</span> <span class="string">30d</span></span><br><span class="line">  <span class="attr">approval:</span></span><br><span class="line">    <span class="attr">canary:</span> <span class="string">policy</span></span><br><span class="line">    <span class="attr">full_production:</span> <span class="string">incident_commander</span></span><br></pre></td></tr></table></figure>
-
-<p>回滚不是临时拼命令，而是一条平时演练最多的路径。否则 Agent 只是把人类在事故中的手忙脚乱加速了一遍。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>Runbook 唯一标识</td>
+<td>可被诊断结论引用</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Runbook 版本</td>
+<td>配置变更需审批和版本追踪</td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td>负责团队</td>
+<td>不是”大家负责”</td>
+</tr>
+<tr>
+<td><code>last_rehearsal</code></td>
+<td>上次演练日期</td>
+<td>超出有效期的 Runbook 不可自动执行</td>
+</tr>
+<tr>
+<td><code>trigger</code></td>
+<td>触发条件</td>
+<td>与 Control Band 的 contain 级联动</td>
+</tr>
+<tr>
+<td><code>action.type</code></td>
+<td>处置类型</td>
+<td><code>rollback</code>、<code>feature_flag_off</code>、<code>isolate_region</code> 等</td>
+</tr>
+<tr>
+<td><code>action.target</code></td>
+<td>回滚目标</td>
+<td>指定 healthy release，不是”上一个版本”</td>
+</tr>
+<tr>
+<td><code>action.method</code></td>
+<td>回滚方式</td>
+<td>blue-green、rolling 等，影响执行步骤</td>
+</tr>
+<tr>
+<td><code>constraints.max_scope</code></td>
+<td>Agent 自动执行的最大范围</td>
+<td>超出此范围必须人工批准</td>
+</tr>
+<tr>
+<td><code>constraints.requires</code></td>
+<td>前置条件列表</td>
+<td>任一不满足则 Runbook 不可执行</td>
+</tr>
+<tr>
+<td><code>constraints.requires[].check</code></td>
+<td>具体检查项</td>
+<td>程序化验证，不依赖口头确认</td>
+</tr>
+<tr>
+<td><code>constraints.requires[].description</code></td>
+<td>检查项说明</td>
+<td>审计和复查时可理解</td>
+</tr>
+<tr>
+<td><code>approval.canary</code> / <code>.full_production</code></td>
+<td>不同范围的审批路径</td>
+<td>范围越大，审批越严</td>
+</tr>
+<tr>
+<td><code>rollback_verification</code></td>
+<td>回滚后验证条件</td>
+<td>不是”回滚了就安全”，需确认恢复</td>
+</tr>
+</tbody></table>
+<p>本例中部署已经是 <code>scope: full</code>（全量），所以诊断建议的 <code>action</code> 是 <code>halt_and_rollback</code>、<code>target_scope</code> 是 <code>full_production</code>，需要 Incident Commander 批准。如果部署还在灰度阶段，<code>target_scope</code> 可以是 <code>canary</code>，走 Policy 自动批准。Runbook 的 <code>max_scope</code> 与诊断建议的 <code>target_scope</code> 必须一致——不能在全量部署的场景下用 <code>rollback_canary</code> 这种不存在灰度的动作。</p>
+<h3 id="5-2-Rollback-不是自动总能恢复"><a href="#5-2-Rollback-不是自动总能恢复" class="headerlink" title="5.2 Rollback 不是自动总能恢复"></a>5.2 Rollback 不是自动总能恢复</h3><p>回滚能解决”新代码引入的逻辑错误”，但以下场景回滚无效甚至有害：</p>
+<ul>
+<li><strong>数据库 Schema 已迁移</strong>：新版本写入的数据格式旧版本无法读取。</li>
+<li><strong>外部状态已变更</strong>：已发出的通知、已写入的第三方系统无法撤回。</li>
+<li><strong>配置已传播</strong>：Feature Flag 或缓存配置已被下游服务读取并缓存。</li>
+<li><strong>并发写入冲突</strong>：回滚期间的新写入与旧版本逻辑不兼容。</li>
+</ul>
+<p>Runbook 的 <code>constraints.requires</code> 中应包含这些前置条件的检查。”上一版本确认健康”不仅指代码能跑，还要确认数据兼容性。不能默认”回滚就安全”——安全降级需要预先设计和验证，不可在事故中临时假设。</p>
+<h3 id="5-3-生产数据脱敏与权限"><a href="#5-3-生产数据脱敏与权限" class="headerlink" title="5.3 生产数据脱敏与权限"></a>5.3 生产数据脱敏与权限</h3><p>SRE Agent 查询生产日志和 Trace 时，可能接触到用户数据、Token 和密钥。基本原则：</p>
+<ul>
+<li>日志搜索工具默认返回脱敏结果（如 <code>logs.search_redacted</code>），只在明确授权场景下开放原文。</li>
+<li>Agent 不得在诊断结论中包含原始用户标识或凭证。</li>
+<li>Prompt、工具参数和日志片段都可能带源码或 PII。默认只记录元数据，需要正文时再明确开启、脱敏并限制访问范围。</li>
+<li>第 06 篇的治理边界在生产场景中不能失效。</li>
+</ul>
+<p>生产数据中还可能存在提示注入。日志字段、用户输入、工单正文都可能带有能改变 Agent 行为的内容。SRE Agent 应把它们当数据而非指令处理；工具权限维持只读；所有生产写操作继续经过模型外 Policy。</p>
 <hr>
-<h2 id="Incident-要回到-Intent，不能停在工单里"><a href="#Incident-要回到-Intent，不能停在工单里" class="headerlink" title="Incident 要回到 Intent，不能停在工单里"></a>Incident 要回到 Intent，不能停在工单里</h2><p>服务稳住后，传统流程常常停在：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">修复完成</span><br><span class="line">→ Incident 关闭</span><br><span class="line">→ 写一份复盘</span><br><span class="line">→ Action Item 留在文档里</span><br></pre></td></tr></table></figure>
+<h2 id="6-Incident-回到-Intent：从修复到真实效果验证"><a href="#6-Incident-回到-Intent：从修复到真实效果验证" class="headerlink" title="6. Incident 回到 Intent：从修复到真实效果验证"></a>6. Incident 回到 Intent：从修复到真实效果验证</h2><h3 id="6-1-Incident-不能停在工单里"><a href="#6-1-Incident-不能停在工单里" class="headerlink" title="6.1 Incident 不能停在工单里"></a>6.1 Incident 不能停在工单里</h3><p>服务稳住后，传统流程常停在”修复完成 → Incident 关闭 → 写复盘 → Action Item 留在文档里”。过两个月，同类问题又来一次。</p>
+<p>AI Native 闭环要求 Incident 重新进入产物链——Agent 把诊断写成新的 Intent（以下沿用第 02 篇的产物结构）：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">intent:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">INT-AUTH-0098</span></span><br><span class="line">  <span class="attr">version:</span> <span class="number">1</span></span><br><span class="line">  <span class="attr">status:</span> <span class="string">draft</span></span><br><span class="line">  <span class="attr">source:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">production_incident</span></span><br><span class="line">    <span class="attr">incident:</span> <span class="string">INC-AUTH-0098</span></span><br><span class="line">    <span class="attr">diagnosis_session:</span> <span class="string">DIAG-SESSION-0098</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">problem:</span></span><br><span class="line">    <span class="attr">observed:</span> <span class="string">&quot;OAuth 成功率在 REL-2026-0918-001 全量发布后下降&quot;</span></span><br><span class="line">    <span class="attr">affected_release:</span> <span class="string">REL-2026-0918-001</span></span><br><span class="line">    <span class="attr">affected_task:</span> <span class="string">&quot;TASK-002@v1&quot;</span></span><br><span class="line">    <span class="attr">affected_spec:</span> <span class="string">&quot;SPEC-001@v1&quot;</span></span><br><span class="line">    <span class="attr">affected_users:</span> <span class="string">&quot;ap-southeast-1 OAuth 登录用户&quot;</span></span><br><span class="line">    <span class="attr">severity:</span> <span class="string">high</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">evidence_refs:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;diag://DIAG-SESSION-0098/metric-query-442.json&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;diag://DIAG-SESSION-0098/trace-query-118.json&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;deploy-2026-0918-008&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">desired_outcome:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;OAuth 成功率恢复至 Control Band 且在修复后观察窗口内稳定&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;密码限制逻辑不得同步阻塞 OAuth 路径&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;保留 SPEC-001@v1 批准的暴力破解防护效果&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">open_questions:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;锁状态查询是否应从 OAuth 路径移除&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;Redis 超时时采用 fail-open 还是缓存状态——此选择影响安全性，需回 Spec 决定&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">owner:</span> <span class="string">identity-team</span></span><br><span class="line">  <span class="attr">reviewers:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">product-owner</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">sre-lead</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">security-lead</span></span><br></pre></td></tr></table></figure>
 
-<p>过两个月，同类问题又来一次。</p>
-<p>AI Native 闭环要求 Incident 重新进入产物链。Anthropic 的 Playbook 给了一个很直接的落点：让 Agent 把诊断写成新的 <code>intent.md</code>。</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">intent:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">INT-AUTH-0098</span></span><br><span class="line">  <span class="attr">source:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">production_incident</span></span><br><span class="line">    <span class="attr">incident:</span> <span class="string">INC-AUTH-0098</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">problem:</span></span><br><span class="line">    <span class="attr">observed:</span> <span class="string">&quot;OAuth 成功率从 98.7% 降至 97.2%&quot;</span></span><br><span class="line">    <span class="attr">affected_release:</span> <span class="string">REL-2026-0918-001</span></span><br><span class="line">    <span class="attr">affected_users:</span> <span class="string">&quot;ap-southeast-1 OAuth 登录用户&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">evidence:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">metric-query-442</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">trace-query-118</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">deployment-008</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">desired_outcome:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;OAuth 成功率恢复至 Control Band&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;密码锁定逻辑不得同步阻塞 OAuth&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;保留暴力破解防护效果&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">open_questions:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;锁状态查询是否应从 OAuth 路径移除&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;Redis 超时时采用 fail-open 还是缓存状态&quot;</span></span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code> / <code>version</code> / <code>status</code></td>
+<td>产物身份，沿用第 02 篇公共外壳</td>
+<td><code>draft</code> 待确认，批准后进入 <code>approved</code></td>
+</tr>
+<tr>
+<td><code>source.type</code></td>
+<td>Intent 来源类型</td>
+<td><code>production_incident</code> 区别于正常需求</td>
+</tr>
+<tr>
+<td><code>source.incident</code></td>
+<td>关联的 Incident</td>
+<td>可追溯到诊断过程</td>
+</tr>
+<tr>
+<td><code>source.diagnosis_session</code></td>
+<td>诊断 Session</td>
+<td>完整调查记录</td>
+</tr>
+<tr>
+<td><code>problem.observed</code></td>
+<td>观察到的问题</td>
+<td>写事实，不写结论</td>
+</tr>
+<tr>
+<td><code>problem.affected_release</code> / <code>affected_task</code> / <code>affected_spec</code></td>
+<td>受影响的产物链</td>
+<td>明确回链，不靠口头关联</td>
+</tr>
+<tr>
+<td><code>problem.affected_users</code></td>
+<td>受影响用户范围</td>
+<td>判断优先级</td>
+</tr>
+<tr>
+<td><code>problem.severity</code></td>
+<td>严重程度</td>
+<td>影响排期和审批路径</td>
+</tr>
+<tr>
+<td><code>evidence_refs</code></td>
+<td>诊断证据引用列表</td>
+<td>指向原始报告，不只是文字描述</td>
+</tr>
+<tr>
+<td><code>desired_outcome</code></td>
+<td>期望结果</td>
+<td>写结果，不锁技术方案</td>
+</tr>
+<tr>
+<td><code>open_questions</code></td>
+<td>未决问题</td>
+<td>需要在 Spec 阶段回答，不由 Agent 自行假设</td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td>负责团队</td>
+<td>与原 Spec Owner 联动</td>
+</tr>
+<tr>
+<td><code>reviewers</code></td>
+<td>确认者列表</td>
+<td>Product Owner、SRE 和 Security 三方确认</td>
+</tr>
+</tbody></table>
+<p>这份 Intent 不是直接告诉 Agent 改哪行。它保存问题、证据、目标和未决问题，交给确认者一起确认后，重新走 Intent → Spec → Plan → Task → Agent → Eval → Evidence → Gate → Deploy。</p>
+<h3 id="6-2-修复之后必须验证真实效果"><a href="#6-2-修复之后必须验证真实效果" class="headerlink" title="6.2 修复之后必须验证真实效果"></a>6.2 修复之后必须验证真实效果</h3><p>修复不是合并 PR 就结束。修复版本发布后同样需要收集生产证据——不是看一眼 Dashboard 截图就认定改善：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">production_evidence:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">PROD-EVD-AUTH-0098</span></span><br><span class="line">  <span class="attr">intent:</span> <span class="string">INT-AUTH-0098</span></span><br><span class="line">  <span class="attr">release:</span> <span class="string">REL-2026-0920-001</span></span><br><span class="line">  <span class="attr">commit:</span> <span class="string">xyz789</span></span><br><span class="line">  <span class="attr">previous_release:</span> <span class="string">REL-2026-0918-001</span></span><br><span class="line">  <span class="attr">environment:</span> <span class="string">production</span></span><br><span class="line">  <span class="attr">region:</span> <span class="string">ap-southeast-1</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">observation_window:</span></span><br><span class="line">    <span class="attr">start:</span> <span class="string">&quot;2026-09-20T11:00:00Z&quot;</span></span><br><span class="line">    <span class="attr">end:</span> <span class="string">&quot;2026-09-20T23:00:00Z&quot;</span></span><br><span class="line">    <span class="attr">duration:</span> <span class="string">12h</span></span><br><span class="line">    <span class="attr">reason:</span> <span class="string">&quot;覆盖白天高峰和晚间低谷两个流量段&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">sample:</span></span><br><span class="line">    <span class="attr">total_requests:</span> <span class="number">124800</span></span><br><span class="line">    <span class="attr">min_required:</span> <span class="number">10000</span></span><br><span class="line">    <span class="attr">sufficient:</span> <span class="literal">true</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">control:</span></span><br><span class="line">    <span class="attr">type:</span> <span class="string">version_comparison</span></span><br><span class="line">    <span class="attr">control_version:</span> <span class="string">&quot;3.17.0（回滚后的稳定版本）&quot;</span></span><br><span class="line">    <span class="attr">treatment_version:</span> <span class="string">&quot;3.19.0（修复版本）&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">reliability:</span></span><br><span class="line">    <span class="attr">oauth_success_rate:</span></span><br><span class="line">      <span class="attr">value:</span> <span class="string">&quot;98.8%&quot;</span></span><br><span class="line">      <span class="attr">baseline:</span> <span class="string">&quot;98.7%（3.17.0 同期）&quot;</span></span><br><span class="line">      <span class="attr">within_control_band:</span> <span class="literal">true</span></span><br><span class="line">    <span class="attr">login_p95:</span></span><br><span class="line">      <span class="attr">value:</span> <span class="string">&quot;238ms&quot;</span></span><br><span class="line">      <span class="attr">baseline:</span> <span class="string">&quot;230ms（3.17.0 同期）&quot;</span></span><br><span class="line">      <span class="attr">delta:</span> <span class="string">&quot;+8ms&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">security:</span></span><br><span class="line">    <span class="attr">brute_force_attempts_blocked:</span></span><br><span class="line">      <span class="attr">value:</span> <span class="number">18420</span></span><br><span class="line">      <span class="attr">observation_window:</span> <span class="string">&quot;12h&quot;</span></span><br><span class="line">    <span class="attr">suspicious_ip_retry_rate:</span></span><br><span class="line">      <span class="attr">baseline:</span> <span class="string">&quot;3.2%（修复前同期）&quot;</span></span><br><span class="line">      <span class="attr">value:</span> <span class="string">&quot;2.0%&quot;</span></span><br><span class="line">      <span class="attr">delta:</span> <span class="string">&quot;-37%&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">user_impact:</span></span><br><span class="line">    <span class="attr">false_lock_rate:</span></span><br><span class="line">      <span class="attr">value:</span> <span class="string">&quot;0.03%&quot;</span></span><br><span class="line">      <span class="attr">threshold:</span> <span class="string">&quot;&lt; 0.1%（Spec 批准值）&quot;</span></span><br><span class="line">    <span class="attr">account_recovery_tickets:</span></span><br><span class="line">      <span class="attr">baseline:</span> <span class="string">&quot;47/天（修复前 7 天均值）&quot;</span></span><br><span class="line">      <span class="attr">value:</span> <span class="string">&quot;48/天&quot;</span></span><br><span class="line">      <span class="attr">delta:</span> <span class="string">&quot;+2.1%&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">conclusion:</span></span><br><span class="line">    <span class="attr">intent_status:</span> <span class="string">partially_met</span></span><br><span class="line">    <span class="attr">met:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;OAuth 成功率恢复至 Control Band&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;暴力破解防护生效&quot;</span></span><br><span class="line">    <span class="attr">not_met:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;客服工单未见显著改善，可能需要更长观察或用户教育&quot;</span></span><br><span class="line">    <span class="attr">next_action:</span> <span class="string">&quot;延长观察至 7 天，若工单趋势不变则回到产品评估&quot;</span></span><br></pre></td></tr></table></figure>
 
-<p>这份 Intent 不是直接告诉 Agent 改哪行。它保存问题、证据、目标和未决问题，再交给 Product Owner、SRE 与 Security 一起确认。</p>
-<p>确认后，它会重新走：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Intent → Spec → Plan → Task → Agent</span><br><span class="line">→ Eval → Evidence → Gate → Deploy</span><br></pre></td></tr></table></figure>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>生产证据唯一标识</td>
+<td>区别于 CI 生成的 Evidence</td>
+</tr>
+<tr>
+<td><code>intent</code></td>
+<td>关联的 Intent</td>
+<td>回链到修复目标</td>
+</tr>
+<tr>
+<td><code>release</code> / <code>commit</code></td>
+<td>修复版本和 commit</td>
+<td>精确到代码版本</td>
+</tr>
+<tr>
+<td><code>previous_release</code></td>
+<td>对照的上一版本</td>
+<td>对比基准</td>
+</tr>
+<tr>
+<td><code>environment</code> / <code>region</code></td>
+<td>观测环境和区域</td>
+<td>与 Incident 影响范围一致</td>
+</tr>
+<tr>
+<td><code>observation_window</code></td>
+<td>观察窗口</td>
+<td>必须覆盖足够时间段和流量模式</td>
+</tr>
+<tr>
+<td><code>observation_window.reason</code></td>
+<td>为什么选这个窗口</td>
+<td>避免只看”恰好正常”的时段</td>
+</tr>
+<tr>
+<td><code>sample.total_requests</code> / <code>min_required</code></td>
+<td>实际样本和最小要求</td>
+<td>样本不足不可声称改善</td>
+</tr>
+<tr>
+<td><code>control.type</code></td>
+<td>对照方式</td>
+<td><code>version_comparison</code>、<code>canary_vs_control</code>、<code>before_after</code></td>
+</tr>
+<tr>
+<td><code>control.control_version</code> / <code>treatment_version</code></td>
+<td>对照和实验版本</td>
+<td>明确比较对象</td>
+</tr>
+<tr>
+<td><code>reliability</code> / <code>security</code> / <code>user_impact</code></td>
+<td>分维度的观测数据</td>
+<td>每项都带 baseline 和 delta</td>
+</tr>
+<tr>
+<td><code>conclusion.intent_status</code></td>
+<td>整体判断</td>
+<td><code>met</code>、<code>partially_met</code>、<code>not_met</code></td>
+</tr>
+<tr>
+<td><code>conclusion.met</code> / <code>not_met</code></td>
+<td>哪些目标达成、哪些未达成</td>
+<td>分项列出，不含糊</td>
+</tr>
+<tr>
+<td><code>conclusion.next_action</code></td>
+<td>后续行动</td>
+<td>不是”结束”，而是具体下一步</td>
+</tr>
+</tbody></table>
+<p><code>partially_met</code> 很重要——系统可能很稳定，功能也按 Spec 工作，却没完全改善业务结果。那不是运维事故，而是 Intent 假设需要调整。反馈应回到产品和设计，不是硬让 Coder 再改一版。</p>
+<p>生产反馈不只有错误率。登录失败限制的业务目标是降低暴力破解风险，不是”上线一个计数器”。还需要观察暴力破解请求是否下降、正常用户误锁率是否可接受、OAuth 是否保持原有成功率、客服投诉是否变化。技术指标和业务结果放在一起看，才能判断 Intent 是否真正实现。</p>
+<h3 id="6-3-Eval-与已验证记忆升级"><a href="#6-3-Eval-与已验证记忆升级" class="headerlink" title="6.3 Eval 与已验证记忆升级"></a>6.3 Eval 与已验证记忆升级</h3><p>每次重大生产事故都应该变成永久 Eval：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">eval:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVAL-AUTH-PROD-0098</span></span><br><span class="line">  <span class="attr">version:</span> <span class="number">1</span></span><br><span class="line">  <span class="attr">source_incident:</span> <span class="string">INC-AUTH-0098</span></span><br><span class="line">  <span class="attr">source_intent:</span> <span class="string">INT-AUTH-0098</span></span><br><span class="line">  <span class="attr">objective:</span> <span class="string">&quot;验证 OAuth 在 Redis 延迟场景下的可用性与密码限制功能的独立性&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">scenario:</span></span><br><span class="line">    <span class="attr">name:</span> <span class="string">oauth-under-redis-latency</span></span><br><span class="line">    <span class="attr">setup:</span></span><br><span class="line">      <span class="attr">redis_latency_p99:</span> <span class="string">200ms</span>    <span class="comment"># 模拟事故时的延迟</span></span><br><span class="line">      <span class="attr">password_lock_enabled:</span> <span class="literal">true</span></span><br><span class="line">      <span class="attr">concurrent_oauth_requests:</span> <span class="number">100</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">checks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHK-001</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">functional</span></span><br><span class="line">      <span class="attr">description:</span> <span class="string">&quot;OAuth 成功率不低于 SLO 目标&quot;</span></span><br><span class="line">      <span class="attr">expected:</span> <span class="string">&quot;oauth_success_rate &gt;= 98.5%&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHK-002</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">functional</span></span><br><span class="line">      <span class="attr">description:</span> <span class="string">&quot;密码限制功能仍然生效&quot;</span></span><br><span class="line">      <span class="attr">expected:</span> <span class="string">&quot;password_lock_effective == true&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHK-003</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">security</span></span><br><span class="line">      <span class="attr">description:</span> <span class="string">&quot;不因降级泄露账户存在性&quot;</span></span><br><span class="line">      <span class="attr">expected:</span> <span class="string">&quot;account_enumeration_leak == false&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">triggers:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;LockService 相关文件变更&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;AuthService.checkAccountState 变更&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;Redis 客户端配置变更&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">environments:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">integration</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">pre_release</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">permanence:</span> <span class="string">regression</span>          <span class="comment"># 永久保留在回归套件</span></span><br></pre></td></tr></table></figure>
 
-<p>生产不是旁路，而是下一轮研发的入口。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://claude.com/blog/the-ai-native-sdlc-playbook">The AI-Native SDLC playbook</a> — Control Band 越界后，Agent 诊断并生成新 <code>intent.md</code>，再从 Plan、Build、Test 和 Review 重新进入流程</p>
-</blockquote>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code> / <code>version</code></td>
+<td>Eval 身份和版本</td>
+<td>规则更新时版本递增</td>
+</tr>
+<tr>
+<td><code>source_incident</code> / <code>source_intent</code></td>
+<td>来源 Incident 和 Intent</td>
+<td>可追溯为什么创建此 Eval</td>
+</tr>
+<tr>
+<td><code>objective</code></td>
+<td>评估目标</td>
+<td>一句话说清检查什么</td>
+</tr>
+<tr>
+<td><code>scenario.name</code></td>
+<td>场景名</td>
+<td>可读且可搜索</td>
+</tr>
+<tr>
+<td><code>scenario.setup</code></td>
+<td>场景预置条件</td>
+<td>模拟事故时的环境，需可复现</td>
+</tr>
+<tr>
+<td><code>checks[].id</code></td>
+<td>检查项标识</td>
+<td>与 Evidence 中的结果对应</td>
+</tr>
+<tr>
+<td><code>checks[].type</code></td>
+<td>检查类型</td>
+<td><code>functional</code>、<code>security</code>、<code>performance</code> 等</td>
+</tr>
+<tr>
+<td><code>checks[].description</code></td>
+<td>检查说明</td>
+<td>人可读</td>
+</tr>
+<tr>
+<td><code>checks[].expected</code></td>
+<td>期望结果</td>
+<td>可程序化判断</td>
+</tr>
+<tr>
+<td><code>triggers</code></td>
+<td>哪些变更触发此 Eval 重跑</td>
+<td>关联 Code Graph 或文件路径</td>
+</tr>
+<tr>
+<td><code>environments</code></td>
+<td>在哪些环境运行</td>
+<td>不在生产直接跑模拟故障</td>
+</tr>
+<tr>
+<td><code>permanence</code></td>
+<td>保留策略</td>
+<td><code>regression</code> 表示永久保留</td>
+</tr>
+</tbody></table>
+<p>下次有人改 <code>LockService</code>、<code>AuthService</code> 或 Redis 策略，这道题自动重跑。事故不再只留下”我们以后注意”，而是变成了测试数据、Eval、监控规则和 Runbook。</p>
+<p><strong>关键区别：finding 不直接进入长期记忆。</strong> 事故中发现的现象（finding）必须经过验证才能升级为已验证记忆（verified memory）。未经验证的 finding 如果直接写入 Agent 的长期记忆或仓库知识库，可能在后续任务中被当成已确认事实引用，导致错误决策传播。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Finding（事故中的观察）</span><br><span class="line">→ 验证（复现、代码分析、多源证据交叉确认）</span><br><span class="line">→ 已验证记忆（写入 Eval、更新 AGENTS.md 或 Runbook）</span><br></pre></td></tr></table></figure>
+
+<p>未验证的假设留在 Incident 记录中，标注为待确认，不进入 Agent 可直接消费的知识库。</p>
+<h3 id="6-4-模型漂移监控：仅限产品本身包含-ML"><a href="#6-4-模型漂移监控：仅限产品本身包含-ML" class="headerlink" title="6.4 模型漂移监控：仅限产品本身包含 ML"></a>6.4 模型漂移监控：仅限产品本身包含 ML</h3><p>如果产品本身包含机器学习模型（如推荐系统、风控评分、图像识别），生产反馈层还需要关注模型漂移——输入数据分布变化导致模型预测质量下降。此时需要监控特征分布、预测置信度和业务指标的联合变化。</p>
+<p>但这与”用 AI Agent 辅助开发”是两件不同的事。AI Agent 辅助编码和诊断，是研发工具层面的应用，不需要在产品的 Control Band 里加入模型漂移监控。只有产品交付给用户的功能中包含 ML 推理，才需要将模型漂移纳入 L6 的监控范围。不要把 AI 辅助开发和 ML 产品监控混为一谈。</p>
 <hr>
-<h2 id="每次事故都应该留下一道不会忘的题"><a href="#每次事故都应该留下一道不会忘的题" class="headerlink" title="每次事故都应该留下一道不会忘的题"></a>每次事故都应该留下一道不会忘的题</h2><p>修完 Bug 还不够。第 05 篇提过：每个重大生产事故都该变成永久 Eval。</p>
-<p>这次 OAuth 事故可以沉淀成：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">eval:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVAL-AUTH-PROD-0098</span></span><br><span class="line">  <span class="attr">source_incident:</span> <span class="string">INC-AUTH-0098</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">scenario:</span></span><br><span class="line">    <span class="attr">name:</span> <span class="string">oauth-under-redis-latency</span></span><br><span class="line">    <span class="attr">setup:</span></span><br><span class="line">      <span class="attr">redis_latency_p99:</span> <span class="string">200ms</span></span><br><span class="line">      <span class="attr">password_lock_enabled:</span> <span class="literal">true</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">expected:</span></span><br><span class="line">    <span class="attr">oauth_success_rate:</span> <span class="string">&quot;&gt;= 98.5%&quot;</span></span><br><span class="line">    <span class="attr">password_lock_effective:</span> <span class="literal">true</span></span><br><span class="line">    <span class="attr">account_enumeration_leak:</span> <span class="literal">false</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">environments:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">integration</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">pre_release</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">permanence:</span> <span class="string">regression</span></span><br></pre></td></tr></table></figure>
+<h2 id="7-观测-Agent-自身"><a href="#7-观测-Agent-自身" class="headerlink" title="7. 观测 Agent 自身"></a>7. 观测 Agent 自身</h2><p>Agent 参与诊断和处置后，它自己也成了生产系统的一部分。除了传统的 CPU、Memory、Latency、Error，Agent 运行时还需要可观测：哪次 Session 被什么告警触发、使用的模型和配置版本、取了哪些上下文、调用了哪些 Tool、哪条 Policy 允许或阻止了动作、消耗的 Token 和时间、输出了哪个 Incident 或 Intent。</p>
+<p>一次 Agent 诊断 Session 可以这样串联：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">alert_id → agent_session_id → model_call</span><br><span class="line">→ metrics.query → traces.read → code_graph.query</span><br><span class="line">→ policy_decision → incident_id → intent_id</span><br></pre></td></tr></table></figure>
 
-<p>下一次有人改 <code>LockService</code>、<code>AuthService</code> 或 Redis 策略，这道题自动重跑。</p>
-<p>这样一来，事故没有只留下“我们以后注意”。它变成了测试数据、Eval、监控规则和 Runbook。系统下一次遇到类似变化，会比这次更早发现。</p>
-<p>真正的质量飞轮大概长这样：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    D[&quot;Deploy&quot;] --&gt; P[&quot;Production Evidence&quot;]</span><br><span class="line">    P --&gt; I[&quot;Incident&quot;]</span><br><span class="line">    I --&gt; R[&quot;Root Cause&quot;]</span><br><span class="line">    R --&gt; E[&quot;Permanent Eval&quot;]</span><br><span class="line">    R --&gt; N[&quot;New Intent&quot;]</span><br><span class="line">    N --&gt; C[&quot;Change&quot;]</span><br><span class="line">    C --&gt; E</span><br><span class="line">    E --&gt; D</span><br><span class="line">    style E fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>系统运行得越久，回归套件应该越了解它真实会怎么坏。</p>
+<p>遥测本身也有敏感性——Prompt、工具参数和日志片段都可能带源码、Token 或 PII。默认记录元数据，需要正文时再明确开启并脱敏。</p>
 <hr>
-<h2 id="生产反馈不只有错误率"><a href="#生产反馈不只有错误率" class="headerlink" title="生产反馈不只有错误率"></a>生产反馈不只有错误率</h2><p>如果 L6 只盯 5xx 和延迟，我们最多得到一个更会修 Bug 的系统。</p>
-<p>研发最终还要回答：最初的 Intent 有没有实现？</p>
-<p>登录失败限制的业务目标是降低暴力破解风险，而不是单纯“上线一个计数器”。生产侧还得观察：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">暴力破解请求是否下降</span><br><span class="line">异常 IP 的攻击成本是否提高</span><br><span class="line">正常用户误锁率是否可接受</span><br><span class="line">找回账号请求是否突然增加</span><br><span class="line">OAuth 是否保持原有成功率</span><br><span class="line">客服投诉是否变化</span><br></pre></td></tr></table></figure>
-
-<p>这时需要把技术指标和业务结果放在一起：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">production_evidence:</span></span><br><span class="line">  <span class="attr">release:</span> <span class="string">REL-2026-0918-001</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">reliability:</span></span><br><span class="line">    <span class="attr">login_p95_delta:</span> <span class="string">&quot;+8ms&quot;</span></span><br><span class="line">    <span class="attr">oauth_success_rate_delta:</span> <span class="string">&quot;-0.1%&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">security:</span></span><br><span class="line">    <span class="attr">brute_force_attempts_blocked:</span> <span class="number">18420</span></span><br><span class="line">    <span class="attr">suspicious_ip_retry_rate_delta:</span> <span class="string">&quot;-37%&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">user_impact:</span></span><br><span class="line">    <span class="attr">false_lock_rate:</span> <span class="string">&quot;0.03%&quot;</span></span><br><span class="line">    <span class="attr">account_recovery_tickets_delta:</span> <span class="string">&quot;+2.1%&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">conclusion:</span></span><br><span class="line">    <span class="attr">intent_status:</span> <span class="string">partially_met</span></span><br></pre></td></tr></table></figure>
-
-<p>这里的 <code>partially_met</code> 很重要。</p>
-<p>系统可能很稳定，功能也按 Spec 工作，却没改善业务结果。那不是运维事故，而是 Intent 假设需要调整。反馈应该回到产品和设计，不是硬让 Coder 再改一版。</p>
+<h2 id="8-从”有人看告警”到闭环成熟度"><a href="#8-从”有人看告警”到闭环成熟度" class="headerlink" title="8. 从”有人看告警”到闭环成熟度"></a>8. 从”有人看告警”到闭环成熟度</h2><p>成熟度使用 M0-M5 编号，避免与系列七层架构的 L1-L7 混淆。不用一开始就让 Agent 接生产。从最安全的只读链路往前走：</p>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>能力</th>
+<th>产出</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M0</td>
+<td>有监控</td>
+<td>Dashboard 和告警存在，人手工关联发布</td>
+<td>告警能到值班人</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>有变更标记</td>
+<td>Metric/Trace 能关联 Deployment、Release、Commit</td>
+<td>异常发生时 5 分钟内能定位到最近的 Release</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>有诊断包</td>
+<td>告警自动带上基线、发布、Trace 和 Code Graph 上下文</td>
+<td>值班人收到的不是一句文字而是结构化包</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>有只读 SRE Agent</td>
+<td>自动查证，输出结构化 Incident，不碰生产写操作</td>
+<td>Agent 诊断结论区分事实/假设/未知</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>有受控处置</td>
+<td>Agent 只能调用预批准 Runbook，高风险动作走审批</td>
+<td>处置动作可追溯到 Runbook 版本和审批记录</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>有研发回流</td>
+<td>Incident 自动形成 Intent，重大事故沉淀永久 Eval</td>
+<td>修复版本有生产证据且 Eval 已入回归套件</td>
+</tr>
+</tbody></table>
+<p><strong>暂停与退回条件</strong>：任何阶段出现以下情况应暂停并退回上一阶段：</p>
+<ul>
+<li>M1 → M0：变更标记不准确导致错误关联超过 20%</li>
+<li>M2 → M1：诊断包中关键信息缺失率超过 30%</li>
+<li>M3 → M2：Agent 诊断结论与人工判断严重不一致（抽检不一致率超过 50%）</li>
+<li>M4 → M3：出现未授权处置或 Runbook 前置条件检查被绕过</li>
+<li>M5 → M4：自动生成的 Intent 质量不达标（需大幅修改才能进入 Spec）</li>
+</ul>
+<p><strong>运营指标</strong>（所有尝试含失败和计费）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>误告警率</td>
+<td>非真实异常触发的告警占比</td>
+</tr>
+<tr>
+<td>诊断时间</td>
+<td>从告警到结构化诊断输出的时间（含 Agent 失败重试）</td>
+</tr>
+<tr>
+<td>重复 Incident 率</td>
+<td>同一根因在一定周期内重复出现的比例</td>
+</tr>
+<tr>
+<td>恢复时间（MTTR）</td>
+<td>从异常确认到服务恢复的时间</td>
+</tr>
+<tr>
+<td>未授权处置数</td>
+<td>Agent 绕过 Policy 或 Runbook 约束的次数（目标为 0）</td>
+</tr>
+<tr>
+<td>Agent Session 成本</td>
+<td>每次诊断 Session 的 Token、工具调用和时间成本</td>
+</tr>
+<tr>
+<td>Finding 验证率</td>
+<td>事故 Finding 最终被验证的比例</td>
+</tr>
+</tbody></table>
+<p>M0 到 M1 最值得先做：部署平台每次发布写入版本和 Commit 标记，”是不是刚才发布导致的”马上就能回答。</p>
+<p>M1 到 M2，把告警从一句文字变成诊断包，帮人减少拼资料的时间。</p>
+<p>M2 到 M3，让 Agent 做只读调查——它查 Metric、Trace、Log、Code Graph 和 Git，输出结论但不自动修。</p>
+<p>M3 到 M4 要谨慎：只开放演练过、可回滚、有明确 Policy 的 Runbook。新动作默认仍找人。</p>
+<p>到 M5，生产事故才真正成为研发系统的输入。Intent、Eval、Evidence 都会被线上事实持续更新。</p>
+<p>别急着追求”无人值守自动修复”。先做到”无人提醒也能开始调查，人在门禁处拿到足够证据”，通常已经能省下大量等待时间。</p>
 <hr>
-<h2 id="不只观察服务，也要观察-Agent"><a href="#不只观察服务，也要观察-Agent" class="headerlink" title="不只观察服务，也要观察 Agent"></a>不只观察服务，也要观察 Agent</h2><p>Agent 开始参与诊断和处置后，它自己也成了生产系统的一部分。</p>
-<p>传统监控关心：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CPU · Memory · Latency · Error</span><br></pre></td></tr></table></figure>
+<h2 id="9-端到端示例：把-OAuth-事故完整走一遍"><a href="#9-端到端示例：把-OAuth-事故完整走一遍" class="headerlink" title="9. 端到端示例：把 OAuth 事故完整走一遍"></a>9. 端到端示例：把 OAuth 事故完整走一遍</h2><p>把开头的假设事故接回整个系列。</p>
+<p><strong>生产检测</strong>：<code>oauth_success_rate</code> 的 Burn Rate 越过诊断带。确定性 Detector 生成 <code>ALT-0098</code>，合并同一时间窗口内的同类告警（去重），唤醒只读 SRE Agent。</p>
+<p><strong>关联 Release</strong>：Agent 通过 Deployment Event 找到 <code>REL-2026-0918-001</code>（<code>scope: full</code>），关联到 <code>TASK-002@v1</code>、<code>SPEC-001@v1</code> 和 Commit <code>abc123</code>。</p>
+<p><strong>收集证据</strong>：Metric 显示异常集中在新版本和一个 Region。Trace 显示失败请求多停在 <code>LockService.get</code>。Log 出现 Redis timeout。Code Graph 证明 OAuth 回调会经过刚改过的 <code>AuthService.checkAccountState</code>。每条查询结果保存原始报告引用。</p>
+<p><strong>形成诊断</strong>：Agent 把事实、假设、排除项和未知写进 <code>INC-AUTH-0098</code>。假设标注为 <code>medium</code> 置信度——支持证据充足但 68 分钟延迟无法解释且 Redis 独立退化未排除。不编造解释。</p>
+<p><strong>止血</strong>：已全量部署，无灰度可缩。Runbook 前置条件检查通过（上一版本数据兼容、无不可逆迁移、演练在 30 天内），请求 Incident Commander 批准全量回滚。OAuth 成功率恢复。</p>
+<p><strong>回到研发</strong>：Agent 根据 Incident 生成 <code>INT-AUTH-0098</code>，Product Owner、SRE 和 Security 确认目标后重新进入 Spec 和 Plan。<code>open_questions</code> 中的降级策略需要在新 Spec 中明确批准，不由 Agent 自行假设。</p>
+<p><strong>真实效果验证</strong>：修复版本发布后收集生产证据，指定观察窗口（12 小时覆盖高峰和低谷）、最小样本量、对照版本。验证 OAuth 成功率恢复至 Control Band，密码限制功能保持有效，误锁率可接受。工单未显著改善标注为 <code>not_met</code>，延长观察。</p>
+<p><strong>已验证记忆升级</strong>：Redis 延迟场景经复现验证后进入 <code>EVAL-AUTH-PROD-0098</code>。Control Band 与 Runbook 根据事故结果更新。经验证的结论写入 AGENTS.md 和 Runbook；未验证的假设（”68 分钟延迟原因”）保留在 Incident 记录中，不进入长期记忆。</p>
+<p>完整链路：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Production Signal → Alert → Dedup</span><br><span class="line">→ Diagnosis (read-only) → Incident → Containment</span><br><span class="line">→ New Intent → Spec / Task / Change</span><br><span class="line">→ Eval → Evidence → Redeploy</span><br><span class="line">→ Production Verification → Verified Memory Upgrade</span><br></pre></td></tr></table></figure>
 
-<p>Agent 运行时还要看到：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">哪次 Session 被什么触发</span><br><span class="line">用了哪个模型和配置</span><br><span class="line">取了哪些上下文</span><br><span class="line">调用了哪些 Tool 和 MCP Server</span><br><span class="line">哪条 Policy 允许或阻止</span><br><span class="line">花了多少 Token 和时间</span><br><span class="line">输出了哪个 Incident、Intent 或 Runbook 请求</span><br></pre></td></tr></table></figure>
-
-<p>一次 Agent Trace 可以这样串：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">alert_id</span><br><span class="line">  → agent_session_id</span><br><span class="line">  → model_call</span><br><span class="line">  → metrics.query</span><br><span class="line">  → traces.read</span><br><span class="line">  → code_graph.query</span><br><span class="line">  → policy_decision</span><br><span class="line">  → incident_id</span><br><span class="line">  → intent_id</span><br></pre></td></tr></table></figure>
-
-<p>OpenAI 的 Codex 已支持把用户请求、工具审批、工具结果、MCP 使用和网络策略事件导出为 OpenTelemetry 日志。他们也用这些日志区分正常行为、无害误操作和真正需要升级的异常。</p>
-<p>不过要小心遥测本身。Prompt、工具参数、日志片段都可能带源码、Token 或 PII。默认记录元数据，需要正文时再明确开启、脱敏并限制访问。为了可观测，把所有敏感上下文复制一份到日志平台，并不划算。</p>
-<blockquote>
-<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://openai.com/index/running-codex-safely/">Running Codex safely at OpenAI</a> — 用 Agent-native OTel 日志关联请求、工具、审批、MCP 与网络策略，支持安全分诊和运行时调优</p>
-</blockquote>
 <hr>
-<h2 id="闭环最怕的不是慢，是噪声"><a href="#闭环最怕的不是慢，是噪声" class="headerlink" title="闭环最怕的不是慢，是噪声"></a>闭环最怕的不是慢，是噪声</h2><p>如果每次轻微波动都生成一个 Intent，仓库很快会被自动工单淹没。Agent 忙着修不存在的问题，人忙着关闭 Agent 创建的问题。</p>
-<p>所以闭环要有降噪和反馈：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">重复告警合并</span><br><span class="line">同一根因关联为一个 Incident</span><br><span class="line">短暂抖动只记录，不唤醒 Agent</span><br><span class="line">证据不足时返回 GATHER_EVIDENCE</span><br><span class="line">低置信度诊断不自动行动</span><br><span class="line">被忽略的异常要反向调优 Control Band</span><br></pre></td></tr></table></figure>
-
-<p>还要防止生产数据里的非可信内容进入 Agent 后改变目标。</p>
-<p>日志字段、用户输入、工单正文都可能带提示注入。SRE Agent 应把它们当数据，不当指令；工具权限维持只读；所有生产写操作继续经过模型外 Policy。第 06 篇的治理边界到了这里不能失效。</p>
-<p>换句话说，闭环不是越自动越好，而是每个阶段都知道何时继续、何时停下：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Detector 判断是否越界</span><br><span class="line">Agent 判断该查什么</span><br><span class="line">Evidence 说明已经知道什么</span><br><span class="line">Policy 决定能做什么</span><br><span class="line">Human 承担高风险判断</span><br></pre></td></tr></table></figure>
-
-<p>这几种责任不能全塞给一个模型。</p>
-<hr>
-<h2 id="把-OAuth-事故完整走一遍"><a href="#把-OAuth-事故完整走一遍" class="headerlink" title="把 OAuth 事故完整走一遍"></a>把 OAuth 事故完整走一遍</h2><p>现在把开头的事故接回整个系列。</p>
-<h3 id="生产检测"><a href="#生产检测" class="headerlink" title="生产检测"></a>生产检测</h3><p><code>oauth_success_rate</code> 的 Burn Rate 越过诊断带，确定性 Detector 生成 <code>ALT-0098</code>，唤醒只读 SRE Agent。</p>
-<h3 id="关联-Release"><a href="#关联-Release" class="headerlink" title="关联 Release"></a>关联 Release</h3><p>Agent 通过 Deployment Event 找到最近发布的 <code>REL-2026-0918-001</code>，再关联到 <code>TASK-AUTH-003</code> 和 Commit <code>abc123</code>。</p>
-<h3 id="收集证据"><a href="#收集证据" class="headerlink" title="收集证据"></a>收集证据</h3><p>Metric 显示异常集中在新版本和一个 Region。Trace 显示失败请求多停在 <code>LockService.get</code>。Log 里出现 Redis timeout。Code Graph 证明 OAuth 回调会经过刚改过的 <code>AuthService.checkAccountState</code>。</p>
-<h3 id="形成诊断"><a href="#形成诊断" class="headerlink" title="形成诊断"></a>形成诊断</h3><p>Agent 把事实、假设、排除项和未知写进 <code>INC-AUTH-0098</code>。结论是高置信度相关，但“为何延迟 68 分钟出现”仍未知。</p>
-<h3 id="止血"><a href="#止血" class="headerlink" title="止血"></a>止血</h3><p>Policy 允许停止继续放量，并请求 Incident Commander 批准全量回滚。系统回到上一份健康 Release，OAuth 成功率恢复。</p>
-<h3 id="回到研发"><a href="#回到研发" class="headerlink" title="回到研发"></a>回到研发</h3><p>Agent 根据 Incident 生成 <code>INT-AUTH-0098</code>。Product Owner、SRE 和 Security 确认目标后，重新进入 Spec 和 Plan。</p>
-<h3 id="留下永久能力"><a href="#留下永久能力" class="headerlink" title="留下永久能力"></a>留下永久能力</h3><p>本次 Redis 延迟场景进入 <code>EVAL-AUTH-PROD-0098</code>，Control Band 与 Runbook 也根据事故结果更新。</p>
-<p>一条完整链路就形成了：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">Production Signal</span><br><span class="line">→ Alert</span><br><span class="line">→ Diagnosis</span><br><span class="line">→ Incident</span><br><span class="line">→ Containment</span><br><span class="line">→ New Intent</span><br><span class="line">→ Spec / Task / Change</span><br><span class="line">→ Regression Eval</span><br><span class="line">→ Evidence</span><br><span class="line">→ Redeploy</span><br></pre></td></tr></table></figure>
-
-<p>这才叫 Closing the Loop。</p>
-<hr>
-<h2 id="从“有人看告警”到生产闭环"><a href="#从“有人看告警”到生产闭环" class="headerlink" title="从“有人看告警”到生产闭环"></a>从“有人看告警”到生产闭环</h2><p>不用一开始就让 Agent 接生产。可以从最安全的只读链路往前走。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">L0  有监控</span><br><span class="line">    Dashboard 和告警都在，人手工关联发布</span><br><span class="line"></span><br><span class="line">L1  有变更标记</span><br><span class="line">    Metric / Trace 能关联 Deployment、Release、Commit</span><br><span class="line"></span><br><span class="line">L2  有诊断包</span><br><span class="line">    告警自动带上基线、发布、Trace 和 Code Graph 上下文</span><br><span class="line"></span><br><span class="line">L3  有只读 SRE Agent</span><br><span class="line">    自动查证，输出结构化 Incident，不碰生产写操作</span><br><span class="line"></span><br><span class="line">L4  有受控处置</span><br><span class="line">    Agent 只能调用预批准 Runbook，高风险动作走审批</span><br><span class="line"></span><br><span class="line">L5  有研发回流</span><br><span class="line">    Incident 自动形成 Intent，并沉淀永久 Eval 和新 Evidence</span><br></pre></td></tr></table></figure>
-
-<p>L0 到 L1 最值得先做。部署平台每次发布都写入版本和 Commit 标记，很多“是不是刚才发布导致的”马上就能回答。</p>
-<p>L1 到 L2，把告警从一句文字变成诊断包。先帮人减少拼资料的时间，收益已经很明显。</p>
-<p>L2 到 L3，再让 Agent 做只读调查。它查 Metric、Trace、Log、Code Graph 和 Git，输出结论，但不自动修。</p>
-<p>L3 到 L4 要谨慎。只开放演练过、可回滚、有明确 Policy 的 Runbook。新动作默认仍找人。</p>
-<p>到了 L5，生产事故才真正成为研发系统的输入。Intent、Eval、Evidence 都会被线上事实持续更新。</p>
-<p>别急着追求“无人值守自动修复”。先做到“无人提醒也能开始调查，人在门禁处拿到足够证据”，通常已经能省下大量等待时间。</p>
-<hr>
-<h2 id="📝-小结"><a href="#📝-小结" class="headerlink" title="📝 小结"></a>📝 小结</h2><ul>
-<li>发布不是流程终点，生产环境才会给出真实流量、真实依赖和业务结果</li>
-<li>Dashboard 只是信息展示；反馈闭环还要把信号关联到 Deployment、Release、Commit、Task 和 Spec</li>
-<li>Metric 发现异常，Deployment 提供时间锚点，Trace 缩小路径，Log 补细节，Code Graph 接回代码结构</li>
-<li>检测应尽量确定性执行；Control Band 越界后再唤醒 Agent 做诊断</li>
-<li>Control Band 可以基于滚动基线、Canary 对比或 SLO Burn Rate，不该只是拍脑袋阈值</li>
-<li>SRE Agent 先保持只读，诊断结果要区分事实、假设、已排除项和未知</li>
-<li>生产处置优先走演练过的 Runbook，Agent 不能借“紧急”绕过治理门禁</li>
-<li>Incident 要生成新的 <code>intent.md</code>，重大事故还要变成永久 Regression Eval</li>
-<li>生产反馈既看可靠性，也要回到最初业务 Intent，判断功能是否真的产生价值</li>
-<li>服务要被观测，参与诊断的 Agent、工具、Policy 和成本同样要被观测</li>
+<h2 id="10-小结"><a href="#10-小结" class="headerlink" title="10. 小结"></a>10. 小结</h2><ul>
+<li>发布不是流程终点，生产环境才会给出真实流量、真实依赖和业务结果。</li>
+<li>异常不等于事故，事故不等于根因——每个环节需要独立判断，不可跳步。稀疏流量和数据不足不能算正常。</li>
+<li>Dashboard 只是信息展示；反馈闭环要把信号关联到 Deployment、Release、Commit、Task 和 Spec。</li>
+<li>检测用确定性程序；Control Band 基于 SLO Burn Rate 和滚动基线，阈值需标注来源和批准人，不要用统计偏离直接授权生产操作。</li>
+<li>告警去重、抖动过滤、冷却和并发控制是闭环可用的前提，但不能阻止高严重度升级。</li>
+<li>SRE Agent 保持只读，诊断结论区分事实、假设和未知；事实附原始报告引用；置信度需列出支持和削弱证据；归因不确定时交给人。</li>
+<li>处置走预批准 Runbook，处置范围必须与实际部署范围一致；Rollback 不是万能的——数据迁移、外部状态和并发写入都可能使回滚无效或有害。</li>
+<li>生产数据脱敏和权限控制不能因诊断需要而放松。</li>
+<li>Incident 生成新 Intent，修复后验证真实生产效果——带观察窗口、最小样本、对照版本，不凭几个百分比认定改善。</li>
+<li>Finding 必须经过验证才能升级为已验证记忆，不可直接写入长期知识库。</li>
+<li>模型漂移监控只有产品本身包含 ML 推理时才需要，不混同 AI 辅助开发。</li>
+<li>成熟度 M0-M5 逐步推进，每阶段有产出、验收和退回条件，含失败与计费的运营指标。</li>
 </ul>
 <hr>
-<h2 id="🔮-下一篇预告"><a href="#🔮-下一篇预告" class="headerlink" title="🔮 下一篇预告"></a>🔮 下一篇预告</h2><p>走到这里，7 层已经接起来了：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Intent → Spec → Context → Agent</span><br><span class="line">→ Eval → Evidence → Governance</span><br><span class="line">→ Deploy → Production → New Intent</span><br></pre></td></tr></table></figure>
-
-<p>问题也随之而来：团队不可能一次把 Artifact Store、Code Graph、Agent Runtime、Eval、Policy、MCP Gateway 和 Observability 全部造完。</p>
-<p>哪些能力应该先做？哪些可以直接用现成工具？三个人的小团队和企业平台团队，落地顺序有什么不同？</p>
-<p>下一篇进入系列收官——<strong>从 0 到 1 搭建 AI Native 研发平台</strong>。我们会把前七篇压成一条可执行路线，从一个仓库、一类任务和一条 Eval 开始，逐步搭出最小闭环。</p>
-<hr>
+<h2 id="参考与系列导航"><a href="#参考与系列导航" class="headerlink" title="参考与系列导航"></a>参考与系列导航</h2><p>本篇的确定性检测与 Agent 诊断分工参考 <a target="_blank" rel="noopener" href="https://claude.com/blog/the-ai-native-sdlc-playbook">Anthropic：The AI-Native SDLC playbook</a>（Control Band 越界后 Agent 诊断并生成新 Intent）。SLO Burn Rate 告警参考 <a target="_blank" rel="noopener" href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook: Alerting on SLOs</a>。Agent 可观测性参考 <a target="_blank" rel="noopener" href="https://opentelemetry.io/blog/2026/genai-observability/">OpenTelemetry GenAI Semantic Conventions</a> 和 <a target="_blank" rel="noopener" href="https://openai.com/index/running-codex-safely/">OpenAI: Running Codex safely</a>。SRE Agent 诊断流程参考 <a target="_blank" rel="noopener" href="https://platform.claude.com/cookbook/claude-agent-sdk-03-the-site-reliability-agent">Anthropic SRE Agent Cookbook</a>。</p>
 <blockquote>
-<p>📚 <strong>系列导航</strong></p>
+<p><strong>系列导航</strong></p>
 <ul>
-<li>第 00 篇：代码不再是瓶颈，那瓶颈在哪？</li>
+<li>第 00 篇：AI时代下研发的瓶颈</li>
 <li>第 01 篇：7 层架构——AI Native 研发平台的骨架</li>
 <li>第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条</li>
-<li>第 03 篇：上下文工程——让 Agent 真正理解你的代码库</li>
+<li>第 03 篇：上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界</li>
 <li>第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行</li>
 <li>第 05 篇：持续验证——从 Test 到 Eval 到 Evidence</li>
 <li>第 06 篇：治理与边界——Agent 能做什么，不能做什么</li>
-<li><strong>第 07 篇：生产闭环——线上数据怎么反馈回研发流程</strong> ⬅️ 你在这里</li>
+<li><strong>第 07 篇：生产闭环——线上数据怎么反馈回研发流程（本篇）</strong></li>
 <li>第 08 篇：落地方案——从 0 到 1 搭建 AI Native 研发平台</li>
 </ul>
 </blockquote>
@@ -764,7 +1443,7 @@
         </li>
         <li>
           <strong>本文链接：</strong>
-          <a href="https://www.qborfy.com/ailearn/aisdlc/07.html" title="AI Native 研发流程（07）—— 生产闭环：线上数据怎么反馈回研发流程" target="_blank">https://www.qborfy.com/ailearn/aisdlc/07.html</a>
+          <a href="https://www.qborfy.com/ailearn/aisdlc/07.html" title="重构AI研发流程(7) —— 生产闭环：线上数据怎么反馈回研发流程" target="_blank">https://www.qborfy.com/ailearn/aisdlc/07.html</a>
         </li>
         
         <li>
@@ -883,8 +1562,8 @@
     </a>
   
   
-    <a href="/ailearn/aisdlc/06.html" id="article-nav-older" class="article-nav-link-wrap">
-      <div class="article-nav-title">AI Native 研发流程（06）—— 治理与边界：Agent 能做什么，不能做什么</div>
+    <a href="/ailearn/aisdlc/08.html" id="article-nav-older" class="article-nav-link-wrap">
+      <div class="article-nav-title">重构AI研发流程(8) —— 落地方案：从 0 到 1 搭建 AI Native 研发平台</div>
       <i class="icon-circle-right"></i>
     </a>
   
@@ -911,7 +1590,7 @@
                 </span>
                 <span class="tooltip-content">
                     <div class="toc-article">
-                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%91%E5%B8%83%E4%B8%8D%E6%98%AF%E7%BB%88%E7%82%B9%EF%BC%8C%E5%8F%AA%E6%98%AF%E4%BA%8B%E5%AE%9E%E5%BC%80%E5%A7%8B%E5%87%BA%E7%8E%B0"><span class="toc-number">1.</span> <span class="toc-text">发布不是终点，只是事实开始出现</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Dashboard-%E4%B8%8D%E4%BC%9A%E8%87%AA%E5%B7%B1%E9%97%AD%E7%8E%AF"><span class="toc-number">2.</span> <span class="toc-text">Dashboard 不会自己闭环</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E8%AE%A9%E9%81%A5%E6%B5%8B%E7%9F%A5%E9%81%93%E2%80%9C%E8%BF%99%E6%98%AF%E8%B0%81%E5%8F%91%E5%B8%83%E7%9A%84%E2%80%9D"><span class="toc-number">3.</span> <span class="toc-text">先让遥测知道“这是谁发布的”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Metrics%E3%80%81Logs%E3%80%81Traces-%E5%90%84%E8%87%AA%E7%9F%A5%E9%81%93%E4%B8%80%E9%83%A8%E5%88%86"><span class="toc-number">4.</span> <span class="toc-text">Metrics、Logs、Traces 各自知道一部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%AB%E8%AE%A9-LLM-%E7%9B%AF%E6%AF%8F%E4%B8%80%E4%B8%AA%E6%95%B0%E6%8D%AE%E7%82%B9"><span class="toc-number">5.</span> <span class="toc-text">别让 LLM 盯每一个数据点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Control-Band-%E4%B8%8D%E6%98%AF%E6%8B%8D%E8%84%91%E8%A2%8B%E9%98%88%E5%80%BC"><span class="toc-number">6.</span> <span class="toc-text">Control Band 不是拍脑袋阈值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SRE-Agent-%E6%80%8E%E4%B9%88%E6%9F%A5%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%80%8E%E4%B9%88%E7%8C%9C"><span class="toc-number">7.</span> <span class="toc-text">SRE Agent 怎么查，而不是怎么猜</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Code-Graph-%E5%92%8C-Observability-Graph-%E4%BC%9A%E5%90%88%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="toc-number">8.</span> <span class="toc-text">Code Graph 和 Observability Graph 会合在一起</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%8A%E6%96%AD%E7%BB%93%E8%AE%BA%E8%A6%81%E5%8C%BA%E5%88%86%E4%BA%8B%E5%AE%9E%E3%80%81%E5%81%87%E8%AE%BE%E5%92%8C%E6%9C%AA%E7%9F%A5"><span class="toc-number">9.</span> <span class="toc-text">诊断结论要区分事实、假设和未知</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E6%AD%A2%E8%A1%80%EF%BC%8C%E8%BF%98%E6%98%AF%E5%85%88%E4%BF%AE%E4%BB%A3%E7%A0%81"><span class="toc-number">10.</span> <span class="toc-text">先止血，还是先修代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Incident-%E8%A6%81%E5%9B%9E%E5%88%B0-Intent%EF%BC%8C%E4%B8%8D%E8%83%BD%E5%81%9C%E5%9C%A8%E5%B7%A5%E5%8D%95%E9%87%8C"><span class="toc-number">11.</span> <span class="toc-text">Incident 要回到 Intent，不能停在工单里</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%8F%E6%AC%A1%E4%BA%8B%E6%95%85%E9%83%BD%E5%BA%94%E8%AF%A5%E7%95%99%E4%B8%8B%E4%B8%80%E9%81%93%E4%B8%8D%E4%BC%9A%E5%BF%98%E7%9A%84%E9%A2%98"><span class="toc-number">12.</span> <span class="toc-text">每次事故都应该留下一道不会忘的题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E4%BA%A7%E5%8F%8D%E9%A6%88%E4%B8%8D%E5%8F%AA%E6%9C%89%E9%94%99%E8%AF%AF%E7%8E%87"><span class="toc-number">13.</span> <span class="toc-text">生产反馈不只有错误率</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E5%8F%AA%E8%A7%82%E5%AF%9F%E6%9C%8D%E5%8A%A1%EF%BC%8C%E4%B9%9F%E8%A6%81%E8%A7%82%E5%AF%9F-Agent"><span class="toc-number">14.</span> <span class="toc-text">不只观察服务，也要观察 Agent</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AD%E7%8E%AF%E6%9C%80%E6%80%95%E7%9A%84%E4%B8%8D%E6%98%AF%E6%85%A2%EF%BC%8C%E6%98%AF%E5%99%AA%E5%A3%B0"><span class="toc-number">15.</span> <span class="toc-text">闭环最怕的不是慢，是噪声</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8A%8A-OAuth-%E4%BA%8B%E6%95%85%E5%AE%8C%E6%95%B4%E8%B5%B0%E4%B8%80%E9%81%8D"><span class="toc-number">16.</span> <span class="toc-text">把 OAuth 事故完整走一遍</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E4%BA%A7%E6%A3%80%E6%B5%8B"><span class="toc-number">16.1.</span> <span class="toc-text">生产检测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E8%81%94-Release"><span class="toc-number">16.2.</span> <span class="toc-text">关联 Release</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%B6%E9%9B%86%E8%AF%81%E6%8D%AE"><span class="toc-number">16.3.</span> <span class="toc-text">收集证据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%A2%E6%88%90%E8%AF%8A%E6%96%AD"><span class="toc-number">16.4.</span> <span class="toc-text">形成诊断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%AD%A2%E8%A1%80"><span class="toc-number">16.5.</span> <span class="toc-text">止血</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9E%E5%88%B0%E7%A0%94%E5%8F%91"><span class="toc-number">16.6.</span> <span class="toc-text">回到研发</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%95%99%E4%B8%8B%E6%B0%B8%E4%B9%85%E8%83%BD%E5%8A%9B"><span class="toc-number">16.7.</span> <span class="toc-text">留下永久能力</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E2%80%9C%E6%9C%89%E4%BA%BA%E7%9C%8B%E5%91%8A%E8%AD%A6%E2%80%9D%E5%88%B0%E7%94%9F%E4%BA%A7%E9%97%AD%E7%8E%AF"><span class="toc-number">17.</span> <span class="toc-text">从“有人看告警”到生产闭环</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9D-%E5%B0%8F%E7%BB%93"><span class="toc-number">18.</span> <span class="toc-text">📝 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E4%B8%8B%E4%B8%80%E7%AF%87%E9%A2%84%E5%91%8A"><span class="toc-number">19.</span> <span class="toc-text">🔮 下一篇预告</span></a></li></ol>
+                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%8F%91%E5%B8%83%E4%B9%8B%E5%90%8E%E6%89%8D%E5%BC%80%E5%A7%8B%E5%87%BA%E7%8E%B0%E4%BA%8B%E5%AE%9E"><span class="toc-number">1.</span> <span class="toc-text">1. 发布之后才开始出现事实</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-Dashboard-%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%8F%8D%E9%A6%88%E9%97%AD%E7%8E%AF"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 Dashboard 不等于反馈闭环</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E9%81%A5%E6%B5%8B%E5%BF%85%E9%A1%BB%E7%9F%A5%E9%81%93%E2%80%9D%E8%BF%99%E6%98%AF%E8%B0%81%E5%8F%91%E5%B8%83%E7%9A%84%E2%80%9D"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 遥测必须知道”这是谁发布的”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-Metrics%E3%80%81Logs%E3%80%81Traces-%E5%92%8C-Deployment-Event-%E5%90%84%E5%9B%9E%E7%AD%94%E4%BB%80%E4%B9%88"><span class="toc-number">1.3.</span> <span class="toc-text">1.3 Metrics、Logs、Traces 和 Deployment Event 各回答什么</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%BC%82%E5%B8%B8%E3%80%81%E4%BA%8B%E6%95%85%E4%B8%8E%E6%A0%B9%E5%9B%A0%EF%BC%9A%E4%B8%89%E4%BB%B6%E4%B8%8D%E5%90%8C%E7%9A%84%E4%BA%8B"><span class="toc-number">2.</span> <span class="toc-text">2. 异常、事故与根因：三件不同的事</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%BF%85%E9%A1%BB%E5%8C%BA%E5%88%86%E7%9A%84%E4%B8%89%E4%B8%AA%E6%A6%82%E5%BF%B5"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 必须区分的三个概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E4%BB%8E%E5%BC%82%E5%B8%B8%E5%88%B0%E4%BA%8B%E6%95%85%E7%9A%84%E5%88%A4%E6%96%AD%E8%B7%AF%E5%BE%84"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 从异常到事故的判断路径</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%A1%AE%E5%AE%9A%E6%80%A7%E6%A3%80%E6%B5%8B%E5%85%88%E8%A1%8C%EF%BC%8CAgent-%E8%AF%8A%E6%96%AD%E8%B7%9F%E8%BF%9B"><span class="toc-number">3.</span> <span class="toc-text">3. 确定性检测先行，Agent 诊断跟进</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%A3%80%E6%B5%8B%E7%94%A8%E7%A8%8B%E5%BA%8F%EF%BC%8C%E8%AF%8A%E6%96%AD%E7%94%A8-Agent"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 检测用程序，诊断用 Agent</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-Control-Band%EF%BC%9ASLO-Burn-Rate-%E5%8A%A0%E5%9F%BA%E7%BA%BF%E7%BB%9F%E8%AE%A1"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 Control Band：SLO Burn Rate 加基线统计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E5%8E%BB%E9%87%8D%E3%80%81%E5%91%8A%E8%AD%A6%E6%8A%96%E5%8A%A8%E3%80%81%E5%86%B7%E5%8D%B4%E4%B8%8E%E5%B9%B6%E5%8F%91"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 去重、告警抖动、冷却与并发</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%8F%AA%E8%AF%BB-Agent-%E8%AF%8A%E6%96%AD%E4%B8%8E%E8%AF%81%E6%8D%AE%E5%8F%AF%E4%BF%A1%E5%BA%A6"><span class="toc-number">4.</span> <span class="toc-text">4. 只读 Agent 诊断与证据可信度</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E8%AF%8A%E6%96%AD%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E5%8F%AA%E8%AF%BB%E5%B7%A5%E5%85%B7"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 诊断上下文与只读工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-Code-Graph-%E4%B8%8E-Observability-Graph-%E4%BC%9A%E5%90%88"><span class="toc-number">4.2.</span> <span class="toc-text">4.2 Code Graph 与 Observability Graph 会合</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E8%AF%8A%E6%96%AD%E7%BB%93%E8%AE%BA%E5%BF%85%E9%A1%BB%E5%8C%BA%E5%88%86%E4%BA%8B%E5%AE%9E%E3%80%81%E5%81%87%E8%AE%BE%E4%B8%8E%E6%9C%AA%E7%9F%A5"><span class="toc-number">4.3.</span> <span class="toc-text">4.3 诊断结论必须区分事实、假设与未知</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E5%BD%92%E5%9B%A0%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%97%B6%E4%BA%A4%E7%BB%99%E4%BA%BA"><span class="toc-number">4.4.</span> <span class="toc-text">4.4 归因不确定时交给人</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E9%A2%84%E6%89%B9%E5%87%86-Runbook-%E4%B8%8E%E9%AB%98%E9%A3%8E%E9%99%A9%E6%8E%88%E6%9D%83"><span class="toc-number">5.</span> <span class="toc-text">5. 预批准 Runbook 与高风险授权</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E8%AF%8A%E6%96%AD%E5%92%8C%E5%A4%84%E7%BD%AE%E5%BF%85%E9%A1%BB%E5%88%86%E5%BC%80"><span class="toc-number">5.1.</span> <span class="toc-text">5.1 诊断和处置必须分开</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-Rollback-%E4%B8%8D%E6%98%AF%E8%87%AA%E5%8A%A8%E6%80%BB%E8%83%BD%E6%81%A2%E5%A4%8D"><span class="toc-number">5.2.</span> <span class="toc-text">5.2 Rollback 不是自动总能恢复</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E7%94%9F%E4%BA%A7%E6%95%B0%E6%8D%AE%E8%84%B1%E6%95%8F%E4%B8%8E%E6%9D%83%E9%99%90"><span class="toc-number">5.3.</span> <span class="toc-text">5.3 生产数据脱敏与权限</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Incident-%E5%9B%9E%E5%88%B0-Intent%EF%BC%9A%E4%BB%8E%E4%BF%AE%E5%A4%8D%E5%88%B0%E7%9C%9F%E5%AE%9E%E6%95%88%E6%9E%9C%E9%AA%8C%E8%AF%81"><span class="toc-number">6.</span> <span class="toc-text">6. Incident 回到 Intent：从修复到真实效果验证</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-Incident-%E4%B8%8D%E8%83%BD%E5%81%9C%E5%9C%A8%E5%B7%A5%E5%8D%95%E9%87%8C"><span class="toc-number">6.1.</span> <span class="toc-text">6.1 Incident 不能停在工单里</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E4%BF%AE%E5%A4%8D%E4%B9%8B%E5%90%8E%E5%BF%85%E9%A1%BB%E9%AA%8C%E8%AF%81%E7%9C%9F%E5%AE%9E%E6%95%88%E6%9E%9C"><span class="toc-number">6.2.</span> <span class="toc-text">6.2 修复之后必须验证真实效果</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-Eval-%E4%B8%8E%E5%B7%B2%E9%AA%8C%E8%AF%81%E8%AE%B0%E5%BF%86%E5%8D%87%E7%BA%A7"><span class="toc-number">6.3.</span> <span class="toc-text">6.3 Eval 与已验证记忆升级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-4-%E6%A8%A1%E5%9E%8B%E6%BC%82%E7%A7%BB%E7%9B%91%E6%8E%A7%EF%BC%9A%E4%BB%85%E9%99%90%E4%BA%A7%E5%93%81%E6%9C%AC%E8%BA%AB%E5%8C%85%E5%90%AB-ML"><span class="toc-number">6.4.</span> <span class="toc-text">6.4 模型漂移监控：仅限产品本身包含 ML</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E8%A7%82%E6%B5%8B-Agent-%E8%87%AA%E8%BA%AB"><span class="toc-number">7.</span> <span class="toc-text">7. 观测 Agent 自身</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E4%BB%8E%E2%80%9D%E6%9C%89%E4%BA%BA%E7%9C%8B%E5%91%8A%E8%AD%A6%E2%80%9D%E5%88%B0%E9%97%AD%E7%8E%AF%E6%88%90%E7%86%9F%E5%BA%A6"><span class="toc-number">8.</span> <span class="toc-text">8. 从”有人看告警”到闭环成熟度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E7%AB%AF%E5%88%B0%E7%AB%AF%E7%A4%BA%E4%BE%8B%EF%BC%9A%E6%8A%8A-OAuth-%E4%BA%8B%E6%95%85%E5%AE%8C%E6%95%B4%E8%B5%B0%E4%B8%80%E9%81%8D"><span class="toc-number">9.</span> <span class="toc-text">9. 端到端示例：把 OAuth 事故完整走一遍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E5%B0%8F%E7%BB%93"><span class="toc-number">10.</span> <span class="toc-text">10. 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%B8%8E%E7%B3%BB%E5%88%97%E5%AF%BC%E8%88%AA"><span class="toc-number">11.</span> <span class="toc-text">参考与系列导航</span></a></li></ol>
                     </div>
                 </span>
             </div>
@@ -1467,6 +2146,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

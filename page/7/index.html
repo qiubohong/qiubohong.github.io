@@ -361,1514 +361,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/ppt-projects/AI从零开始-第02讲-环境准备与本地大模型部署/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="DESIGN-md-—-第-02-讲：环境准备与本地大模型部署（优化版）"><a href="#DESIGN-md-—-第-02-讲：环境准备与本地大模型部署（优化版）" class="headerlink" title="DESIGN.md — 第 02 讲：环境准备与本地大模型部署（优化版）"></a>DESIGN.md — 第 02 讲：环境准备与本地大模型部署（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
-<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
-<li>三区母版（内容页固定）：<ul>
-<li>A · 标题块：0–120px，主标题 36px bold，左上 kicker 标签 14px 琥珀橙</li>
-<li>B · 内容区：120–660px（可用 540px）</li>
-<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 2 讲」+ 右侧页码 <code>NN / 12</code>，14px 灰</li>
-</ul>
-</li>
-<li>封面 / 结尾页自定义版式，省略 C 区。</li>
-</ul>
-<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
-<thead>
-<tr>
-<th align="left">角色</th>
-<th align="left">hex</th>
-<th align="left">面积</th>
-<th align="left">用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">主色</td>
-<td align="left"><code>#16263F</code> 深海军蓝</td>
-<td align="left">≤60%</td>
-<td align="left">封面/深色块/标题</td>
-</tr>
-<tr>
-<td align="left">辅色</td>
-<td align="left"><code>#DCE7F5</code> 冰蓝</td>
-<td align="left">≤30%</td>
-<td align="left">卡片底/浅色块</td>
-</tr>
-<tr>
-<td align="left">强调色</td>
-<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
-<td align="left">≤10%</td>
-<td align="left">巨型数字/CTA/焦点</td>
-</tr>
-<tr>
-<td align="left">亮点青</td>
-<td align="left"><code>#22D3EE</code></td>
-<td align="left">≤8%</td>
-<td align="left">AI 亮点/装饰</td>
-</tr>
-<tr>
-<td align="left">中性</td>
-<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
-<td align="left">剩余</td>
-<td align="left">正文/次要/页面底</td>
-</tr>
-</tbody></table>
-<ul>
-<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面与深色卡头。</li>
-<li>半透明：封面大图叠加 <code>rgba(22,38,63,0.55)</code> 蒙版；装饰圆 <code>opacity 0.12</code>。</li>
-<li>Hero 页（P1/P6/P12）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
-</ul>
-<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
-<thead>
-<tr>
-<th align="left">层级</th>
-<th align="left">字号</th>
-<th align="left">字重</th>
-<th align="left">行高</th>
-<th align="left">用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">封面主标题</td>
-<td align="left">56px</td>
-<td align="left">bold</td>
-<td align="left">1.2</td>
-<td align="left">仅封面</td>
-</tr>
-<tr>
-<td align="left">章节大字</td>
-<td align="left">44px</td>
-<td align="left">bold</td>
-<td align="left">1.2</td>
-<td align="left">章节过渡</td>
-</tr>
-<tr>
-<td align="left">巨型数据</td>
-<td align="left">64px</td>
-<td align="left">bold</td>
-<td align="left">1.0</td>
-<td align="left">锚点数字（P6）</td>
-</tr>
-<tr>
-<td align="left">页面主标题</td>
-<td align="left">36px</td>
-<td align="left">bold</td>
-<td align="left">1.3</td>
-<td align="left">A 区固定</td>
-</tr>
-<tr>
-<td align="left">卡片小标题</td>
-<td align="left">22px</td>
-<td align="left">bold</td>
-<td align="left">1.4</td>
-<td align="left">卡片头</td>
-</tr>
-<tr>
-<td align="left">正文</td>
-<td align="left">18px</td>
-<td align="left">regular</td>
-<td align="left">1.6</td>
-<td align="left">段落</td>
-</tr>
-<tr>
-<td align="left">脚注/页码</td>
-<td align="left">14px</td>
-<td align="left">regular</td>
-<td align="left">1.4</td>
-<td align="left">C 区</td>
-</tr>
-</tbody></table>
-<ul>
-<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
-<li>巨型数据必须 bold + 与正文不同字重（64px vs 18px）。</li>
-</ul>
-<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
-<li>常规页留白 ≤30%；封面/结尾页 40%。</li>
-<li>卡片填充率 ≥85%，卡片正文 ≥100 字（高 ≥380px 卡）。</li>
-<li>卡片尾部元素用 <code>marginTop:&#39;auto&#39;</code> 锚定底部。</li>
-<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
-</ul>
-<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><table>
-<thead>
-<tr>
-<th align="left">等级</th>
-<th align="left">用途</th>
-<th align="left">最小尺寸</th>
-<th align="left">接入</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">L1</td>
-<td align="left">主视觉</td>
-<td align="left">B 区 ≥40%</td>
-<td align="left">卡片底/一栏铺底/叠层</td>
-</tr>
-<tr>
-<td align="left">L2</td>
-<td align="left">支撑图</td>
-<td align="left">≥280×180</td>
-<td align="left">段落旁</td>
-</tr>
-<tr>
-<td align="left">L3</td>
-<td align="left">角标</td>
-<td align="left">≤64×64</td>
-<td align="left">C 区左侧固定</td>
-</tr>
-</tbody></table>
-<ul>
-<li>配图获取：抽象科技氛围图（P1 背景）用 ImageGen 生成；架构/流程/时间轴/规格对比用 SVG/Chart/Diagram 组件；终端命令截图类用 CodeBlock 组件还原（不引用真实截图，避免版权与清晰度问题）。</li>
-<li>风格统一：深蓝科技风，几何抽象插画，避免摄影/3D 混用。</li>
-</ul>
-<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
-<thead>
-<tr>
-<th align="left">#</th>
-<th align="left">文件</th>
-<th align="left">类型</th>
-<th align="left">角色</th>
-<th align="left">版式</th>
-<th align="left">L1</th>
-<th align="left">字数</th>
-<th align="left">留白%</th>
-<th align="left">色彩分配</th>
-<th align="left">关键约束</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">01</td>
-<td align="left">01_cover.slide</td>
-<td align="left">cover</td>
-<td align="left">hero</td>
-<td align="left">全幅渐变+骑线标题</td>
-<td align="left">deepseek_abstract.png</td>
-<td align="left">30</td>
-<td align="left">40%</td>
-<td align="left">主60+辅20+强15</td>
-<td align="left">深色底+大标题+青强调</td>
-</tr>
-<tr>
-<td align="left">02</td>
-<td align="left">02_why_local.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左标题+右内容</td>
-<td align="left">local_vs_cloud.svg</td>
-<td align="left">180</td>
-<td align="left">20%</td>
-<td align="left">主50+辅25</td>
-<td align="left">右栏信息卡+底部成本条</td>
-</tr>
-<tr>
-<td align="left">03</td>
-<td align="left">03_env_stack.slide</td>
-<td align="left">section</td>
-<td align="left">transition</td>
-<td align="left">N卡片横排</td>
-<td align="left">—</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主40+辅30</td>
-<td align="left">章节大字+四卡（对称预算1）</td>
-</tr>
-<tr>
-<td align="left">04</td>
-<td align="left">04_install_python.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">非对称双栏 60:40</td>
-<td align="left">anaconda.svg</td>
-<td align="left">160</td>
-<td align="left">25%</td>
-<td align="left">主50+辅25</td>
-<td align="left">左直装右 Anaconda 深卡</td>
-</tr>
-<tr>
-<td align="left">05</td>
-<td align="left">05_install_libs.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">上大图+下方卡片</td>
-<td align="left">code_commands.svg</td>
-<td align="left">140</td>
-<td align="left">20%</td>
-<td align="left">主45+辅30</td>
-<td align="left">CodeBlock 为主视觉</td>
-</tr>
-<tr>
-<td align="left">06</td>
-<td align="left">06_deepseek_v4.slide</td>
-<td align="left">content</td>
-<td align="left">hero</td>
-<td align="left">巨型数字+洞察</td>
-<td align="left">spec_table.svg</td>
-<td align="left">120</td>
-<td align="left">35%</td>
-<td align="left">强调20爆发</td>
-<td align="left">284B/13B 双巨数锚点</td>
-</tr>
-<tr>
-<td align="left">07</td>
-<td align="left">07_evolution.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">时间轴</td>
-<td align="left">timeline.svg</td>
-<td align="left">140</td>
-<td align="left">20%</td>
-<td align="left">主50+辅25</td>
-<td align="left">Diagram 时间轴+蒸馏卡</td>
-</tr>
-<tr>
-<td align="left">08</td>
-<td align="left">08_hardware.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左大图+右侧文字</td>
-<td align="left">gpu_chip.svg</td>
-<td align="left">150</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30</td>
-<td align="left">左图右策略卡</td>
-</tr>
-<tr>
-<td align="left">09</td>
-<td align="left">09_ollama.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">非对称双栏</td>
-<td align="left">ollama_shell.svg</td>
-<td align="left">150</td>
-<td align="left">20%</td>
-<td align="left">主45+辅30</td>
-<td align="left">CodeBlock 拉取命令</td>
-</tr>
-<tr>
-<td align="left">10</td>
-<td align="left">10_run_verify.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左标题+右内容</td>
-<td align="left">curl_verify.svg</td>
-<td align="left">130</td>
-<td align="left">20%</td>
-<td align="left">主45+辅30</td>
-<td align="left">CodeBlock 三步+curl</td>
-</tr>
-<tr>
-<td align="left">11</td>
-<td align="left">11_dify.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">上下分栏</td>
-<td align="left">dify_flow.svg</td>
-<td align="left">130</td>
-<td align="left">25%</td>
-<td align="left">主50+辅25</td>
-<td align="left">上网络下 Dify 双卡</td>
-</tr>
-<tr>
-<td align="left">12</td>
-<td align="left">12_summary.slide</td>
-<td align="left">ending</td>
-<td align="left">hero</td>
-<td align="left">居中金句</td>
-<td align="left">—</td>
-<td align="left">80</td>
-<td align="left">40%</td>
-<td align="left">主60+强15</td>
-<td align="left">深色收尾+练习自测</td>
-</tr>
-</tbody></table>
-<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
-<li>相邻页版式不重复：P2(左标题+右内容)→P3(N卡)→P4(非对称双栏)→P5(上大图+下卡)→P6(巨数)→P7(时间轴)→P8(左大图右文)→P9(非对称双栏)→P10(左标题右内容)→P11(上下分栏)→P12(居中) ✅</li>
-<li>非对称版式 8/12 = 67% ≥ 40% ✅</li>
-<li>N卡片横排仅 P3 一页 ≤2 ✅</li>
-<li>Hero 3 页 = 25%，互不相邻 ✅</li>
-<li>连续 valley ≤3：P2-P5 四连 → P6 peak 打断，P7-P11 五连 → P12 peak（可接受，P11 视觉加重）✅</li>
-</ul>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC02%E8%AE%B2-%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%83%A8%E7%BD%B2/DESIGN.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/ppt-projects/AI从零开始-第01讲-AI认知与生态全景/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="DESIGN-md-—-第-01-讲：AI-认知与生态全景（优化版）"><a href="#DESIGN-md-—-第-01-讲：AI-认知与生态全景（优化版）" class="headerlink" title="DESIGN.md — 第 01 讲：AI 认知与生态全景（优化版）"></a>DESIGN.md — 第 01 讲：AI 认知与生态全景（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
-<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
-<li>三区母版（内容页固定）：<ul>
-<li>A · 标题块：0–120px，页面主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
-<li>B · 内容区：120–660px（可用 540px）</li>
-<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 1 讲」+ 右侧页码 <code>NN / 11</code>，14px 灰 #5B6B7A</li>
-</ul>
-</li>
-<li>封面 / 深色页用渐变 <code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 或纯深蓝 #16263F。</li>
-</ul>
-<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
-<thead>
-<tr>
-<th align="left">角色</th>
-<th align="left">hex</th>
-<th align="left">面积</th>
-<th align="left">用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">主色</td>
-<td align="left"><code>#16263F</code> 深海军蓝</td>
-<td align="left">≤60%</td>
-<td align="left">封面/深色块/标题</td>
-</tr>
-<tr>
-<td align="left">辅色</td>
-<td align="left"><code>#DCE7F5</code> 冰蓝</td>
-<td align="left">≤30%</td>
-<td align="left">卡片底/浅色块</td>
-</tr>
-<tr>
-<td align="left">强调色</td>
-<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
-<td align="left">≤10%</td>
-<td align="left">巨型数字/CTA/焦点</td>
-</tr>
-<tr>
-<td align="left">亮点青</td>
-<td align="left"><code>#22D3EE</code></td>
-<td align="left">≤8%</td>
-<td align="left">AI 亮点/装饰</td>
-</tr>
-<tr>
-<td align="left">中性</td>
-<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
-<td align="left">剩余</td>
-<td align="left">正文/次要/页面底</td>
-</tr>
-</tbody></table>
-<ul>
-<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code>。</li>
-<li>半透明：深色块内嵌 <code>rgba(255,255,255,0.06)</code> 卡、<code>rgba(220,231,245,0.15)</code> 边框；装饰圆 <code>opacity 0.12</code>。</li>
-<li>Hero 页（P1/P5/P11）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
-</ul>
-<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
-<thead>
-<tr>
-<th align="left">层级</th>
-<th align="left">字号</th>
-<th align="left">字重</th>
-<th align="left">行高</th>
-<th align="left">用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">封面主标题</td>
-<td align="left">52px</td>
-<td align="left">bold</td>
-<td align="left">1.2</td>
-<td align="left">仅封面</td>
-</tr>
-<tr>
-<td align="left">章节大字</td>
-<td align="left">44px</td>
-<td align="left">bold</td>
-<td align="left">1.2</td>
-<td align="left">深色巨数页标题</td>
-</tr>
-<tr>
-<td align="left">巨型数据</td>
-<td align="left">68px</td>
-<td align="left">bold</td>
-<td align="left">1.0</td>
-<td align="left">锚点数字（P2/P5）</td>
-</tr>
-<tr>
-<td align="left">页面主标题</td>
-<td align="left">34px</td>
-<td align="left">bold</td>
-<td align="left">1.3</td>
-<td align="left">A 区固定</td>
-</tr>
-<tr>
-<td align="left">卡片小标题</td>
-<td align="left">20px</td>
-<td align="left">bold</td>
-<td align="left">1.4</td>
-<td align="left">卡片头</td>
-</tr>
-<tr>
-<td align="left">正文</td>
-<td align="left">15-16px</td>
-<td align="left">regular</td>
-<td align="left">1.7</td>
-<td align="left">段落</td>
-</tr>
-<tr>
-<td align="left">脚注/页码</td>
-<td align="left">14px</td>
-<td align="left">regular</td>
-<td align="left">1.4</td>
-<td align="left">C 区</td>
-</tr>
-</tbody></table>
-<ul>
-<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
-<li>巨型数据必须 bold + 与正文不同字重（68px vs 15px）。</li>
-</ul>
-<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
-<li>常规页留白 ≤30%；封面/深色收官页 40%。</li>
-<li>卡片填充率 ≥85%，卡片正文 ≥80 字（高 ≥320px 卡）。</li>
-<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
-</ul>
-<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><ul>
-<li>本讲以「数字 + 卡片 + 图标 + CodeBlock」为主视觉，不引入外部配图；术语墙、格局、Q/K/V 均用 Box/Text/FAIcon/CodeBlock 组合还原。</li>
-<li>图标统一使用 FAIcon（fill 必填），同一卡片组内尺寸统一。</li>
-</ul>
-<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
-<thead>
-<tr>
-<th align="left">#</th>
-<th align="left">文件</th>
-<th align="left">类型</th>
-<th align="left">角色</th>
-<th align="left">版式</th>
-<th align="left">字数</th>
-<th align="left">留白%</th>
-<th align="left">色彩分配</th>
-<th align="left">关键约束</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">01</td>
-<td align="left">01_cover.slide</td>
-<td align="left">cover</td>
-<td align="left">hero</td>
-<td align="left">全幅渐变+骑线标题</td>
-<td align="left">30</td>
-<td align="left">40%</td>
-<td align="left">主60+辅20+强15</td>
-<td align="left">深色底+大标题+青强调</td>
-</tr>
-<tr>
-<td align="left">02</td>
-<td align="left">02_llm.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左右对比+巨数</td>
-<td align="left">130</td>
-<td align="left">22%</td>
-<td align="left">主40+辅30+强10</td>
-<td align="left">1750亿/1.8万亿/284B 巨数</td>
-</tr>
-<tr>
-<td align="left">03</td>
-<td align="left">03_terms.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">10 词卡 2×5</td>
-<td align="left">140</td>
-<td align="left">18%</td>
-<td align="left">主45+辅30</td>
-<td align="left">术语卡带一句解释</td>
-</tr>
-<tr>
-<td align="left">04</td>
-<td align="left">04_transformer.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">非对称双栏</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30</td>
-<td align="left">左比喻+右 Q/K/V 选学标</td>
-</tr>
-<tr>
-<td align="left">05</td>
-<td align="left">05_token.slide</td>
-<td align="left">content</td>
-<td align="left">hero</td>
-<td align="left">深色巨数冷知识</td>
-<td align="left">100</td>
-<td align="left">35%</td>
-<td align="left">主55+强15</td>
-<td align="left">40%~100% 巨数锚点</td>
-</tr>
-<tr>
-<td align="left">06</td>
-<td align="left">06_embedding.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">上释义+下三应用卡</td>
-<td align="left">120</td>
-<td align="left">22%</td>
-<td align="left">主45+辅30</td>
-<td align="left">三应用卡+基石条</td>
-</tr>
-<tr>
-<td align="left">07</td>
-<td align="left">07_models.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">主卡+四配角卡</td>
-<td align="left">130</td>
-<td align="left">22%</td>
-<td align="left">主45+辅30+强8</td>
-<td align="left">V4-Flash 领衔开源</td>
-</tr>
-<tr>
-<td align="left">08</td>
-<td align="left">08_frameworks.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">6 框架卡</td>
-<td align="left">120</td>
-<td align="left">20%</td>
-<td align="left">主45+辅30</td>
-<td align="left">LangChain 起步</td>
-</tr>
-<tr>
-<td align="left">09</td>
-<td align="left">09_api.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左平台清单+右价格锚点</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30+强8</td>
-<td align="left">DeepSeek $0.14 锚点</td>
-</tr>
-<tr>
-<td align="left">10</td>
-<td align="left">10_action.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左行动清单+右自测</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30</td>
-<td align="left">三步清单+自测 3 题</td>
-</tr>
-<tr>
-<td align="left">11</td>
-<td align="left">11_qkv.slide</td>
-<td align="left">content</td>
-<td align="left">hero</td>
-<td align="left">深色收官+公式</td>
-<td align="left">100</td>
-<td align="left">35%</td>
-<td align="left">主55+强15</td>
-<td align="left">Q/K/V 三步+softmax 公式</td>
-</tr>
-</tbody></table>
-<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
-<li>相邻页版式不重复：P1(封面)→P2(左右对比)→P3(2×5词卡)→P4(非对称双栏)→P5(深色巨数)→P6(上释下卡)→P7(主卡+配角)→P8(6卡)→P9(左清右锚)→P10(左行动右自测)→P11(深色收官) ✅</li>
-<li>非对称版式 ≥ 40% ✅</li>
-<li>对称版式 P3/P7/P8 三页，均非相邻 ✅</li>
-<li>Hero 3 页 = 27%，互不相邻 ✅</li>
-<li>连续 valley ≤5：P6-P10 五连 → P7 格局卡视觉加重，可接受 ✅</li>
-</ul>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC01%E8%AE%B2-AI%E8%AE%A4%E7%9F%A5%E4%B8%8E%E7%94%9F%E6%80%81%E5%85%A8%E6%99%AF/DESIGN.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/ppt-projects/AI从零开始-第01讲-AI认知与生态全景/STORY" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="STORY-md-—-第-01-讲：AI-认知与生态全景（优化版）"><a href="#STORY-md-—-第-01-讲：AI-认知与生态全景（优化版）" class="headerlink" title="STORY.md — 第 01 讲：AI 认知与生态全景（优化版）"></a>STORY.md — 第 01 讲：AI 认知与生态全景（优化版）</h1><h2 id="①-用户意图对齐"><a href="#①-用户意图对齐" class="headerlink" title="① 用户意图对齐"></a>① 用户意图对齐</h2><ul>
-<li><strong>目标受众</strong>：有编程基础、AI 零基础的开发者（技术分享 / 系列课程第 1 讲）。</li>
-<li><strong>核心目标</strong>：在 40 分钟内把 AI 的「术语、模型、框架、平台」四件事一次性扫清，让观众建立认知地图，课后能跑通一次模型对话。</li>
-<li><strong>PPT 长度</strong>：11 页（封面 + 9 内容 + 选学收官），Hero 页配额 3 页（27%）。</li>
-<li><strong>视觉调性</strong>：深蓝理性、科技感、数据可信（延续系列既有视觉：深海军蓝 + 冰蓝 + 琥珀橙 + 青）。</li>
-<li><strong>内容边界</strong>：讲清「是什么 + 怎么选 + 从哪开始」，不深入任何框架源码；Q/K/V 数学原理降级为选学页。</li>
-</ul>
-<h2 id="②-构建页面布局骨架"><a href="#②-构建页面布局骨架" class="headerlink" title="② 构建页面布局骨架"></a>② 构建页面布局骨架</h2><ul>
-<li><strong>分章</strong>：全篇 3 章：<ul>
-<li>第 1 章「认知地基」（P2 LLM / P3 术语 / P4 Transformer / P5 Token / P6 Embedding）→ 扉页 P2</li>
-<li>第 2 章「生态地图」（P7 模型格局 / P8 框架 / P9 API 平台）→ 扉页 P7</li>
-<li>第 3 章「动手与选学」（P10 本周行动 / P11 选学 Q/K/V）→ 扉页 P10</li>
-</ul>
-</li>
-<li><strong>Hero 页</strong>：P1 封面、P5 Token（深色冷知识巨数页）、P11 选学收官（3 页，27%，符合 20-30%）；P1→P5 间隔 P2-P4，P5→P11 间隔 P6-P10。</li>
-<li><strong>rhythm 曲线</strong>：P1 peak → P2 valley → P3 valley → P4 valley → P5 peak → P6 valley → P7 valley → P8 valley → P9 valley → P10 valley → P11 peak。P2（左右巨数对比）、P7（格局总览）视觉重量大，P5 冷知识用深色巨数打破连续 valley。</li>
-<li><strong>非对称版式</strong>：P2（左右对比）、P4（左比喻+右 Q/K/V）、P9（平台卡+价格锚点）、P10（左行动+右自测）——非对称占比 ≥ 40%。</li>
-<li><strong>对称版式预算</strong>：P3（10 词卡 2×5）、P7（格局卡）、P8（6 框架卡）用对称，控制节奏。</li>
-</ul>
-<h2 id="③-构建页面大纲"><a href="#③-构建页面大纲" class="headerlink" title="③ 构建页面大纲"></a>③ 构建页面大纲</h2><table>
-<thead>
-<tr>
-<th align="left">#</th>
-<th align="left">文件</th>
-<th align="left">type</th>
-<th align="left">role</th>
-<th align="left">rhythm</th>
-<th align="left">layout</th>
-<th align="left">visual</th>
-<th align="left">visual_role</th>
-<th align="left">density</th>
-<th align="left">anti_pattern</th>
-<th align="left">description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">01</td>
-<td align="left">01_cover.slide</td>
-<td align="left">cover</td>
-<td align="left">hero</td>
-<td align="left">peak</td>
-<td align="left">全幅渐变+骑线标题</td>
-<td align="left">装饰圆</td>
-<td align="left">atmosphere</td>
-<td align="left">字数30/留白40%</td>
-<td align="left">禁止四卡预览</td>
-<td align="left">封面：AI 认知与生态全景｜术语·模型·框架一次扫清</td>
-</tr>
-<tr>
-<td align="left">02</td>
-<td align="left">02_llm.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">左右对比+巨数</td>
-<td align="left">1750亿/1.8万亿/284B</td>
-<td align="left">anchor</td>
-<td align="left">字数130/留白22%</td>
-<td align="left">禁止单列堆数据</td>
-<td align="left">LLM：参数量越大能力越强，但 2026 有新变量（MoE 反超）</td>
-</tr>
-<tr>
-<td align="left">03</td>
-<td align="left">03_terms.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">10 词卡 2×5</td>
-<td align="left">10 术语卡</td>
-<td align="left">evidence</td>
-<td align="left">字数140/留白18%</td>
-<td align="left">禁止术语堆成一段</td>
-<td align="left">核心术语一网打尽：10 词卡带一句解释</td>
-</tr>
-<tr>
-<td align="left">04</td>
-<td align="left">04_transformer.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">非对称双栏</td>
-<td align="left">比喻层+Q/K/V 标注</td>
-<td align="left">evidence</td>
-<td align="left">字数120/留白25%</td>
-<td align="left">禁止公式先行</td>
-<td align="left">Transformer：答题时圈重点的注意力机制（Q/K/V 选学）</td>
-</tr>
-<tr>
-<td align="left">05</td>
-<td align="left">05_token.slide</td>
-<td align="left">content</td>
-<td align="left">hero</td>
-<td align="left">peak</td>
-<td align="left">深色巨数冷知识</td>
-<td align="left">40%~100%</td>
-<td align="left">anchor</td>
-<td align="left">字数100/留白35%</td>
-<td align="left">禁止浅底数据页</td>
-<td align="left">Token：AI 世界的计费货币，中文更贵</td>
-</tr>
-<tr>
-<td align="left">06</td>
-<td align="left">06_embedding.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">上释义+下三应用卡</td>
-<td align="left">三应用卡</td>
-<td align="left">evidence</td>
-<td align="left">字数120/留白22%</td>
-<td align="left">禁止三卡无锚点</td>
-<td align="left">Embedding：文字变向量，机器才懂意思相近</td>
-</tr>
-<tr>
-<td align="left">07</td>
-<td align="left">07_models.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">主卡+四配角卡</td>
-<td align="left">模型格局卡</td>
-<td align="left">anchor</td>
-<td align="left">字数130/留白22%</td>
-<td align="left">禁止六模型等宽平铺</td>
-<td align="left">主流模型格局 2026-08：V4-Flash 领衔开源</td>
-</tr>
-<tr>
-<td align="left">08</td>
-<td align="left">08_frameworks.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">6 框架卡</td>
-<td align="left">6 框架卡</td>
-<td align="left">evidence</td>
-<td align="left">字数120/留白20%</td>
-<td align="left">禁止框架罗列无定位</td>
-<td align="left">开发框架：从 LangChain 开始，按场景选型</td>
-</tr>
-<tr>
-<td align="left">09</td>
-<td align="left">09_api.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">左平台清单+右价格锚点</td>
-<td align="left">DeepSeek $0.14</td>
-<td align="left">anchor</td>
-<td align="left">字数120/留白25%</td>
-<td align="left">禁止平台堆价格</td>
-<td align="left">API 平台：一行 Key 接入，价格锚点 DeepSeek</td>
-</tr>
-<tr>
-<td align="left">10</td>
-<td align="left">10_action.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">左行动清单+右自测</td>
-<td align="left">三步清单</td>
-<td align="left">evidence</td>
-<td align="left">字数120/留白25%</td>
-<td align="left">禁止行动与自测混排</td>
-<td align="left">本周行动：跑通一次模型对话 + 自测 3 题</td>
-</tr>
-<tr>
-<td align="left">11</td>
-<td align="left">11_qkv.slide</td>
-<td align="left">content</td>
-<td align="left">hero</td>
-<td align="left">peak</td>
-<td align="left">深色收官+公式</td>
-<td align="left">Q/K/V 三步</td>
-<td align="left">anchor</td>
-<td align="left">字数100/留白35%</td>
-<td align="left">禁止数学推导堆满</td>
-<td align="left">选学：Q/K/V 到底在算什么（可跳过）</td>
-</tr>
-</tbody></table>
-<h2 id="数据必须落点"><a href="#数据必须落点" class="headerlink" title="数据必须落点"></a>数据必须落点</h2><ul>
-<li>P2：GPT-3 1750 亿 → GPT-4 1.8 万亿 → 参数量暴涨但边际递减；DeepSeek V4-Flash 284B 总参/13B 激活 → MoE 让小参数反超大参数。</li>
-<li>P5：中文 Token 税 40%~100% → 同样语义，中文比英文消耗更多 Token，更贵。</li>
-<li>P7：DeepSeek V4-Flash（开源旗舰）/ GPT-5 / Claude Opus 5 / Qwen / GLM / 豆包 → 2026-08 主流格局。</li>
-<li>P9：DeepSeek API $0.14 / 百万 input → 接入成本极低，一行 Key 即可开始。</li>
-</ul>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC01%E8%AE%B2-AI%E8%AE%A4%E7%9F%A5%E4%B8%8E%E7%94%9F%E6%80%81%E5%85%A8%E6%99%AF/STORY.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/ppt-projects/AI从零开始-第00讲-开场与学习路线全景图/DESIGN" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="DESIGN-md-—-第-00-讲：开场与学习路线全景图（优化版）"><a href="#DESIGN-md-—-第-00-讲：开场与学习路线全景图（优化版）" class="headerlink" title="DESIGN.md — 第 00 讲：开场与学习路线全景图（优化版）"></a>DESIGN.md — 第 00 讲：开场与学习路线全景图（优化版）</h1><h2 id="1-画布与全局母版"><a href="#1-画布与全局母版" class="headerlink" title="1. 画布与全局母版"></a>1. 画布与全局母版</h2><ul>
-<li>画布：1280 × 720（16:9），padding 上下 20px、左右 60px。</li>
-<li>三区母版（内容页固定）：<ul>
-<li>A · 标题块：0–120px，页面主标题 34px bold，左上 kicker 标签 14px 琥珀橙</li>
-<li>B · 内容区：120–660px（可用 540px）</li>
-<li>C · 页脚条：660–720px，左侧「AI 从零开始 · 第 0 讲」+ 右侧页码 <code>NN / 11</code>，14px 灰 #5B6B7A</li>
-</ul>
-</li>
-<li>封面 / 章节过渡 / 收官页用深色渐变 <code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code>，省略 C 区或改用浅色页脚字。</li>
-</ul>
-<h2 id="2-颜色系统"><a href="#2-颜色系统" class="headerlink" title="2. 颜色系统"></a>2. 颜色系统</h2><table>
-<thead>
-<tr>
-<th align="left">角色</th>
-<th align="left">hex</th>
-<th align="left">面积</th>
-<th align="left">用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">主色</td>
-<td align="left"><code>#16263F</code> 深海军蓝</td>
-<td align="left">≤60%</td>
-<td align="left">封面/深色块/标题</td>
-</tr>
-<tr>
-<td align="left">辅色</td>
-<td align="left"><code>#DCE7F5</code> 冰蓝</td>
-<td align="left">≤30%</td>
-<td align="left">卡片底/浅色块</td>
-</tr>
-<tr>
-<td align="left">强调色</td>
-<td align="left"><code>#FF9F1C</code> 琥珀橙</td>
-<td align="left">≤10%</td>
-<td align="left">巨型数字/CTA/焦点</td>
-</tr>
-<tr>
-<td align="left">亮点青</td>
-<td align="left"><code>#22D3EE</code></td>
-<td align="left">≤8%</td>
-<td align="left">AI 亮点/装饰</td>
-</tr>
-<tr>
-<td align="left">中性</td>
-<td align="left"><code>#1B2733</code> / <code>#5B6B7A</code> / <code>#F5F7FA</code></td>
-<td align="left">剩余</td>
-<td align="left">正文/次要/页面底</td>
-</tr>
-</tbody></table>
-<ul>
-<li>渐变：<code>linear-gradient(135deg, #16263F 0%, #1E3A5F 100%)</code> 用于封面、章节过渡与收官。</li>
-<li>半透明：深色块内嵌 <code>rgba(255,255,255,0.06)</code> 卡、<code>rgba(220,231,245,0.15)</code> 边框；装饰圆 <code>opacity 0.12</code>。</li>
-<li>Hero 页（P1/P3/P11）强调色占比 15-20%；Supporting 页强调色 ≤5%。</li>
-</ul>
-<h2 id="3-字体系统"><a href="#3-字体系统" class="headerlink" title="3. 字体系统"></a>3. 字体系统</h2><table>
-<thead>
-<tr>
-<th align="left">层级</th>
-<th align="left">字号</th>
-<th align="left">字重</th>
-<th align="left">行高</th>
-<th align="left">用途</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">封面主标题</td>
-<td align="left">52px</td>
-<td align="left">bold</td>
-<td align="left">1.2</td>
-<td align="left">仅封面</td>
-</tr>
-<tr>
-<td align="left">章节大字</td>
-<td align="left">44px</td>
-<td align="left">bold</td>
-<td align="left">1.2</td>
-<td align="left">章节过渡</td>
-</tr>
-<tr>
-<td align="left">巨型数据</td>
-<td align="left">68px</td>
-<td align="left">bold</td>
-<td align="left">1.0</td>
-<td align="left">锚点数字（P2）</td>
-</tr>
-<tr>
-<td align="left">页面主标题</td>
-<td align="left">34px</td>
-<td align="left">bold</td>
-<td align="left">1.3</td>
-<td align="left">A 区固定</td>
-</tr>
-<tr>
-<td align="left">卡片小标题</td>
-<td align="left">20px</td>
-<td align="left">bold</td>
-<td align="left">1.4</td>
-<td align="left">卡片头</td>
-</tr>
-<tr>
-<td align="left">正文</td>
-<td align="left">15-16px</td>
-<td align="left">regular</td>
-<td align="left">1.7</td>
-<td align="left">段落</td>
-</tr>
-<tr>
-<td align="left">脚注/页码</td>
-<td align="left">14px</td>
-<td align="left">regular</td>
-<td align="left">1.4</td>
-<td align="left">C 区</td>
-</tr>
-</tbody></table>
-<ul>
-<li>字体：中文「思源黑体」、西文「Inter」，代码「JetBrains Mono」（≤2 中文字体家族）。</li>
-<li>巨型数据必须 bold + 与正文不同字重（68px vs 15px）。</li>
-</ul>
-<h2 id="4-信息密度"><a href="#4-信息密度" class="headerlink" title="4. 信息密度"></a>4. 信息密度</h2><ul>
-<li>常规页留白 ≤30%；封面/收官页 40%。</li>
-<li>卡片填充率 ≥85%，卡片正文 ≥80 字（高 ≥320px 卡）。</li>
-<li>卡片尾部元素用 <code>marginTop:&#39;auto&#39;</code> 锚定底部。</li>
-<li>每页 ≥1 视觉锚点（≥44px 元素或 ≥40% B 区图）。</li>
-</ul>
-<h2 id="5-配图系统"><a href="#5-配图系统" class="headerlink" title="5. 配图系统"></a>5. 配图系统</h2><ul>
-<li>本讲以「数字 + 卡片 + 图标」为主视觉，不引入外部配图；术语墙、路线、里程碑均用 Box/Text/FAIcon 组合还原。</li>
-<li>图标统一使用 FAIcon（fill 必填），同一卡片组内尺寸统一。</li>
-</ul>
-<h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
-<thead>
-<tr>
-<th align="left">#</th>
-<th align="left">文件</th>
-<th align="left">类型</th>
-<th align="left">角色</th>
-<th align="left">版式</th>
-<th align="left">字数</th>
-<th align="left">留白%</th>
-<th align="left">色彩分配</th>
-<th align="left">关键约束</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">01</td>
-<td align="left">01_cover.slide</td>
-<td align="left">cover</td>
-<td align="left">hero</td>
-<td align="left">全幅渐变+骑线标题</td>
-<td align="left">30</td>
-<td align="left">40%</td>
-<td align="left">主60+辅20+强15</td>
-<td align="left">深色底+大标题+青强调</td>
-</tr>
-<tr>
-<td align="left">02</td>
-<td align="left">02_must_learn.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">顶部标题+三巨数+底部类比条</td>
-<td align="left">120</td>
-<td align="left">22%</td>
-<td align="left">主40+辅30+强10</td>
-<td align="left">92%/200万+/1亿+ 巨数锚点</td>
-</tr>
-<tr>
-<td align="left">03</td>
-<td align="left">03_roadmap.slide</td>
-<td align="left">section</td>
-<td align="left">hero</td>
-<td align="left">深色过渡+N卡横排+箭头</td>
-<td align="left">100</td>
-<td align="left">30%</td>
-<td align="left">主55+辅20+强10</td>
-<td align="left">四阶段卡+箭头爬坡</td>
-</tr>
-<tr>
-<td align="left">04</td>
-<td align="left">04_prerequisite.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">非对称双栏 45:55</td>
-<td align="left">140</td>
-<td align="left">20%</td>
-<td align="left">主45+辅30</td>
-<td align="left">左角色对比+右术语墙</td>
-</tr>
-<tr>
-<td align="left">05</td>
-<td align="left">05_entry.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">上三模型卡+下方能力条</td>
-<td align="left">130</td>
-<td align="left">22%</td>
-<td align="left">主45+辅30</td>
-<td align="left">三模型徽标+Token/框架</td>
-</tr>
-<tr>
-<td align="left">06</td>
-<td align="left">06_advanced.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">左标题+右三块</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30</td>
-<td align="left">开源/部署/安全三块</td>
-</tr>
-<tr>
-<td align="left">07</td>
-<td align="left">07_expert.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">2×3 卡片</td>
-<td align="left">130</td>
-<td align="left">20%</td>
-<td align="left">主45+辅30</td>
-<td align="left">六能力卡，Embedding 起头</td>
-</tr>
-<tr>
-<td align="left">08</td>
-<td align="left">08_career.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">三条路线递进+箭头</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30+强8</td>
-<td align="left">三角色递进箭头</td>
-</tr>
-<tr>
-<td align="left">09</td>
-<td align="left">09_method.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">三列方法论</td>
-<td align="left">120</td>
-<td align="left">25%</td>
-<td align="left">主45+辅30</td>
-<td align="left">比喻/实验/冷知识三步</td>
-</tr>
-<tr>
-<td align="left">10</td>
-<td align="left">10_nine_tricks.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">3×3 九招</td>
-<td align="left">90</td>
-<td align="left">18%</td>
-<td align="left">主45+辅30</td>
-<td align="left">九格短句心法</td>
-</tr>
-<tr>
-<td align="left">11</td>
-<td align="left">11_series.slide</td>
-<td align="left">ending</td>
-<td align="left">hero</td>
-<td align="left">深色收官居中</td>
-<td align="left">90</td>
-<td align="left">38%</td>
-<td align="left">主60+强15</td>
-<td align="left">M1/M2/M3 里程碑</td>
-</tr>
-</tbody></table>
-<h2 id="7-版式约束确认"><a href="#7-版式约束确认" class="headerlink" title="7. 版式约束确认"></a>7. 版式约束确认</h2><ul>
-<li>相邻页版式不重复：P1(封面)→P2(标题+巨数)→P3(深色过渡)→P4(非对称双栏)→P5(上卡下条)→P6(左文右块)→P7(2×3)→P8(路线递进)→P9(三列)→P10(3×3)→P11(收官) ✅</li>
-<li>非对称版式 ≥ 40% ✅</li>
-<li>对称版式 P3/P7/P10 三页，均非相邻 ✅</li>
-<li>Hero 3 页 = 27%，互不相邻 ✅</li>
-<li>连续 valley ≤4：P4-P10 七连 → 其中 P7(2×3)、P10(3×3) 视觉加重，可接受 ✅</li>
-</ul>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC00%E8%AE%B2-%E5%BC%80%E5%9C%BA%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E5%85%A8%E6%99%AF%E5%9B%BE/DESIGN.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/ppt-projects/AI从零开始-第00讲-开场与学习路线全景图/STORY" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-  <div class="article-entry" itemprop="articleBody">
-    
-    <h1 id="STORY-md-—-第-00-讲：开场与学习路线全景图（优化版）"><a href="#STORY-md-—-第-00-讲：开场与学习路线全景图（优化版）" class="headerlink" title="STORY.md — 第 00 讲：开场与学习路线全景图（优化版）"></a>STORY.md — 第 00 讲：开场与学习路线全景图（优化版）</h1><h2 id="①-用户意图对齐"><a href="#①-用户意图对齐" class="headerlink" title="① 用户意图对齐"></a>① 用户意图对齐</h2><ul>
-<li><strong>目标受众</strong>：有编程基础、AI 零基础的开发者（技术分享 / 系列课程第 0 讲「开场白」）。</li>
-<li><strong>核心目标</strong>：让观众在 20 分钟内建立三件事——「AI 不是新语言而是新行业」的认知、「四阶段爬坡」的学习地图、「先用好 AI 再谈精通」的实用心法，从而愿意跟完整个系列。</li>
-<li><strong>PPT 长度</strong>：11 页（封面 + 9 内容 + 收官），Hero 页配额 3 页（27%）。</li>
-<li><strong>视觉调性</strong>：深蓝理性、科技感、数据可信（延续系列既有视觉：深海军蓝 + 冰蓝 + 琥珀橙 + 青）。</li>
-<li><strong>内容边界</strong>：只讲「为什么学」「学什么路线」「怎么学」，不展开任何具体技术细节；术语只做「扫盲清单」，不深究原理。</li>
-</ul>
-<h2 id="②-构建页面布局骨架"><a href="#②-构建页面布局骨架" class="headerlink" title="② 构建页面布局骨架"></a>② 构建页面布局骨架</h2><ul>
-<li><strong>分章</strong>：全篇 3 章：<ul>
-<li>第 1 章「为什么现在学」（P2 学 AI 是必修课）→ 扉页 P2</li>
-<li>第 2 章「学什么：四阶段路线」（P3 学习路线 / P4 前置 / P5 入门 / P6 进阶 / P7 高级）→ 扉页 P3</li>
-<li>第 3 章「怎么学 + 学完去哪」（P8 三条路线 / P9 学习方法 / P10 九招心法）→ 扉页 P8</li>
-</ul>
-</li>
-<li><strong>Hero 页</strong>：P1 封面、P3 学习路线（深色章节过渡）、P11 收官（3 页，27%，符合 20-30%）；P1→P3 间隔 P2（1 个 supporting），P3→P11 间隔 P4-P10。</li>
-<li><strong>rhythm 曲线</strong>：P1 peak → P2 valley → P3 peak → P4 valley → P5 valley → P6 valley → P7 valley → P8 valley → P9 valley → P10 valley → P11 peak。P2 用「三巨数锚点」做视觉加重的 supporting，P7（2×3 卡片）与 P10（3×3 九招）视觉密度高，避免连续 valley 单调。</li>
-<li><strong>非对称版式</strong>：P2（顶部标题+三巨数+底部类比条）、P4（左角色对比+右术语墙）、P6（左文字+右三块）、P9（三列方法论）——非对称占比 ≥ 40%。</li>
-<li><strong>对称版式预算</strong>：P3（N卡片横排）、P7（2×3 卡）、P10（3×3 九招）用对称，控制在可接受范围。</li>
-</ul>
-<h2 id="③-构建页面大纲"><a href="#③-构建页面大纲" class="headerlink" title="③ 构建页面大纲"></a>③ 构建页面大纲</h2><table>
-<thead>
-<tr>
-<th align="left">#</th>
-<th align="left">文件</th>
-<th align="left">type</th>
-<th align="left">role</th>
-<th align="left">rhythm</th>
-<th align="left">layout</th>
-<th align="left">visual</th>
-<th align="left">visual_role</th>
-<th align="left">density</th>
-<th align="left">anti_pattern</th>
-<th align="left">description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left">01</td>
-<td align="left">01_cover.slide</td>
-<td align="left">cover</td>
-<td align="left">hero</td>
-<td align="left">peak</td>
-<td align="left">全幅渐变+骑线标题</td>
-<td align="left">装饰圆</td>
-<td align="left">atmosphere</td>
-<td align="left">字数30/留白40%</td>
-<td align="left">禁止四卡预览</td>
-<td align="left">封面：AI 从零开始｜不是新语言，而是新行业</td>
-</tr>
-<tr>
-<td align="left">02</td>
-<td align="left">02_must_learn.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">顶部标题+三巨数+底部类比条</td>
-<td align="left">巨数 92%/200万+/1亿+</td>
-<td align="left">anchor</td>
-<td align="left">字数120/留白22%</td>
-<td align="left">禁止等宽三卡无主次</td>
-<td align="left">必修课：马车→汽车、马夫→程序员，三大数据锚点</td>
-</tr>
-<tr>
-<td align="left">03</td>
-<td align="left">03_roadmap.slide</td>
-<td align="left">section</td>
-<td align="left">hero</td>
-<td align="left">peak</td>
-<td align="left">深色章节过渡+N卡横排+箭头</td>
-<td align="left">四阶段卡+箭头</td>
-<td align="left">anchor</td>
-<td align="left">字数100/留白30%</td>
-<td align="left">禁止四卡装饰化</td>
-<td align="left">学习路线：前置→入门→进阶→高级四阶段爬坡</td>
-</tr>
-<tr>
-<td align="left">04</td>
-<td align="left">04_prerequisite.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">非对称双栏 45:55</td>
-<td align="left">术语墙 10 词</td>
-<td align="left">evidence</td>
-<td align="left">字数140/留白20%</td>
-<td align="left">禁止术语堆成一段</td>
-<td align="left">前置：先定位角色（AI vs ML 工程师）再扫清 10 术语</td>
-</tr>
-<tr>
-<td align="left">05</td>
-<td align="left">05_entry.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">上三模型卡+下方能力条</td>
-<td align="left">三模型徽标</td>
-<td align="left">evidence</td>
-<td align="left">字数130/留白22%</td>
-<td align="left">禁止模型参数堆砌</td>
-<td align="left">入门：会调用、会提问、会用框架</td>
-</tr>
-<tr>
-<td align="left">06</td>
-<td align="left">06_advanced.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">左标题+右三块</td>
-<td align="left">图标锚点</td>
-<td align="left">evidence</td>
-<td align="left">字数120/留白25%</td>
-<td align="left">禁止三块等宽无层次</td>
-<td align="left">进阶：开源模型 + 本地部署 + AI 安全</td>
-</tr>
-<tr>
-<td align="left">07</td>
-<td align="left">07_expert.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">2×3 卡片</td>
-<td align="left">6 能力卡</td>
-<td align="left">evidence</td>
-<td align="left">字数130/留白20%</td>
-<td align="left">禁止六卡同色无重点</td>
-<td align="left">高级：Embedding/向量库/RAG/Agent/多模态/微调</td>
-</tr>
-<tr>
-<td align="left">08</td>
-<td align="left">08_career.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">三条路线递进+箭头</td>
-<td align="left">三角色卡+箭头</td>
-<td align="left">anchor</td>
-<td align="left">字数120/留白25%</td>
-<td align="left">禁止三卡平铺</td>
-<td align="left">学完去哪：Prompt 工程师→Agent 工程师→AI 专家</td>
-</tr>
-<tr>
-<td align="left">09</td>
-<td align="left">09_method.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">三列方法论</td>
-<td align="left">三步卡</td>
-<td align="left">evidence</td>
-<td align="left">字数120/留白25%</td>
-<td align="left">禁止长篇说教</td>
-<td align="left">学习方法：比喻先行 + 动手实验 + 冷知识收尾</td>
-</tr>
-<tr>
-<td align="left">10</td>
-<td align="left">10_nine_tricks.slide</td>
-<td align="left">content</td>
-<td align="left">supporting</td>
-<td align="left">valley</td>
-<td align="left">3×3 九招</td>
-<td align="left">九格卡</td>
-<td align="left">evidence</td>
-<td align="left">字数90/留白18%</td>
-<td align="left">禁止九格塞长句</td>
-<td align="left">先用好 AI：九招心法 3×3</td>
-</tr>
-<tr>
-<td align="left">11</td>
-<td align="left">11_series.slide</td>
-<td align="left">ending</td>
-<td align="left">hero</td>
-<td align="left">peak</td>
-<td align="left">深色收官居中</td>
-<td align="left">里程碑 M1/M2/M3</td>
-<td align="left">anchor</td>
-<td align="left">字数90/留白38%</td>
-<td align="left">禁止小字列表</td>
-<td align="left">系列预告：10 场正片 + 3 里程碑</td>
-</tr>
-</tbody></table>
-<h2 id="数据必须落点"><a href="#数据必须落点" class="headerlink" title="数据必须落点"></a>数据必须落点</h2><ul>
-<li>P2：92% 500强 / 200万+ 开发者 / 1亿+ 周活 → 三个大数字锚点，说明 AI 已是主流基建而非尝鲜玩具。</li>
-<li>P2：马车→汽车、马夫→程序员 → 行业类比，说明「被淘汰的不是马夫，而是不会开车的人」。</li>
-<li>P5：GPT-5 / Claude Opus 5 / DeepSeek V4-Flash → 入门只需会调三个预训练模型。</li>
-<li>P11：M1（会用）→ M2（会调）→ M3（会造）→ 三个里程碑串联 10 场正片。</li>
-</ul>
-<script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC00%E8%AE%B2-%E5%BC%80%E5%9C%BA%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E5%85%A8%E6%99%AF%E5%9B%BE/STORY.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/graph/7" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/jev/from/06" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -1876,8 +369,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/graph/7.html" target="_blank">
-      AI Graph工程（07）—— 业务流程实战：客服、审批、内容生产，三个场景的 Graph 工程改造
+	  <a class="article-title" href="/ailearn/jev/from/06.html" target="_blank">
+      【译】Jev 成为 Vercel AI Gateway 上采用最快的模型
       
     </a>
   
@@ -1887,8 +380,8 @@
 
   
   
-<a href="/ailearn/graph/7.html" class="archive-article-date">
-        <time datetime="2026-08-25T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-25</time>
+<a href="/ailearn/jev/from/06.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:06:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
 </a>
 
   
@@ -1901,14 +394,821 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：三个业务场景的完整 Graph 工程改造方案——客服分流、多级审批、内容生产，每个场景都有图设计、核心代码和落地数据。</p>
+<p><strong>📖 原文来源</strong>：<a target="_blank" rel="noopener" href="https://vercel.com/blog/ai-gateway-jev-model-launch">Jev is the fastest-adopted model in AI Gateway history — Vercel</a><br><strong>✍️ 原文作者</strong>：Amelia Charles、Harpreet Arora、Eric Dodds<br><strong>📅 发布时间</strong>：2026 年 9 月 18 日</p>
 </blockquote>
-<p>上一篇讲了研发流程的 Graph 工程化。</p>
-<p>这篇换到业务侧。</p>
-<p>研发流程的改造，受益的是工程师团队。业务流程的改造，影响的是整个公司——客服、运营、审批、内容，这些流程每天都在跑，每天都在消耗人力。</p>
-<p>不过在讲具体场景之前，有一个坑必须先说清楚。</p>
+<p>Vercel 这篇短文记录的是 Jev 在 AI Gateway 上线后的第一天数据。它说明市场确实愿意试用“专做决策”的模型，但也提醒读者：首日采用很亮眼，能否留住生产流量还要继续看。</p>
     
-    <a class="article-more-a" href="/ailearn/graph/7.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/jev/from/06.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">JEV</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color2">Vercel</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/jev/from/06.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/jev/from/05" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/jev/from/05.html" target="_blank">
+      【译】Jev 概念索引：把宣传、证据与未知分开看
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/jev/from/05.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:05:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>📖 原文来源</strong>：<a target="_blank" rel="noopener" href="https://learnjev.com/concepts">Jev concepts: System One, calibration and the claims — Learn Jev</a><br><strong>✍️ 原文作者</strong>：Learn Jev 社区作者<br><strong>📅 访问日期</strong>：2026 年 9 月 20 日</p>
+</blockquote>
+<p>Learn Jev 的概念页没有急着替产品背书。它先提出一个更好的阅读方式：把结构上能保证的事、已经测量过的事，以及仍停留在厂商表述层面的事，分别放在不同抽屉里。</p>
+    
+    <a class="article-more-a" href="/ailearn/jev/from/05.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">JEV</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/jev/from/05.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/jev/from/04" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/jev/from/04.html" target="_blank">
+      【译】人工智能与杰文斯悖论：效率提高，GPU 需求会下降吗？
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/jev/from/04.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:04:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>📖 原文来源</strong>：<a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/abstract/document/10989062">Artificial Intelligence and the Jevons Paradox — IEEE Micro</a><br><strong>✍️ 原文作者</strong>：Shane Greenstein<br><strong>📅 发布时间</strong>：2025 年 5 月 6 日</p>
+</blockquote>
+<p>“模型和 GPU 都变高效了，算力需求是不是就该降下来？”这篇文章给出的答案是：别这么快下结论。它借 19 世纪的煤炭故事解释，效率与总需求并不是简单的反比关系。</p>
+    
+    <a class="article-more-a" href="/ailearn/jev/from/04.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">JEV</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">AI 基础设施</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/jev/from/04.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/jev/from/03" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/jev/from/03.html" target="_blank">
+      【译】AI Jev Playground：把上下文变成可比较的决策
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/jev/from/03.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:03:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>📖 原文来源</strong>：<a target="_blank" rel="noopener" href="https://iajev.com/">AI Jev — Structured Decisions, Playground &amp; API</a><br><strong>✍️ 原文作者</strong>：iajev 团队<br><strong>📅 访问日期</strong>：2026 年 9 月 20 日</p>
+</blockquote>
+<p>iajev 把 Jev 做成了一个可以直接上手的 Playground。它展示的不是聊天窗口，而是一张决策表：给出上下文、写下问题、列出候选答案，然后看模型如何分配概率。</p>
+    
+    <a class="article-more-a" href="/ailearn/jev/from/03.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">JEV</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/jev/from/03.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/jev/from/02" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/jev/from/02.html" target="_blank">
+      【译】TypeSafe AI：决策，而不是字符串
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/jev/from/02.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:02:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>📖 原文来源</strong>：<a target="_blank" rel="noopener" href="https://typesafe.ai/">TypeSafe AI 官方主页</a><br><strong>✍️ 原文作者</strong>：TypeSafe AI 团队<br><strong>📅 访问日期</strong>：2026 年 9 月 20 日</p>
+</blockquote>
+<p>TypeSafe 的主页把它的产品主张压缩得很短：不要让 AI 先写一段人读的文字，再把文字塞回程序；让 AI 直接给软件一个可用的决策。</p>
+    
+    <a class="article-more-a" href="/ailearn/jev/from/02.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">JEV</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/jev/from/02.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/jev/from/01" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/jev/from/01.html" target="_blank">
+      【译】System One Models 与 Jev：让软件直接使用 AI 决策
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/jev/from/01.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:01:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>📖 原文来源</strong>：<a target="_blank" rel="noopener" href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">Introducing System One Models &amp; Jev — TypeSafe AI</a><br><strong>✍️ 原文作者</strong>：Diogo Almeida（TypeSafe 创始人）<br><strong>📅 发布时间</strong>：2026 年 9 月 15 日</p>
+</blockquote>
+<p>这篇发布文的核心不是宣布一个更会聊天的模型，而是提出另一种分工：把那些软件需要快速完成、结果又必须受约束的判断，从生成式 LLM 中拆出来，交给 Jev 这样的决策模型。</p>
+    
+    <a class="article-more-a" href="/ailearn/jev/from/01.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">翻译</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">JEV</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/ailearn/jev/from/01.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-finlearn/study/00" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/finlearn/study/00.html" target="_blank">
+      A股投资进阶课（00）——从看股票到看懂市场：课程介绍与学习地图
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/finlearn/study/00.html" class="archive-article-date">
+        <time datetime="2026-09-20T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-20</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>📖 系列说明</strong>：这是一套面向真实市场的研究课。默认你已经见过 K 线、PE、成交量这些词，但还没有把它们连成一套能反复使用的判断框架。</p>
+<p><strong>🎁 学完后的目标</strong>：面对一家 A 股公司，你能在 1～3 小时内完成第一轮研究：知道该看什么、哪些结论还缺证据、什么信息会推翻原来的判断。</p>
+<p><strong>⚠️ 重要提示</strong>：课程只讨论研究方法与风险管理，不构成任何证券投资建议。市场有风险，决策和损益都应由投资者自行承担。</p>
+</blockquote>
+<p>你可能见过这种场面：一家公司利润增长，股价却跌了；一只低 PE 股票看着便宜，一年过去还在原地；某个行业突然走强，新闻里全是利好，追进去却赶上高开低走。</p>
+<p>问题往往不在于少学了一个指标，而在于只看到了股票，没有看到它身后的市场、行业和预期。</p>
+<p>这套课不打算教你用某个信号预测明天涨还是跌。它更关心另一件事：<strong>市场为什么愿意用现在的价格，给一家公司的未来定价？</strong></p>
+    
+    <a class="article-more-a" href="/finlearn/study/00.html#more">more >></a>
+    
+    
+    
+
+    
+
+  </div>
+  <div class="article-info article-info-index">
+    
+    
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">金融学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">A股投资</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">股票研究</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+    
+
+    
+    <p class="article-more-link">
+      <a class="article-more-a" href="/finlearn/study/00.html">展开全文 >></a>
+    </p>
+    
+
+    
+    <div class="clearfix"></div>
+  </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
+    <style>
+  .article-entry blockquote.mindmap-md{
+    height:800px
+  }
+  </style>
+<article id="post-ailearn/aisdlc/07" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+  
+  
+    <h1 itemprop="name">
+	
+	  <a class="article-title" href="/ailearn/aisdlc/07.html" target="_blank">
+      重构AI研发流程(7) —— 生产闭环：线上数据怎么反馈回研发流程
+      
+    </a>
+  
+    </h1>
+  
+
+
+  
+  
+<a href="/ailearn/aisdlc/07.html" class="archive-article-date">
+        <time datetime="2026-09-18T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-18</time>
+</a>
+
+  
+  
+    
+
+  
+  </header>
+  
+  <div class="article-entry" itemprop="articleBody">
+    
+    <blockquote>
+<p><strong>系列难度说明</strong>：本篇为企业实践篇，适合已接触 CI/CD 和监控、想把 Agent 接入生产反馈流程的读者。不要求有 SRE 背景。<br><strong>核心收获</strong>：理解 Dashboard 为什么不等于反馈闭环；掌握确定性检测、只读 Agent 诊断和预批准处置的分工；能设计一条从线上异常回到新 Intent 和永久 Eval 的安全路径。</p>
+</blockquote>
+<blockquote>
+<p><strong>假设案例声明</strong>：本篇延续系列统一的假设认证服务，延续第 02 篇的产物标识（<code>SPEC-001@v1</code>、<code>TASK-002@v1</code> 等）。文中所有指标数值、告警阈值、时间线和 YAML 配置均为教学示例，不是真实生产日志。文中提到的工具名称（如 <code>metrics.query</code>、<code>logs.search_redacted</code>）和协议（如 OpenTelemetry 语义约定）是推荐方向，不是本仓库已有的脚本或集成。</p>
+</blockquote>
+<p>假设密码登录失败限制功能（<code>TASK-002@v1</code>）已通过第 05 篇的 Eval 和第 06 篇的审批，发布到生产。Canary 跑了半小时，错误率正常，登录 P95 也没变。Release Manager 批准全量发布。</p>
+<p>一个小时后，OAuth 成功率从假设基线缓慢下滑。Dashboard 上确实有这条线，但没人一直盯着。</p>
+<p>第 05 篇的测试和 Eval 都通过了，第 06 篇的审批也没少。问题还是进了生产。这并不说明前面的验证无效——测试环境只能证明预先想到的事，生产环境还会回答另一类问题：</p>
+<blockquote>
+<p><strong>真实用户、真实流量和真实依赖一起出现时，它到底工作得怎么样？</strong></p>
+</blockquote>
+    
+    <a class="article-more-a" href="/ailearn/aisdlc/07.html#more">more >></a>
     
     
     
@@ -1940,11 +1240,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">业务流程</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -1954,7 +1250,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/7.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/07.html">展开全文 >></a>
     </p>
     
 
@@ -1989,7 +1285,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/graph/10" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/aisdlc/08" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -1997,8 +1293,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/graph/10.html" target="_blank">
-      AI Graph工程（10）—— 内容团队实战：用 Graph 工程把内容生产效率提升 3 倍
+	  <a class="article-title" href="/ailearn/aisdlc/08.html" target="_blank">
+      重构AI研发流程(8) —— 落地方案：从 0 到 1 搭建 AI Native 研发平台
       
     </a>
   
@@ -2008,8 +1304,8 @@
 
   
   
-<a href="/ailearn/graph/10.html" class="archive-article-date">
-        <time datetime="2026-08-24T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-24</time>
+<a href="/ailearn/aisdlc/08.html" class="archive-article-date">
+        <time datetime="2026-09-17T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-17</time>
 </a>
 
   
@@ -2022,13 +1318,15 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：一个内容团队用 Graph 工程改造内容生产流程的完整案例，包含选题、写作、审核、多平台分发四个子系统的图设计和核心代码，以及效率提升 3 倍的具体路径。</p>
+<p><strong>系列难度说明</strong>：本篇为集成实施篇。适合已了解产物、上下文、运行时、验证和治理，但还没有把它们接进真实项目的读者。<br><strong>核心收获</strong>：确定第一轮试点做什么、由谁负责、每一步交付什么、出现问题在哪里停，以及满足什么条件之后才能扩大自主性。</p>
 </blockquote>
-<p>上一篇讲了电商场景，这篇换一个方向——内容团队。</p>
-<p>内容团队的痛点和电商不一样。电商的问题是重复性工作太多，用 Graph 工程替代就行。内容团队的问题更复杂：<strong>创意工作本身不能完全自动化，但流程中有大量可以提速的环节</strong>。</p>
-<p>怎么在不损失创意质量的前提下，把效率提上去？这是这篇要回答的问题。</p>
+<p>前七篇分别解释了 AI Native SDLC 的能力。真正开始实施时，困难往往不是概念不够，而是不知道先连接哪几块。</p>
+<p>有人先搭向量库，有人先做多 Agent 调度，有人写了一份很长的 Prompt。最后仍然是工程师解释需求、找文件、检查结果、催评审。工具多了，交接方式没变。</p>
+<p>本篇换一个起点：<strong>选一类真实任务，沿着它从需求到发布走一遍，只建设这条链路缺少的能力。</strong></p>
+<p>全文按照“明确试点 → 准备最小系统 → 配置约束 → 跑通任务 → 处理失败 → 度量和扩展”的顺序组织。前序文章负责各模块的内部设计，本篇负责模块之间的连接。</p>
+<p>文中的服务、路径、配置和数值均为教学示例，不是本博客仓库已实现的系统，也不是厂商统一接口。实施时使用项目真实脚本、身份和审批系统，不把示例字段当成已经生效的安全控制。</p>
     
-    <a class="article-more-a" href="/ailearn/graph/10.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/aisdlc/08.html#more">more >></a>
     
     
     
@@ -2060,15 +1358,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">企业落地</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">内容团队</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -2078,7 +1368,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/10.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/08.html">展开全文 >></a>
     </p>
     
 
@@ -2113,7 +1403,7 @@
     height:800px
   }
   </style>
-<article id="post-ailearn/graph/6" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+<article id="post-ailearn/aisdlc/06" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
       <header class="article-header">
@@ -2121,8 +1411,8 @@
   
     <h1 itemprop="name">
 	
-	  <a class="article-title" href="/ailearn/graph/6.html" target="_blank">
-      AI Graph工程（06）—— 研发流程实战：从需求到上线，Graph 工程怎么用
+	  <a class="article-title" href="/ailearn/aisdlc/06.html" target="_blank">
+      重构AI研发流程(6) —— 治理与边界：Agent 能做什么，不能做什么
       
     </a>
   
@@ -2132,8 +1422,8 @@
 
   
   
-<a href="/ailearn/graph/6.html" class="archive-article-date">
-        <time datetime="2026-08-24T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-24</time>
+<a href="/ailearn/aisdlc/06.html" class="archive-article-date">
+        <time datetime="2026-09-15T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-09-15</time>
 </a>
 
   
@@ -2146,13 +1436,14 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：一套把 Graph 工程落地到研发流程的完整方案——从需求分析到代码上线，哪些环节该用图、怎么设计节点、核心代码长什么样。</p>
+<p><strong>系列难度说明</strong>：本篇为企业实践篇，适合准备给 Agent 开放工具和仓库权限的开发者、技术负责人及平台团队。不需要预先掌握 IAM。<br><strong>核心收获</strong>：把“模型应该遵守什么”与“执行器实际允许什么”分开，建立第一版身份、权限和审批矩阵，并能处理超时、撤销、停止与回滚。</p>
 </blockquote>
-<p>前五篇讲的都是”怎么搭 Graph 工程系统”。</p>
-<p>这篇换个角度——<strong>Graph 工程能帮研发团队解决什么实际问题</strong>。</p>
-<p>说实话，很多团队引入 AI 工具的方式是”哪里有 AI 就用哪里”，结果用了一堆互不相干的工具，效率没提多少，反而多了一堆要维护的东西。Graph 工程的价值，恰恰是把这些分散的 AI 能力串成一条流水线，让整个研发链路协同起来。</p>
+<p>第 05 篇说明了怎样证明任务做对且没有越界。但即使 Evidence 完整，仍有一个不同的问题：<strong>谁有权让下一步发生？</strong></p>
+<p>如果写代码的 Agent 同时持有仓库管理员凭证和生产密钥，“测试通过”就可能被它解释成“现在可以发布”。这不是多写一句 Prompt 能解决的问题，而是职责与权限没有分开。</p>
+<p>本文继续使用假设认证服务：达到批准的失败阈值后，仅限制密码渠道；OAuth 保持不变，共享 <code>TokenService</code> 不修改，复用 <code>RedisClient</code>；锁定、解锁与 Redis 故障降级规则由批准 Spec 决定。</p>
+<p>文章里的身份、目录、动作名、schema 和审批记录均为<strong>假设设计</strong>，不是本仓库已有配置，也不是供应商可直接调用的 API 或现成脚本。它们表达控制要求，真正上线前需要落实到身份服务、运行环境、工具网关和受信执行器，并做失败演练。</p>
     
-    <a class="article-more-a" href="/ailearn/graph/6.html#more">more >></a>
+    <a class="article-more-a" href="/ailearn/aisdlc/06.html#more">more >></a>
     
     
     
@@ -2184,11 +1475,7 @@
         		</li>
       		 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">研发流程</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI Native SDLC</a>
         		</li>
       		
 		</ul>
@@ -2198,257 +1485,7 @@
 
     
     <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/6.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/graph/5" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/graph/5.html" target="_blank">
-      AI Graph工程（05）—— 实战：从零搭一个企业级研报自动生成系统
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/graph/5.html" class="archive-article-date">
-        <time datetime="2026-08-23T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-23</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：一个完整的企业级研报生成系统，把前四篇讲的 Fan-out/Fan-in、自我反思循环、HITL、Checkpointing、Langfuse 全部串起来，代码可以直接跑。</p>
-</blockquote>
-<p>前四篇讲了很多概念和机制。</p>
-<p>这篇不讲概念了，直接上手。</p>
-<p>场景是一个”每日行业研报自动生成系统”——给定一个研究主题，系统自动并行搜索多个信息源、汇总分析、起草报告、自我评估质量、不达标就循环改进，最后在发布前等人工确认。</p>
-<p>这个场景把 Graph 工程的几个核心模式全部用上了：</p>
-<ul>
-<li><strong>Fan-out</strong>：并行搜索 5 个信息源，时间压缩到 1/5</li>
-<li><strong>Fan-in</strong>：把 5 份原始数据汇聚成一份结构化分析</li>
-<li><strong>Evaluator-Optimizer 循环</strong>：自我评估质量，不达标自动重写</li>
-<li><strong>HITL</strong>：发布前人工确认，防止出错</li>
-<li><strong>Checkpointing</strong>：支持断点续跑，任务中断不丢失</li>
-<li><strong>Langfuse</strong>：全程可观测，知道每个节点在干什么</li>
-</ul>
-    
-    <a class="article-more-a" href="/ailearn/graph/5.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/5.html">展开全文 >></a>
-    </p>
-    
-
-    
-    <div class="clearfix"></div>
-  </div>
-  </div>
-</article>
-
-<aside class="wrap-side-operation">
-    <div class="mod-side-operation">
-        
-        <div class="jump-container" id="js-jump-container" style="display:none;">
-            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
-                <i class="icon-font icon-back"></i>
-            </a>
-            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
-                <i class="icon-font icon-plane jump-plane"></i>
-            </div>
-        </div>
-        
-        
-    </div>
-</aside>
-
-
-
-
-  
-    <style>
-  .article-entry blockquote.mindmap-md{
-    height:800px
-  }
-  </style>
-<article id="post-ailearn/graph/9" class="article article-type-post  article-index" itemscope itemprop="blogPost">
-  <div class="article-inner">
-    
-      <header class="article-header">
-  
-  
-    <h1 itemprop="name">
-	
-	  <a class="article-title" href="/ailearn/graph/9.html" target="_blank">
-      AI Graph工程（09）—— 电商场景实战：用 Graph 工程搭一套客服+选品+营销协作系统
-      
-    </a>
-  
-    </h1>
-  
-
-
-  
-  
-<a href="/ailearn/graph/9.html" class="archive-article-date">
-        <time datetime="2026-08-23T02:00:00.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-08-23</time>
-</a>
-
-  
-  
-    
-
-  
-  </header>
-  
-  <div class="article-entry" itemprop="articleBody">
-    
-    <blockquote>
-<p><strong>🎁 读完这篇你会得到什么</strong>：一个完整的电商 Graph 工程实战案例，包含客服分流、选品分析、营销文案三个子系统的图设计和核心代码，以及从零搭建到上线的完整过程。</p>
-</blockquote>
-<p>上一篇讲了中小企业落地 Graph 工程的通用路径。</p>
-<p>这篇来一个具体的。</p>
-<p>场景是一家中小型电商公司，卖家居用品，SKU 约 500 个，日均客服咨询 200-300 条，运营团队 5 人。他们遇到的问题很典型：客服回复慢、选品靠感觉、营销文案质量参差不齐。</p>
-<p>这三个问题，用 Graph 工程怎么解？</p>
-    
-    <a class="article-more-a" href="/ailearn/graph/9.html#more">more >></a>
-    
-    
-    
-
-    
-
-  </div>
-  <div class="article-info article-info-index">
-    
-    
-	<div class="article-tag tagcloud">
-		<i class="icon-price-tags icon"></i>
-		<ul class="article-tag-list">
-			 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">学习总结</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">AI学习</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">AI Agent</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">教程系列</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">Graph Engineering</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">企业落地</a>
-        		</li>
-      		 
-        		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">电商</a>
-        		</li>
-      		
-		</ul>
-	</div>
-
-    
-
-    
-    <p class="article-more-link">
-      <a class="article-more-a" href="/ailearn/graph/9.html">展开全文 >></a>
+      <a class="article-more-a" href="/ailearn/aisdlc/06.html">展开全文 >></a>
     </p>
     
 
@@ -2480,7 +1517,7 @@
   
   
     <nav id="page-nav">
-      <a class="extend prev" rel="prev" href="/page/6/">&amp;laquo; Prev</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/5/">5</a><a class="page-number" href="/page/6/">6</a><span class="page-number current">7</span><a class="page-number" href="/page/8/">8</a><a class="page-number" href="/page/9/">9</a><span class="space">&hellip;</span><a class="page-number" href="/page/36/">36</a><a class="extend next" rel="next" href="/page/8/">Next &amp;raquo;</a>
+      <a class="extend prev" rel="prev" href="/page/6/">&amp;laquo; Prev</a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/5/">5</a><a class="page-number" href="/page/6/">6</a><span class="page-number current">7</span><a class="page-number" href="/page/8/">8</a><a class="page-number" href="/page/9/">9</a><span class="space">&hellip;</span><a class="page-number" href="/page/39/">39</a><a class="extend next" rel="next" href="/page/8/">Next &amp;raquo;</a>
     </nav>
   
 
@@ -2997,6 +2034,58 @@
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

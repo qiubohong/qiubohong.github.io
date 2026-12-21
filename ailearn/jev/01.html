@@ -12,15 +12,15 @@
   <meta name="generator" content="hexo-theme-yilia-plus">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
-  <meta name="description" content="Jev 决策模型系列导读：从 Agent 每一步都调用 LLM 的真实问题出发，讲清 Jev、System One、类型化决策与概率校准，并给出它在 Agent 工作流中的位置和全系列学习路线。">
+  <meta name="description" content="Jev 决策模型系列导读：从 Agent 每一步都调用 LLM 的真实问题出发，讲清 Jev、System One、类型化决策与概率校准；同时提供官网首调步骤、开源替代方案和生态工具的选型入口。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Jev 决策模型（01）—— 不生成文字，AI 怎样直接为软件做决策？">
 <meta property="og:url" content="https://www.qborfy.com/ailearn/jev/01.html">
 <meta property="og:site_name" content="Qborfy知识库">
-<meta property="og:description" content="Jev 决策模型系列导读：从 Agent 每一步都调用 LLM 的真实问题出发，讲清 Jev、System One、类型化决策与概率校准，并给出它在 Agent 工作流中的位置和全系列学习路线。">
+<meta property="og:description" content="Jev 决策模型系列导读：从 Agent 每一步都调用 LLM 的真实问题出发，讲清 Jev、System One、类型化决策与概率校准；同时提供官网首调步骤、开源替代方案和生态工具的选型入口。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-09-21T02:00:00.000Z">
-<meta property="article:modified_time" content="2026-09-21T02:37:01.294Z">
+<meta property="article:modified_time" content="2026-09-23T11:13:48.521Z">
 <meta property="article:author" content="Qborfy">
 <meta property="article:tag" content="学习总结">
 <meta property="article:tag" content="AI学习">
@@ -395,7 +395,7 @@
       <!-- 百度字体平台:http://fontstore.baidu.com/static/editor/index.html -->
       <i class="icon-statistics"></i>
       <span class="post-meta-item-text"> 字数统计:</span>
-      <span class="post-count">3.3k字</span>
+      <span class="post-count">5.9k字</span>
     </span>
   </span>
 
@@ -404,7 +404,7 @@
     <span class="post-meta-item-icon">
       <i class="icon-book icon"></i>
       <span class="post-meta-item-text"> 阅读时长≈</span>
-      <span class="post-count">11分</span>
+      <span class="post-count">22分</span>
     </span>
   </span>
 </div>
@@ -508,8 +508,100 @@
 <p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://learnjev.com/concepts">Learn Jev 对概念与主张的拆解</a> — 区分类型约束、实测结果与尚未公开的实现细节；<a target="_blank" rel="noopener" href="https://www.rlresearch.ai/blog/is-jev-an-llm/">RL Research 的独立分析</a> — 提醒类型安全和置信度都不能替代任务完成率与真实结果验证。</p>
 </blockquote>
 <hr>
+<h2 id="先跑一次官方-Jev：从-Playground-到第一条-API"><a href="#先跑一次官方-Jev：从-Playground-到第一条-API" class="headerlink" title="先跑一次官方 Jev：从 Playground 到第一条 API"></a>先跑一次官方 Jev：从 Playground 到第一条 API</h2><p>别急着把 Jev 接进 Agent。先做一个很小的实验：用一段真实但不敏感的文本，问一个候选项有限的问题，看看概率分布是不是符合直觉。</p>
+<p>官方给出的路径很短：</p>
+<ol>
+<li>打开 <a target="_blank" rel="noopener" href="https://console.typesafe.ai/playground">TypeSafe Playground</a> 并登录；</li>
+<li>粘贴一段 <code>state</code>，例如一条客服消息；</li>
+<li>添加一个 <code>Choice</code>、<code>Score</code> 或 <code>Noul</code> 问题；</li>
+<li>改动一项关键事实，再比较候选概率是否按预期变化；</li>
+<li>确认问题和候选项设计合理后，再到 <a target="_blank" rel="noopener" href="https://console.typesafe.ai/keys">Console 的 API Keys 页面</a> 创建密钥。</li>
+</ol>
+<p>第一步用 Playground 很重要。它能暴露大多数接口设计问题：候选项是否重叠、有没有“无法判断”的出口、用户消息中增加一条证据后概率是否发生合理变化。等到代码已经接入生产才发现这些问题，代价会高得多。</p>
+<p>拿到密钥后，不要把它写进源码。macOS/Linux 可以先放进当前 Shell：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> TYPESAFE_API_KEY=<span class="string">&quot;你的 API Key&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>然后用官方 <code>POST /v1/systemone</code> 接口跑通一个最小请求：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">curl -X POST https://api.typesafe.ai/v1/systemone \</span><br><span class="line">  -H <span class="string">&quot;Authorization: Bearer <span class="variable">$TYPESAFE_API_KEY</span>&quot;</span> \</span><br><span class="line">  -H <span class="string">&quot;Content-Type: application/json&quot;</span> \</span><br><span class="line">  -d @- &lt;&lt;<span class="string">&#x27;EOF&#x27;</span></span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;state&quot;</span>: <span class="string">&quot;我的订阅上个月被扣了两次钱，退款还没有到账。&quot;</span>,</span><br><span class="line">  <span class="string">&quot;model&quot;</span>: <span class="string">&quot;jev-latest&quot;</span>,</span><br><span class="line">  <span class="string">&quot;questions&quot;</span>: &#123;</span><br><span class="line">    <span class="string">&quot;department&quot;</span>: &#123;</span><br><span class="line">      <span class="string">&quot;type&quot;</span>: <span class="string">&quot;choice&quot;</span>,</span><br><span class="line">      <span class="string">&quot;instructions&quot;</span>: <span class="string">&quot;这个请求应该由哪个团队处理？&quot;</span>,</span><br><span class="line">      <span class="string">&quot;criteria&quot;</span>: &#123;</span><br><span class="line">        <span class="string">&quot;billing&quot;</span>: <span class="string">&quot;付款、订阅、发票或退款问题&quot;</span>,</span><br><span class="line">        <span class="string">&quot;technical&quot;</span>: <span class="string">&quot;缺陷、故障或集成问题&quot;</span>,</span><br><span class="line">        <span class="string">&quot;sales&quot;</span>: <span class="string">&quot;价格、合同或购买咨询&quot;</span>,</span><br><span class="line">        <span class="string">&quot;human_review&quot;</span>: <span class="string">&quot;信息不足、风险较高或无法可靠归类&quot;</span></span><br><span class="line">      &#125;</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="string">&quot;urgent&quot;</span>: &#123;</span><br><span class="line">      <span class="string">&quot;type&quot;</span>: <span class="string">&quot;noul&quot;</span>,</span><br><span class="line">      <span class="string">&quot;instructions&quot;</span>: <span class="string">&quot;这条消息是否表达了紧迫的时间要求？&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line">EOF</span><br></pre></td></tr></table></figure>
+
+<p>响应里最值得看的不是只有 <code>choice</code>。还要看每个候选项的 <code>probabilities</code>、<code>confidence</code>，以及 <code>usage</code>。如果 <code>billing</code> 与 <code>human_review</code> 接近，就别急着写自动路由；先检查状态里是否缺少订单或退款记录。</p>
+<p>Python 项目可以安装官方 SDK：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pip install typesafe-sdk</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> typesafe_sdk <span class="keyword">import</span> Choice, Noul, TypeSafeClient</span><br><span class="line"></span><br><span class="line">client = TypeSafeClient()  <span class="comment"># 从 TYPESAFE_API_KEY 读取密钥</span></span><br><span class="line"></span><br><span class="line">response = client.system_one(</span><br><span class="line">    state=<span class="string">&quot;我的订阅上个月被扣了两次钱，退款还没有到账。&quot;</span>,</span><br><span class="line">    questions=&#123;</span><br><span class="line">        <span class="string">&quot;department&quot;</span>: Choice(</span><br><span class="line">            instructions=<span class="string">&quot;这个请求应该由哪个团队处理？&quot;</span>,</span><br><span class="line">            criteria=&#123;</span><br><span class="line">                <span class="string">&quot;billing&quot;</span>: <span class="string">&quot;付款、订阅、发票或退款问题&quot;</span>,</span><br><span class="line">                <span class="string">&quot;technical&quot;</span>: <span class="string">&quot;缺陷、故障或集成问题&quot;</span>,</span><br><span class="line">                <span class="string">&quot;sales&quot;</span>: <span class="string">&quot;价格、合同或购买咨询&quot;</span>,</span><br><span class="line">                <span class="string">&quot;human_review&quot;</span>: <span class="string">&quot;信息不足或需要人工判断&quot;</span>,</span><br><span class="line">            &#125;,</span><br><span class="line">        ),</span><br><span class="line">        <span class="string">&quot;urgent&quot;</span>: Noul(</span><br><span class="line">            instructions=<span class="string">&quot;这条消息是否表达了紧迫的时间要求？&quot;</span>,</span><br><span class="line">        ),</span><br><span class="line">    &#125;,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(response.answers[<span class="string">&quot;department&quot;</span>].choice)</span><br><span class="line"><span class="built_in">print</span>(response.answers[<span class="string">&quot;department&quot;</span>].probabilities)</span><br></pre></td></tr></table></figure>
+
+<p>这段代码只是“把决策跑起来”，还不是自动化。要进入真实工作流，下一步仍然要补齐上一节说过的权限校验、阈值策略、幂等、日志和最终结果验证。</p>
+<blockquote>
+<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://docs.typesafe.ai/introduction/quickstart">TypeSafe 官方 Quick Start</a> — 官方文档说明了 Playground、Console API Key、<code>/v1/systemone</code>、Python SDK 与 <code>jev-latest</code> 的最小调用方式。</p>
+</blockquote>
+<hr>
+<h2 id="不想把决策送上云：三种核心开源替代方案"><a href="#不想把决策送上云：三种核心开源替代方案" class="headerlink" title="不想把决策送上云：三种核心开源替代方案"></a>不想把决策送上云：三种核心开源替代方案</h2><p>官方 Jev 适合想快速验证产品想法、希望少维护模型服务的团队。但如果数据不能离开本机、需要离线运行、想研究训练配方，或者只是想先在自己的电脑上跑通决策模型，开源方案已经足够丰富。</p>
+<p>先给一个不带滤镜的对比：开源不是“免费获得同一个 Jev”。它换来的是权重、服务和训练的控制权，也把硬件、模型升级、校准与评测的责任交回给你。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>更适合谁</th>
+<th>核心特点</th>
+<th>先注意什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/NandhaKishorM/laya">Laya</a></td>
+<td>想要轻量、本地、多语言决策</td>
+<td>322M/421M 非自回归模型，支持 Choice / Score / Noul</td>
+<td>基础 checkpoint 存在过度自信和原语弱项，阈值须自测</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/bespokelabsai/nimble">Bespoke Nimble</a></td>
+<td>想研究公开数据、配方与 9B 本地模型</td>
+<td>Qwen3.5-9B LoRA、训练与评测材料公开</td>
+<td>9B 未量化权重约需 18GB，当前模型与评测覆盖仍有限</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/jaredpalmer/kev">Kev</a></td>
+<td>想低成本本地部署且尽量复用 TypeSafe 接口</td>
+<td>0.8B / 4B / 9B，多平台运行，System One API 兼容</td>
+<td>仍需以自己的业务数据验证模型版本与校准</td>
+</tr>
+</tbody></table>
+<h3 id="Laya：轻量、多语言，适合先在本机验证思路"><a href="#Laya：轻量、多语言，适合先在本机验证思路" class="headerlink" title="Laya：轻量、多语言，适合先在本机验证思路"></a>Laya：轻量、多语言，适合先在本机验证思路</h3><p>Laya 是 Convai Innovations 发布的开源非自回归 System 1 决策引擎，Apache-2.0 许可。它提供英文、100+ 语言的多语言 checkpoint，以及面向 typed decisions 的专用 checkpoint；模型规模在 322M 到 421M 之间。</p>
+<p>最小安装和调用可以从下面开始：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 -m venv .venv</span><br><span class="line">.venv/bin/python -m pip install laya</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> laya <span class="keyword">import</span> Router</span><br><span class="line"></span><br><span class="line">router = Router()</span><br><span class="line">result = router.predict(</span><br><span class="line">    &#123;<span class="string">&quot;body&quot;</span>: <span class="string">&quot;I was billed twice. Please refund the duplicate.&quot;</span>&#125;,</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;refund_requested&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;noul&quot;</span>,</span><br><span class="line">            <span class="string">&quot;instructions&quot;</span>: <span class="string">&quot;Does the user explicitly request a refund?&quot;</span>,</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;,</span><br><span class="line">)</span><br><span class="line"><span class="built_in">print</span>(result)</span><br></pre></td></tr></table></figure>
+
+<p>如果你用的是 Apple Silicon Mac，可以试试社区维护的 <a target="_blank" rel="noopener" href="https://github.com/mizorewww/laya-mlx">laya-mlx</a>。它以 MLX 为运行时，首个 checkpoint 下载后可离线推理：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">pip install laya-mlx</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> laya_mlx <span class="keyword">as</span> laya</span><br><span class="line"></span><br><span class="line">agent = laya.load(<span class="string">&quot;aac6fef/laya-mlx&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(agent.predict(</span><br><span class="line">    <span class="string">&quot;I was billed twice. Please refund the duplicate.&quot;</span>,</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;department&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;choice&quot;</span>,</span><br><span class="line">            <span class="string">&quot;instructions&quot;</span>: <span class="string">&quot;Who should handle this?&quot;</span>,</span><br><span class="line">            <span class="string">&quot;criteria&quot;</span>: [<span class="string">&quot;billing&quot;</span>, <span class="string">&quot;technical&quot;</span>, <span class="string">&quot;sales&quot;</span>],</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;,</span><br><span class="line">))</span><br></pre></td></tr></table></figure>
+
+<p><code>laya-mlx</code> 的 M3 Max 基准中，短问题可以做到个位数到十几毫秒级，但这不是“你的 Mac 一定比云端 Jev 快 20 倍”的证明。输入长度、问题数、机器型号、模型加载状态、网络和批量方式都会改变结果。更重要的是，Laya 官方 README 明确提示：基础模型的置信度可能过度自信，<code>Score</code> 与 <code>Noul</code> 也有已知弱点；将概率接进自动化前，必须用自己的留出集重新校准。</p>
+<h3 id="Bespoke-Nimble：想看训练配方和数据构造，可以从它开始"><a href="#Bespoke-Nimble：想看训练配方和数据构造，可以从它开始" class="headerlink" title="Bespoke Nimble：想看训练配方和数据构造，可以从它开始"></a>Bespoke Nimble：想看训练配方和数据构造，可以从它开始</h3><p>Bespoke Labs 的 Nimble 更像一个“开放的 Jev 研究包”：公开模型、数据、LoRA 训练方法、推理与评测代码。它以 Qwen3.5-9B 为底座，在候选答案 token 上做 LoRA 微调，并以对比式数据构造训练模型关注真正改变结论的事实。</p>
+<p>仓库已经给出本地运行步骤，但别低估资源要求：未量化的 9B 权重约占 18GB，合并 LoRA 时还需要额外内存和磁盘；Apple Silicon 本地运行需要 MLX 环境，Linux 则需要支持 BF16 的 NVIDIA GPU。</p>
+<p>它适合两类工作：一是你想理解“为什么一个决策模型不是普通 Prompt 分类”；二是你已经有几百条高质量标注样本，准备做领域微调。Nimble 自己也写得很诚实：训练集规模有限，标签主要由合成流程生成，324 条留出集的对齐结果不能替代你自己的业务评测。仓库近期为特定版本加入温度校准后，也特别提醒：候选答案排序不变，但概率和依赖阈值的策略可能变化，需要重测。</p>
+<h3 id="Kev：最适合做-API-替换实验的本地路线"><a href="#Kev：最适合做-API-替换实验的本地路线" class="headerlink" title="Kev：最适合做 API 替换实验的本地路线"></a>Kev：最适合做 API 替换实验的本地路线</h3><p>Kev 的优势是直接对齐 TypeSafe System One API。它提供 0.8B、4B、9B 三个 Qwen3.5 底座版本，仓库建议从 4B 开始；4B 和 9B 可以放进 32GB 内存的 Mac，Apple Silicon 会走 MLX 后端。</p>
+<p>最小服务启动方式如下：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/jaredpalmer/kev.git</span><br><span class="line"><span class="built_in">cd</span> kev</span><br><span class="line">uv <span class="built_in">sync</span> --extra serve</span><br><span class="line">uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009</span><br></pre></td></tr></table></figure>
+
+<p>启动后，原本使用 TypeSafe SDK 的代码只要把服务地址改到本机，就能复用相近的调用形状：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> typesafe_sdk <span class="keyword">import</span> Choice, TypeSafeClient</span><br><span class="line"></span><br><span class="line">client = TypeSafeClient(</span><br><span class="line">    api_key=<span class="string">&quot;local&quot;</span>,</span><br><span class="line">    base_url=<span class="string">&quot;http://127.0.0.1:8009&quot;</span>,</span><br><span class="line">    model=<span class="string">&quot;kev-latest&quot;</span>,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">response = client.system_one(</span><br><span class="line">    state=<span class="string">&quot;I was charged twice. Please fix this ASAP.&quot;</span>,</span><br><span class="line">    questions=&#123;</span><br><span class="line">        <span class="string">&quot;billing&quot;</span>: Choice(</span><br><span class="line">            instructions=<span class="string">&quot;Which team should handle this?&quot;</span>,</span><br><span class="line">            criteria=&#123;<span class="string">&quot;billing&quot;</span>: <span class="literal">None</span>, <span class="string">&quot;technical&quot;</span>: <span class="literal">None</span>, <span class="string">&quot;human_review&quot;</span>: <span class="literal">None</span>&#125;,</span><br><span class="line">        )</span><br><span class="line">    &#125;,</span><br><span class="line">)</span><br><span class="line"><span class="built_in">print</span>(response.answers[<span class="string">&quot;billing&quot;</span>].choice)</span><br></pre></td></tr></table></figure>
+
+<p>这是做“同一 Harness 下云端 Jev 与本地模型对比”的好起点。Kev 也把局限写在 README 中：不同尺寸、不同数据来源和不同版本的准确率/校准会变化；它公开的对比不等于你的业务表现。把 <code>base_url</code> 换掉之前，先按第 05 篇的方法跑相同样本、相同候选项、相同成功标准的对照。</p>
+<blockquote>
+<p>💡 <strong>来源</strong>：<a target="_blank" rel="noopener" href="https://github.com/NandhaKishorM/laya">Laya 官方仓库</a> 与 <a target="_blank" rel="noopener" href="https://github.com/mizorewww/laya-mlx">laya-mlx</a> — 提供本地安装、模型限制与 Apple Silicon 运行说明；<a target="_blank" rel="noopener" href="https://github.com/bespokelabsai/nimble">Bespoke Nimble</a> — 提供模型、数据、训练配方与明确的评测边界；<a target="_blank" rel="noopener" href="https://github.com/jaredpalmer/kev">Kev README</a> — 提供 System One API 兼容、本地服务和模型尺寸说明。</p>
+</blockquote>
+<hr>
+<h2 id="不只是模型：值得跟踪的-Jev-应用生态"><a href="#不只是模型：值得跟踪的-Jev-应用生态" class="headerlink" title="不只是模型：值得跟踪的 Jev 应用生态"></a>不只是模型：值得跟踪的 Jev 应用生态</h2><p>决策模型真正有意思的地方，是它开始被嵌进原本嫌 LLM 太慢、太自由的系统里。</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/browser-use/jev-ultrafast"><strong>jev-ultrafast</strong></a>：Browser Use 的开源浏览器 Agent。它将页面转成带编号的 DOM 元素表，让 Jev 在允许的操作和目标中选择；只有 <code>TYPE_TEXT</code> 这类真正需要生成文字的动作才交给小型 LLM。它展示了“生成和决策分层”在浏览器自动化里的具体形态。项目 README 也写明，它目前仍是 MVP，页面验证、复杂控件和跨页面能力都有边界，不能把单个演示速度当作通用可靠性结论。</li>
+<li><strong>Jev Search</strong>：Search1API 的产品化示例，用决策层理解自然语言中的意图、时间和来源限制，再调度搜索能力。它更适合当作“先解析约束，再执行检索”的设计参考，而非替代所有搜索排序算法。</li>
+<li><strong>pg-jev / duckdb-jev</strong>：社区尝试把自然语言条件变成数据库行的概率筛选、分类或排序。这个方向很有想象力，但越接近数据访问和业务规则，越要把权限过滤、SQL 安全和最终条件校验放在模型之外。</li>
+</ul>
+<p>这些项目有一个共同结构：先由程序构造受限动作空间或候选集合，再让决策模型选下一步，最后由确定性执行器和结果校验收尾。它也正是本系列一直强调的分工。</p>
+<hr>
 <h2 id="这个系列会教你什么"><a href="#这个系列会教你什么" class="headerlink" title="这个系列会教你什么"></a>这个系列会教你什么</h2><p>Jev 不是一个单独的 API 技巧。真正把它放进系统，需要理解决策接口、概率策略、Agent 路由、评测和成本边界。这个系列会沿着这条线往下走。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">graph LR</span><br><span class="line">    P01[&quot;第01篇\nJev 是什么&quot;] --&gt; P02[&quot;第02篇\n选择、分数与真伪决策&quot;]</span><br><span class="line">    P02 --&gt; P03[&quot;第03篇\n把概率接进控制流&quot;]</span><br><span class="line">    P03 --&gt; P04[&quot;第04篇\nJev 放进 Agent 工作流&quot;]</span><br><span class="line">    P04 --&gt; P05[&quot;第05篇\n怎样评测真实收益&quot;]</span><br><span class="line">    P05 --&gt; P06[&quot;第06篇\n成本、治理与选型&quot;]</span><br><span class="line">    style P01 fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br><span class="line">    style P02 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P03 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P04 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P05 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P06 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br></pre></td></tr></table></figure>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">graph LR</span><br><span class="line">    P01[&quot;第01篇\n理解 Jev 与快速上手&quot;] --&gt; P02[&quot;第02篇\nChoice、Score 与 Noul&quot;]</span><br><span class="line">    P02 --&gt; P03[&quot;第03篇\n把概率接进控制流&quot;]</span><br><span class="line">    P03 --&gt; P04[&quot;第04篇\nJev 放进 Agent&quot;]</span><br><span class="line">    P04 --&gt; P05[&quot;第05篇\n评测真实收益&quot;]</span><br><span class="line">    P05 --&gt; P06[&quot;第06篇\n选型、成本与治理&quot;]</span><br><span class="line">    P06 --&gt; P07[&quot;第07篇\n决策可观测性&quot;]</span><br><span class="line">    style P01 fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br><span class="line">    style P02 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P03 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P04 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P05 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P06 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style P07 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br></pre></td></tr></table></figure>
 
 <table>
 <thead>
@@ -521,8 +613,8 @@
 </thead>
 <tbody><tr>
 <td>01</td>
-<td>Jev 到底是什么</td>
-<td>建立模型、LLM、规则与人工的分工视角</td>
+<td>Jev 到底是什么，怎样先跑起来</td>
+<td>建立分工视角，完成官网首调并了解开源替代路线</td>
 </tr>
 <tr>
 <td>02</td>
@@ -548,6 +640,11 @@
 <td>06</td>
 <td>更快更便宜以后怎么办</td>
 <td>成本反弹、AI FinOps 和技术选型清单</td>
+</tr>
+<tr>
+<td>07</td>
+<td>决策为什么走到这条路</td>
+<td>决策日志、漂移检测、成本归因与可观测性</td>
 </tr>
 </tbody></table>
 <h3 id="你适合从哪篇开始读？"><a href="#你适合从哪篇开始读？" class="headerlink" title="你适合从哪篇开始读？"></a>你适合从哪篇开始读？</h3><table>
@@ -577,6 +674,10 @@
 <td>负责预算、平台或技术选型</td>
 <td>第 01、05、06 篇</td>
 </tr>
+<tr>
+<td>已上线，想排查决策与成本异常</td>
+<td>第 05、07 篇</td>
+</tr>
 </tbody></table>
 <hr>
 <h2 id="📝-小结"><a href="#📝-小结" class="headerlink" title="📝 小结"></a>📝 小结</h2><ul>
@@ -599,6 +700,7 @@
 <li>第 04 篇：Jev 放进 Agent：工具路由、工作流分支与输出验证</li>
 <li>第 05 篇：别被“更快更便宜”带偏：怎样评测 Jev 的真实收益？</li>
 <li>第 06 篇：Jev 决策模型选型与治理：成本、边界和落地清单</li>
+<li>第 07 篇：决策跑起来之后：你怎么知道它为什么选了这条路？</li>
 </ul>
 </blockquote>
 <script type="text&#x2F;javascript" src="https://unpkg.com/kity@2.0.4/dist/kity.min.js"></script><script type="text&#x2F;javascript" src="https://unpkg.com/kityminder-core@1.4.50/dist/kityminder.core.min.js"></script><script defer="true" type="text&#x2F;javascript" src="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.js"></script><link rel="stylesheet" type="text&#x2F;css" href="https://unpkg.com/hexo-simple-mindmap@0.8.0/dist/mindmap.min.css">
@@ -804,7 +906,7 @@
                 </span>
                 <span class="tooltip-content">
                     <div class="toc-article">
-                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Jev-%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E5%85%88%E5%88%AB%E6%8A%8A%E5%AE%83%E5%92%8C%E6%9D%B0%E6%96%87%E6%96%AF%E6%82%96%E8%AE%BA%E6%B7%B7%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="toc-number">1.</span> <span class="toc-text">Jev 是什么：先别把它和杰文斯悖论混在一起</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E2%80%9C%E7%94%9F%E6%88%90%E5%AD%97%E7%AC%A6%E4%B8%B2%E2%80%9D%E5%88%B0%E2%80%9C%E5%81%9A%E7%B1%BB%E5%9E%8B%E5%8C%96%E5%86%B3%E7%AD%96%E2%80%9D"><span class="toc-number">2.</span> <span class="toc-text">从“生成字符串”到“做类型化决策”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Jev-%E5%9C%A8-Agent-%E5%92%8C%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8C%E5%BA%94%E8%AF%A5%E6%94%BE%E5%9C%A8%E5%93%AA"><span class="toc-number">3.</span> <span class="toc-text">Jev 在 Agent 和工作流里应该放在哪</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E7%8E%87%E4%B8%8D%E6%98%AF%E8%A3%85%E9%A5%B0%EF%BC%9A%E5%AE%83%E5%86%B3%E5%AE%9A%E7%B3%BB%E7%BB%9F%E6%80%8E%E6%A0%B7%E5%AF%B9%E5%BE%85%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="toc-number">4.</span> <span class="toc-text">概率不是装饰：它决定系统怎样对待不确定性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E6%8A%8A%E8%BE%B9%E7%95%8C%E7%94%BB%E6%B8%85%EF%BC%9A%E7%B1%BB%E5%9E%8B%E5%AE%89%E5%85%A8%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%86%B3%E7%AD%96%E6%AD%A3%E7%A1%AE"><span class="toc-number">5.</span> <span class="toc-text">先把边界画清：类型安全不等于决策正确</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E4%B8%AA%E7%B3%BB%E5%88%97%E4%BC%9A%E6%95%99%E4%BD%A0%E4%BB%80%E4%B9%88"><span class="toc-number">6.</span> <span class="toc-text">这个系列会教你什么</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%A0%E9%80%82%E5%90%88%E4%BB%8E%E5%93%AA%E7%AF%87%E5%BC%80%E5%A7%8B%E8%AF%BB%EF%BC%9F"><span class="toc-number">6.1.</span> <span class="toc-text">你适合从哪篇开始读？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9D-%E5%B0%8F%E7%BB%93"><span class="toc-number">7.</span> <span class="toc-text">📝 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E4%B8%8B%E4%B8%80%E7%AF%87%E9%A2%84%E5%91%8A"><span class="toc-number">8.</span> <span class="toc-text">🔮 下一篇预告</span></a></li></ol>
+                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Jev-%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9A%E5%85%88%E5%88%AB%E6%8A%8A%E5%AE%83%E5%92%8C%E6%9D%B0%E6%96%87%E6%96%AF%E6%82%96%E8%AE%BA%E6%B7%B7%E5%9C%A8%E4%B8%80%E8%B5%B7"><span class="toc-number">1.</span> <span class="toc-text">Jev 是什么：先别把它和杰文斯悖论混在一起</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E2%80%9C%E7%94%9F%E6%88%90%E5%AD%97%E7%AC%A6%E4%B8%B2%E2%80%9D%E5%88%B0%E2%80%9C%E5%81%9A%E7%B1%BB%E5%9E%8B%E5%8C%96%E5%86%B3%E7%AD%96%E2%80%9D"><span class="toc-number">2.</span> <span class="toc-text">从“生成字符串”到“做类型化决策”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Jev-%E5%9C%A8-Agent-%E5%92%8C%E5%B7%A5%E4%BD%9C%E6%B5%81%E9%87%8C%E5%BA%94%E8%AF%A5%E6%94%BE%E5%9C%A8%E5%93%AA"><span class="toc-number">3.</span> <span class="toc-text">Jev 在 Agent 和工作流里应该放在哪</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E7%8E%87%E4%B8%8D%E6%98%AF%E8%A3%85%E9%A5%B0%EF%BC%9A%E5%AE%83%E5%86%B3%E5%AE%9A%E7%B3%BB%E7%BB%9F%E6%80%8E%E6%A0%B7%E5%AF%B9%E5%BE%85%E4%B8%8D%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="toc-number">4.</span> <span class="toc-text">概率不是装饰：它决定系统怎样对待不确定性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E6%8A%8A%E8%BE%B9%E7%95%8C%E7%94%BB%E6%B8%85%EF%BC%9A%E7%B1%BB%E5%9E%8B%E5%AE%89%E5%85%A8%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%86%B3%E7%AD%96%E6%AD%A3%E7%A1%AE"><span class="toc-number">5.</span> <span class="toc-text">先把边界画清：类型安全不等于决策正确</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E8%B7%91%E4%B8%80%E6%AC%A1%E5%AE%98%E6%96%B9-Jev%EF%BC%9A%E4%BB%8E-Playground-%E5%88%B0%E7%AC%AC%E4%B8%80%E6%9D%A1-API"><span class="toc-number">6.</span> <span class="toc-text">先跑一次官方 Jev：从 Playground 到第一条 API</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E6%83%B3%E6%8A%8A%E5%86%B3%E7%AD%96%E9%80%81%E4%B8%8A%E4%BA%91%EF%BC%9A%E4%B8%89%E7%A7%8D%E6%A0%B8%E5%BF%83%E5%BC%80%E6%BA%90%E6%9B%BF%E4%BB%A3%E6%96%B9%E6%A1%88"><span class="toc-number">7.</span> <span class="toc-text">不想把决策送上云：三种核心开源替代方案</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Laya%EF%BC%9A%E8%BD%BB%E9%87%8F%E3%80%81%E5%A4%9A%E8%AF%AD%E8%A8%80%EF%BC%8C%E9%80%82%E5%90%88%E5%85%88%E5%9C%A8%E6%9C%AC%E6%9C%BA%E9%AA%8C%E8%AF%81%E6%80%9D%E8%B7%AF"><span class="toc-number">7.1.</span> <span class="toc-text">Laya：轻量、多语言，适合先在本机验证思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Bespoke-Nimble%EF%BC%9A%E6%83%B3%E7%9C%8B%E8%AE%AD%E7%BB%83%E9%85%8D%E6%96%B9%E5%92%8C%E6%95%B0%E6%8D%AE%E6%9E%84%E9%80%A0%EF%BC%8C%E5%8F%AF%E4%BB%A5%E4%BB%8E%E5%AE%83%E5%BC%80%E5%A7%8B"><span class="toc-number">7.2.</span> <span class="toc-text">Bespoke Nimble：想看训练配方和数据构造，可以从它开始</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Kev%EF%BC%9A%E6%9C%80%E9%80%82%E5%90%88%E5%81%9A-API-%E6%9B%BF%E6%8D%A2%E5%AE%9E%E9%AA%8C%E7%9A%84%E6%9C%AC%E5%9C%B0%E8%B7%AF%E7%BA%BF"><span class="toc-number">7.3.</span> <span class="toc-text">Kev：最适合做 API 替换实验的本地路线</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%A8%A1%E5%9E%8B%EF%BC%9A%E5%80%BC%E5%BE%97%E8%B7%9F%E8%B8%AA%E7%9A%84-Jev-%E5%BA%94%E7%94%A8%E7%94%9F%E6%80%81"><span class="toc-number">8.</span> <span class="toc-text">不只是模型：值得跟踪的 Jev 应用生态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E4%B8%AA%E7%B3%BB%E5%88%97%E4%BC%9A%E6%95%99%E4%BD%A0%E4%BB%80%E4%B9%88"><span class="toc-number">9.</span> <span class="toc-text">这个系列会教你什么</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%A0%E9%80%82%E5%90%88%E4%BB%8E%E5%93%AA%E7%AF%87%E5%BC%80%E5%A7%8B%E8%AF%BB%EF%BC%9F"><span class="toc-number">9.1.</span> <span class="toc-text">你适合从哪篇开始读？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9D-%E5%B0%8F%E7%BB%93"><span class="toc-number">10.</span> <span class="toc-text">📝 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E4%B8%8B%E4%B8%80%E7%AF%87%E9%A2%84%E5%91%8A"><span class="toc-number">11.</span> <span class="toc-text">🔮 下一篇预告</span></a></li></ol>
                     </div>
                 </span>
             </div>
@@ -1360,6 +1462,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

@@ -19,8 +19,8 @@
 <meta property="og:site_name" content="Qborfy知识库">
 <meta property="og:description" content="DESIGN.md — 第 05 讲：RAG 检索增强生成（优化版）1. 画布与全局母版 画布：1280 × 720（16:9），padding 上下 20px、左右 60px。 三区母版（内容页固定）： A · 标题块：0–120px，主标题 34px bold，左上 kicker 标签 14px 琥珀橙 B · 内容区：120–660px（可用 540px） C · 页脚条：660–720px">
 <meta property="og:locale" content="zh_CN">
-<meta property="article:published_time" content="2026-08-25T03:17:53.093Z">
-<meta property="article:modified_time" content="2026-08-25T03:17:53.093Z">
+<meta property="article:published_time" content="2026-11-18T13:45:43.396Z">
+<meta property="article:modified_time" content="2026-11-18T13:45:43.396Z">
 <meta property="article:author" content="Qborfy">
 <meta name="twitter:card" content="summary">
   
@@ -516,6 +516,24 @@
 <li>架构/流程用 Box+Text 或 SVG 组件还原；命令与代码用 CodeBlock 还原。</li>
 <li>风格统一：深蓝科技风，几何抽象，避免摄影/3D 混用。</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th align="left">文件</th>
+<th align="left">生成方式</th>
+<th align="left">真实内容</th>
+<th align="left">使用页面</th>
+<th align="left">核对</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>assets/rag_retriever_generator_robots.png</code></td>
+<td align="left">ImageGen；1536×1024，high，opaque。Prompt 摘要：左侧机器人图书管理员从书架/文件库检索发光资料并递给右侧回答机器人，左检索右生成，柔和等距扁平矢量，统一深蓝/冰蓝/琥珀橙/青色，无文字</td>
+<td align="left">双机器人与资料传递完整，明确表现先查资料再回答；无文字乱码、Logo、水印</td>
+<td align="left">P03 右栏主图</td>
+<td align="left">已核对内容、比例与页面显示</td>
+</tr>
+</tbody></table>
 <h2 id="6-页面映射表"><a href="#6-页面映射表" class="headerlink" title="6. 页面映射表"></a>6. 页面映射表</h2><table>
 <thead>
 <tr>
@@ -557,11 +575,11 @@
 <td align="left">03_rag_pipeline.slide</td>
 <td align="left">content</td>
 <td align="left">supporting</td>
-<td align="left">流程长条</td>
-<td align="left">流程条</td>
+<td align="left">左六步网格+右概念插画</td>
+<td align="left">双机器人 RAG 插画</td>
 <td align="left">130</td>
 <td align="left">25%</td>
-<td align="left">六步流水线</td>
+<td align="left">六步完整；保留 Retriever+Generator 双角色</td>
 </tr>
 <tr>
 <td align="left">04</td>
@@ -796,7 +814,7 @@
 
 <nav id="article-nav">
   
-    <a href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC05%E8%AE%B2-RAG%E6%A3%80%E7%B4%A2%E5%A2%9E%E5%BC%BA%E7%94%9F%E6%88%90/STORY.html" id="article-nav-newer" class="article-nav-link-wrap">
+    <a href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC06%E8%AE%B2-Agent%E6%99%BA%E8%83%BD%E4%BD%93%E4%B8%8ELangGraph/DESIGN.html" id="article-nav-newer" class="article-nav-link-wrap">
       <i class="icon-circle-left"></i>
       <div class="article-nav-title">
         
@@ -806,7 +824,7 @@
     </a>
   
   
-    <a href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC04%E8%AE%B2-LangChain%E4%B8%8E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%BC%96%E6%8E%92/STORY.html" id="article-nav-older" class="article-nav-link-wrap">
+    <a href="/ailearn/ppt-projects/AI%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B-%E7%AC%AC04%E8%AE%B2-LangChain%E4%B8%8E%E5%B7%A5%E4%BD%9C%E6%B5%81%E7%BC%96%E6%8E%92/DESIGN.html" id="article-nav-older" class="article-nav-link-wrap">
       <div class="article-nav-title"></div>
       <i class="icon-circle-right"></i>
     </a>
@@ -852,7 +870,7 @@ if(true){
   	repo: 'qiubohong.github.io',
   	owner: 'qiubohong',
   	admin: ['qiubohong'],
-  	id: 'Tue Aug 25 2026 11:17:53 GMT+0800',
+  	id: 'Wed Nov 18 2026 21:45:43 GMT+0800',
   	distractionFreeMode: 'true',
     proxy: 'https://qborfy.com/proxy',
 })
@@ -1377,6 +1395,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>

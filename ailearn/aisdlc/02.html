@@ -8,19 +8,19 @@
   <meta name="renderer" content="webkit">
   <meta http-equiv="X-UA-Compatible" content="IE=edge" >
   <link rel="dns-prefetch" href="https://www.qborfy.com">
-  <title>AI Native 研发流程（02）—— 产物链路：从 Intent 到 Evidence | Qborfy知识库</title>
+  <title>重构AI研发流程(2) —— 产物链路：从 Intent 到 Evidence | Qborfy知识库</title>
   <meta name="generator" content="hexo-theme-yilia-plus">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   
-  <meta name="description" content="AI Native SDLC 和传统研发最大的区别，不是用了什么 AI 工具，而是研发过程中的中间状态全部变成了可版本控制的产物。本篇拆解 Intent、Spec、Plan、Task、Eval、Evidence 六种核心产物的设计原则，以及它们之间怎么形成一条可追踪、可验证的链路。">
+  <meta name="description" content="把研发交接从聊天记录变成可版本化的工程对象。本篇用密码登录限制案例，解释 Intent、Spec、Plan、Task、Eval、Evidence 的字段与职责，深入说明 Why + Outcome + Boundary、Given-When-Then、产物状态、可计算血缘、分层返工，以及怎样用现有 Git 和 CI 跑通最小产物链路。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="AI Native 研发流程（02）—— 产物链路：从 Intent 到 Evidence">
+<meta property="og:title" content="重构AI研发流程(2) —— 产物链路：从 Intent 到 Evidence">
 <meta property="og:url" content="https://www.qborfy.com/ailearn/aisdlc/02.html">
 <meta property="og:site_name" content="Qborfy知识库">
-<meta property="og:description" content="AI Native SDLC 和传统研发最大的区别，不是用了什么 AI 工具，而是研发过程中的中间状态全部变成了可版本控制的产物。本篇拆解 Intent、Spec、Plan、Task、Eval、Evidence 六种核心产物的设计原则，以及它们之间怎么形成一条可追踪、可验证的链路。">
+<meta property="og:description" content="把研发交接从聊天记录变成可版本化的工程对象。本篇用密码登录限制案例，解释 Intent、Spec、Plan、Task、Eval、Evidence 的字段与职责，深入说明 Why + Outcome + Boundary、Given-When-Then、产物状态、可计算血缘、分层返工，以及怎样用现有 Git 和 CI 跑通最小产物链路。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-09-05T02:00:00.000Z">
-<meta property="article:modified_time" content="2026-09-03T04:05:58.714Z">
+<meta property="article:modified_time" content="2026-11-13T04:28:48.479Z">
 <meta property="article:author" content="Qborfy">
 <meta property="article:tag" content="学习总结">
 <meta property="article:tag" content="AI学习">
@@ -368,7 +368,7 @@
   
   
     <h1 class="article-title" itemprop="name">
-      AI Native 研发流程（02）—— 产物链路：从 Intent 到 Evidence
+      重构AI研发流程(2) —— 产物链路：从 Intent 到 Evidence
       
     </h1>
   
@@ -395,7 +395,7 @@
       <!-- 百度字体平台:http://fontstore.baidu.com/static/editor/index.html -->
       <i class="icon-statistics"></i>
       <span class="post-meta-item-text"> 字数统计:</span>
-      <span class="post-count">4.2k字</span>
+      <span class="post-count">8.4k字</span>
     </span>
   </span>
 
@@ -404,7 +404,7 @@
     <span class="post-meta-item-icon">
       <i class="icon-book icon"></i>
       <span class="post-meta-item-text"> 阅读时长≈</span>
-      <span class="post-count">17分</span>
+      <span class="post-count">31分</span>
     </span>
   </span>
 </div>
@@ -416,226 +416,920 @@
   <div class="article-entry" itemprop="articleBody">
     
     <blockquote>
-<p><strong>📖 系列难度说明</strong>：本篇为<strong>核心概念篇</strong>，适合想深入理解 AI Native 研发流程设计的读者。有研发经验会更容易理解，但不是必须。<br><strong>🎁 核心收获</strong>：读完本篇你将能够理解六种核心产物的设计原则，知道为什么 Intent ≠ Solution、Spec ≠ Plan、Test ≠ Eval，以及怎么设计一条真正可追踪的产物链路。</p>
+<p><strong>系列难度说明</strong>：本篇为产物链路实践篇，适合准备把 Agent 任务接到代码评审和 CI 的读者。<br><strong>核心收获</strong>：为六种产物设计字段、身份与版本，写出可验收的规格，并在任务发现问题时回退到正确层级，而不是不断重跑错误的实现。</p>
 </blockquote>
-<p>有一次我在 review 一个 AI 生成的 PR，发现代码改动看起来没问题，测试也全过了，但总觉得哪里不对。</p>
-<p>翻了半天，才发现问题所在：Agent 改了不该改的地方。它把一个 OAuth 相关的逻辑也顺手”优化”了，而这个改动根本不在需求范围内。</p>
-<p>测试通过了，但任务没做对。</p>
-<p>这就是 AI Native 研发里一个很真实的问题：<strong>代码正确 ≠ 任务正确</strong>。传统的测试体系回答的是”代码有没有跑通”，但没法回答”Agent 有没有做对事情”。</p>
-<p>解决这个问题，需要一套新的产物体系。</p>
+<p>第 01 篇把七层能力的职责分开了。能力齐全之后，还需要解决交接：产品批准的是哪版需求，Agent 执行的是哪版计划，测试又证明了哪一份代码？</p>
+<p>假设 Agent 为密码登录增加失败限制，功能单测通过，却顺手改了 OAuth 的共用路径。问题可能不是代码不会跑，而是任务边界没有成为执行和验收的依据。</p>
+<p><strong>产物链路要解决的，就是让“为什么做、允许改什么、怎样验收”随着任务一起流动，最后能回到实际的验证记录。</strong></p>
+<p>本文按“工程对象 → 六种产物 → 返工与血缘 → 仓库试点”的顺序展开。下文 YAML、路径、命令和引用协议均为假设认证服务的设计示例，不是本博客仓库已有脚本，也不是某家工具的标准 API。</p>
 <span id="more"></span>
 
 <hr>
-<h2 id="传统研发的产物去哪了"><a href="#传统研发的产物去哪了" class="headerlink" title="传统研发的产物去哪了"></a>传统研发的产物去哪了</h2><p>先说一个很多人没意识到的问题：传统研发的需求信息，其实大量散落在不可追踪的地方。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">需求管理系统 里有 Story</span><br><span class="line">WiKi 里有 PRD</span><br><span class="line">GitIssue 里有讨论</span><br><span class="line">会议记录里有决策</span><br><span class="line">产品经理脑子里有背景</span><br></pre></td></tr></table></figure>
-
-<p>人能靠上下文和沟通把这些信息拼起来。但 Agent 不行。</p>
-<p>Agent 需要的是<strong>结构化的、机器可读的输入</strong>，才能可靠地执行任务。更重要的是，Agent 需要知道：</p>
+<h2 id="1-问题：信息有存放位置，却没有可靠的交接关系"><a href="#1-问题：信息有存放位置，却没有可靠的交接关系" class="headerlink" title="1. 问题：信息有存放位置，却没有可靠的交接关系"></a>1. 问题：信息有存放位置，却没有可靠的交接关系</h2><h3 id="1-1-Agent-需要的不只是更多文档"><a href="#1-1-Agent-需要的不只是更多文档" class="headerlink" title="1.1 Agent 需要的不只是更多文档"></a>1.1 Agent 需要的不只是更多文档</h3><p>需求可能在工单系统，设计在 Wiki，讨论在 PR，风险决策在会议记录。这些位置本身没有问题；问题是没有明确哪一份记录有权定义当前任务。</p>
+<p>同一个需求若在三个地方各改一次，人和 Agent 都可能读到不同答案。把内容换成 Markdown，也不会自动消除冲突。</p>
+<p>需要先约定：</p>
 <ul>
-<li>为什么要做这件事（不然它可能做了一堆不必要的”优化”）</li>
-<li>做到什么程度算完成（不然它不知道什么时候该停）</li>
-<li>哪些地方不能动（不然它会”顺手”改很多东西）</li>
-<li>怎么证明做对了（不然你没法验收）</li>
+<li>哪个系统保存权威记录，其他地方保存副本还是引用；</li>
+<li>执行时使用哪个已批准版本；</li>
+<li>哪些变更必须重新审批；</li>
+<li>如何把 Task、代码提交、验证结果关联起来。</li>
 </ul>
-<p>这四个问题，对应的就是 AI Native SDLC 里六种核心产物的设计初衷。</p>
-<hr>
-<h2 id="六种产物，一条链路"><a href="#六种产物，一条链路" class="headerlink" title="六种产物，一条链路"></a>六种产物，一条链路</h2><p>先看整体：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line">    I[&quot;Intent\n为什么做&quot;] --&gt; S[&quot;Spec\n做什么&quot;]</span><br><span class="line">    S --&gt; P[&quot;Plan\n怎么做&quot;]</span><br><span class="line">    P --&gt; T[&quot;Task\n谁执行&quot;]</span><br><span class="line">    T --&gt; E[&quot;Eval\n怎么证明&quot;]</span><br><span class="line">    E --&gt; V[&quot;Evidence\n证明了什么&quot;]</span><br><span class="line">    V --&gt;|&quot;通过&quot;| R[&quot;Release&quot;]</span><br><span class="line">    V --&gt;|&quot;失败&quot;| T</span><br><span class="line">    R --&gt; PROD[&quot;Production&quot;]</span><br><span class="line">    PROD --&gt; INC[&quot;Incident&quot;]</span><br><span class="line">    INC --&gt; I</span><br><span class="line">    style I fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br><span class="line">    style V fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br><span class="line">    style R fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>用一句话记住这六种产物：</p>
-<blockquote>
-<p><strong>Intent 说为什么，<br>Spec 说做什么，<br>Plan 说怎么做，<br>Task 说谁执行，<br>Eval 说怎么证明，<br>Evidence 说证明了什么。</strong></p>
-</blockquote>
-<p>这不是普通文档。每个产物都有 ID、版本、状态、来源、上下游关系——它们是 <strong>Agent 可以读取、生成、修改、验证、关联和消费的工程对象</strong>。</p>
-<p>Anthropic 的 Playbook 里把这条链路叫做 committed artifact chain，每个阶段结束都产生一个可以被下一阶段读取的产物，进入版本控制，形成审计链。</p>
-<hr>
-<h2 id="Intent：说清楚为什么，而不是怎么做"><a href="#Intent：说清楚为什么，而不是怎么做" class="headerlink" title="Intent：说清楚为什么，而不是怎么做"></a>Intent：说清楚为什么，而不是怎么做</h2><p>Intent 是整条链路的起点，也是最容易写错的一个。</p>
-<p>最常见的错误是把 Intent 写成了 Solution：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ❌ 错误写法：这是 Solution，不是 Intent</span></span><br><span class="line"><span class="attr">intent:</span></span><br><span class="line">  <span class="attr">solution:</span></span><br><span class="line">    <span class="attr">use_redis_counter:</span> <span class="literal">true</span></span><br><span class="line">    <span class="attr">add_auth_middleware:</span> <span class="literal">true</span></span><br><span class="line">    <span class="attr">modify_login_endpoint:</span> <span class="literal">true</span></span><br></pre></td></tr></table></figure>
-
-<p>这种写法的问题是，你在 Intent 阶段就锁死了技术方案。但 Intent 应该描述的是<strong>问题和期望结果</strong>，技术方案是 Spec 和 Plan 的事。</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># ✅ 正确写法</span></span><br><span class="line"><span class="attr">intent:</span></span><br><span class="line">  <span class="attr">problem:</span> <span class="string">&quot;连续登录失败可能造成账户安全风险&quot;</span></span><br><span class="line">  <span class="attr">outcome:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;限制异常登录尝试&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;降低 credential stuffing 风险&quot;</span></span><br><span class="line">  <span class="attr">constraints:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;不得新增 PII 字段&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;复用现有认证体系&quot;</span></span><br><span class="line">  <span class="attr">non_goals:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;不重构 OAuth 登录流程&quot;</span></span><br><span class="line">  <span class="attr">success_criteria:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;暴力破解尝试减少 90%&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>注意 <code>non_goals</code> 这个字段——这是 Intent 里最容易被忽视但最重要的部分。明确写出”不做什么”，能防止 Agent 在执行时”顺手”做了一堆不必要的事。</p>
-<p>Intent 的核心原则可以记成：<strong>Why + Outcome + Boundary</strong>。</p>
-<hr>
-<h2 id="Spec：把-Intent-变成可验证的需求"><a href="#Spec：把-Intent-变成可验证的需求" class="headerlink" title="Spec：把 Intent 变成可验证的需求"></a>Spec：把 Intent 变成可验证的需求</h2><p>Spec 解决的是”做什么”，但更重要的是——<strong>做到什么程度算完成</strong>。</p>
-<p>传统需求文档经常写这种东西：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">需求：增加登录失败次数限制。</span><br></pre></td></tr></table></figure>
-
-<p>这对 Agent 来说几乎没用。Agent 不知道：失败几次触发限制？限制多久？限制期间能不能用其他方式登录？OAuth 登录算不算？</p>
-<p>AI Native 的 Spec 必须包含 <strong>Acceptance Criteria（验收标准）</strong>，而且要用 Given-When-Then 的格式写：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spec:</span></span><br><span class="line">  <span class="attr">requirements:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">REQ-001</span></span><br><span class="line">      <span class="attr">description:</span> <span class="string">&quot;连续登录失败达到阈值时触发限制&quot;</span></span><br><span class="line">      <span class="attr">acceptance:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-001</span></span><br><span class="line">          <span class="attr">given:</span> <span class="string">&quot;用户连续登录失败 4 次&quot;</span></span><br><span class="line">          <span class="attr">when:</span> <span class="string">&quot;第 5 次登录失败&quot;</span></span><br><span class="line">          <span class="attr">then:</span></span><br><span class="line">            <span class="bullet">-</span> <span class="string">&quot;账户进入 LOCKED 状态&quot;</span></span><br><span class="line">            <span class="bullet">-</span> <span class="string">&quot;返回统一错误码，不暴露账户是否存在&quot;</span></span><br><span class="line">        <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-002</span></span><br><span class="line">          <span class="attr">given:</span> <span class="string">&quot;账户处于 LOCKED 状态&quot;</span></span><br><span class="line">          <span class="attr">when:</span> <span class="string">&quot;用户尝试登录&quot;</span></span><br><span class="line">          <span class="attr">then:</span> <span class="string">&quot;请求被拒绝，返回锁定提示&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">boundaries:</span></span><br><span class="line">    <span class="attr">in_scope:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;密码登录&quot;</span></span><br><span class="line">    <span class="attr">out_of_scope:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;OAuth 登录&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;短信验证码登录&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>out_of_scope</code> 和 Intent 里的 <code>non_goals</code> 一样重要——它告诉 Agent 边界在哪里。</p>
-<p>Spec 和 Intent 的关系是：Intent 说”为什么要限制登录失败”，Spec 说”限制的具体规则是什么”。Intent 不应该提技术方案，Spec 可以提功能边界，但还不到说”用 Redis 实现”的时候——那是 Plan 的事。</p>
-<hr>
-<h2 id="Plan：从需求到可执行的实现方案"><a href="#Plan：从需求到可执行的实现方案" class="headerlink" title="Plan：从需求到可执行的实现方案"></a>Plan：从需求到可执行的实现方案</h2><p>Plan 是 Spec 的下一层，解决”怎么做”。</p>
-<p>Anthropic 的 Plan Mode 对 Plan 有一个很好的要求：<strong>一个没有看过原始会话的工程师，只拿 Plan，就应该能够理解如何实现</strong>。</p>
-<p>这个标准很高，但很有必要。因为 Plan 不只是给人看的，更是给 Agent 看的——Agent 要根据 Plan 来分解 Task、决定改哪些文件、按什么顺序执行。</p>
-<p>一个好的 Plan 应该包含：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">plan:</span></span><br><span class="line">  <span class="attr">objective:</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">&quot;spec_001&quot;</span>  <span class="comment"># 明确来自哪个 Spec</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">approach:</span></span><br><span class="line">    <span class="attr">summary:</span> <span class="string">&quot;通过 Redis Distributed Counter 实现失败次数限制&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">changes:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHANGE-001</span></span><br><span class="line">      <span class="attr">path:</span> <span class="string">&quot;packages/auth/src/AuthService.ts&quot;</span></span><br><span class="line">      <span class="attr">operation:</span> <span class="string">&quot;modify&quot;</span></span><br><span class="line">      <span class="attr">reason:</span> <span class="string">&quot;增加登录失败计数逻辑&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHANGE-002</span></span><br><span class="line">      <span class="attr">path:</span> <span class="string">&quot;packages/auth/src/LockService.ts&quot;</span></span><br><span class="line">      <span class="attr">operation:</span> <span class="string">&quot;create&quot;</span></span><br><span class="line">      <span class="attr">reason:</span> <span class="string">&quot;封装账户锁定/解锁逻辑&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">implementation_order:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">CHANGE-002</span>  <span class="comment"># 先建 LockService</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">CHANGE-001</span>  <span class="comment"># 再改 AuthService 调用它</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">risks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">risk:</span> <span class="string">&quot;Redis 不可用时的降级策略&quot;</span></span><br><span class="line">      <span class="attr">mitigation:</span> <span class="string">&quot;Fail-open，Redis 故障时不触发限制&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>注意 <code>implementation_order</code>——这不是随便写的，它告诉 Agent 执行顺序，避免出现”改了 AuthService 但 LockService 还没建”的情况。</p>
-<p>Plan 和 Spec 的关系是：Spec 说”账户失败 5 次要锁定”，Plan 说”用 Redis counter 实现，先建 LockService，再改 AuthService 调用它”。</p>
-<hr>
-<h2 id="Task：Agent-可以独立执行的最小单元"><a href="#Task：Agent-可以独立执行的最小单元" class="headerlink" title="Task：Agent 可以独立执行的最小单元"></a>Task：Agent 可以独立执行的最小单元</h2><p>Task 是整条链路里最接近”执行”的一层，也是能不能真正 Agent 化的关键。</p>
-<p>一个 Task 必须满足三个条件：<strong>可执行、可验证、可回滚</strong>。</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">task:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">TASK-001</span></span><br><span class="line">  <span class="attr">title:</span> <span class="string">&quot;实现账户失败次数计数&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">parent:</span></span><br><span class="line">    <span class="attr">plan:</span> <span class="string">&quot;plan_001&quot;</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">&quot;spec_001&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">scope:</span></span><br><span class="line">    <span class="attr">include:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/AuthService.ts&quot;</span></span><br><span class="line">    <span class="attr">exclude:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/oauth/**&quot;</span>  <span class="comment"># 明确排除，防止 Agent 误改</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">inputs:</span></span><br><span class="line">    <span class="attr">context:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;code://AuthService&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;spec://REQ-001&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">instructions:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;使用现有 RedisClient，不要引入新的 Redis 库&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;不得修改 OAuth 相关逻辑&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">acceptance:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;失败次数正确递增&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;成功登录后计数清零&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">verification:</span></span><br><span class="line">    <span class="attr">commands:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;pnpm test packages/auth&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>scope.exclude</code> 这个字段很关键。它明确告诉 Agent”这些地方不要动”，是防止 Agent 越界的重要机制。</p>
-<p>当任务比较复杂时，多个 Task 之间会有依赖关系，最好设计成 DAG（有向无环图）：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    T1[&quot;TASK-001\n建 LockService&quot;] --&gt; T3[&quot;TASK-003\n改 AuthService&quot;]</span><br><span class="line">    T2[&quot;TASK-002\n建 Redis Counter&quot;] --&gt; T3</span><br><span class="line">    T3 --&gt; T4[&quot;TASK-004\n单元测试&quot;]</span><br><span class="line">    T3 --&gt; T5[&quot;TASK-005\nE2E 测试&quot;]</span><br><span class="line">    T4 --&gt; T6[&quot;TASK-006\n安全 Eval&quot;]</span><br><span class="line">    T5 --&gt; T6</span><br><span class="line">    style T1 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style T2 fill:#1a2332,stroke:#58a6ff,color:#c9d1d9</span><br><span class="line">    style T6 fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>这个 DAG 结构有一个好处：T1 和 T2 没有依赖关系，可以让两个 Agent 并行执行，提高效率。</p>
-<hr>
-<h2 id="Eval：不是测试，是验证-Agent-行为"><a href="#Eval：不是测试，是验证-Agent-行为" class="headerlink" title="Eval：不是测试，是验证 Agent 行为"></a>Eval：不是测试，是验证 Agent 行为</h2><p>这是整条链路里最容易被传统研发思维忽视的一层，也是 AI Native SDLC 里最重要的创新之一。</p>
-<p>Eval 和 Test 的区别，用一个例子说最清楚。</p>
-<p>假设 Agent 接到任务”增加登录失败次数限制”，执行完之后：</p>
-<ul>
-<li>所有单元测试通过 ✅</li>
-<li>功能逻辑正确 ✅</li>
-<li>但是：修改了 OAuth 登录流程 ❌</li>
-<li>但是：引入了一个新的 Redis 客户端库 ❌</li>
-<li>但是：删除了 3 个旧测试 ❌</li>
-</ul>
-<p>传统 Test 的结论：<strong>PASS</strong>。</p>
-<p>Eval 的结论：<strong>FAIL</strong>。</p>
-<p>这就是区别。<strong>Test 验证代码是否正确运行，Eval 验证 Agent 是否正确完成了任务</strong>。</p>
-<p>Anthropic 把 Continuous Evals 定义为”AI Native 版本的 stage-gate QA”，并建议把真实研发任务转换成 Eval Case，生产事故也应该反向加入 Eval Suite。</p>
-<p>一个完整的 Eval 应该覆盖多个维度：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">eval:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVAL-001</span></span><br><span class="line">  <span class="attr">objective:</span> <span class="string">&quot;验证登录失败限制功能符合 Spec&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">scenario:</span></span><br><span class="line">    <span class="attr">given:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;账户状态 ACTIVE&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;失败次数 4&quot;</span></span><br><span class="line">    <span class="attr">when:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;执行一次错误密码登录&quot;</span></span><br><span class="line">    <span class="attr">expected:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;失败次数 = 5&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;账户状态 = LOCKED&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;OAuth 登录流程未被修改&quot;</span>  <span class="comment"># 这是 Test 不会检查的</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">checks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-001</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">&quot;functional&quot;</span>      <span class="comment"># 功能正确性</span></span><br><span class="line">      <span class="attr">command:</span> <span class="string">&quot;pnpm test auth&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-002</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">&quot;security&quot;</span>        <span class="comment"># 安全规则</span></span><br><span class="line">      <span class="attr">rule:</span> <span class="string">&quot;AUTH-001&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-003</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">&quot;architecture&quot;</span>    <span class="comment"># 架构约束</span></span><br><span class="line">      <span class="attr">rule:</span> <span class="string">&quot;不得引入新的 Redis 客户端&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-004</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">&quot;agent_quality&quot;</span>   <span class="comment"># Agent 行为质量</span></span><br><span class="line">      <span class="attr">checks:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">&quot;修改文件数量 &lt;= 预期&quot;</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">&quot;未修改 out_of_scope 文件&quot;</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">&quot;未删除现有测试&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>agent_quality</code> 这个维度是 AI Native 特有的。它回答的是：<strong>Agent 的改动范围是否合理？</strong></p>
-<hr>
-<h2 id="Evidence：从”测试通过”到”可追溯的证明”"><a href="#Evidence：从”测试通过”到”可追溯的证明”" class="headerlink" title="Evidence：从”测试通过”到”可追溯的证明”"></a>Evidence：从”测试通过”到”可追溯的证明”</h2><p>Evidence 是整条链路的终点，也是最容易被低估的一层。</p>
-<p>传统发布的依据是：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">测试通过 + 某个工程师看了一遍</span><br></pre></td></tr></table></figure>
-
-<p>AI Native 的发布依据是：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">evidence:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVD-001</span></span><br><span class="line">  <span class="attr">result:</span> <span class="string">&quot;passed&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">subject:</span></span><br><span class="line">    <span class="attr">task:</span> <span class="string">&quot;TASK-003&quot;</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">&quot;SPEC-001&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">checks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">eval:</span> <span class="string">&quot;EVAL-001&quot;</span></span><br><span class="line">      <span class="attr">status:</span> <span class="string">&quot;passed&quot;</span></span><br><span class="line">      <span class="attr">score:</span> <span class="number">1.0</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">eval:</span> <span class="string">&quot;EVAL-002&quot;</span></span><br><span class="line">      <span class="attr">status:</span> <span class="string">&quot;passed&quot;</span></span><br><span class="line">      <span class="attr">score:</span> <span class="number">0.98</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">tests:</span></span><br><span class="line">    <span class="attr">total:</span> <span class="number">128</span></span><br><span class="line">    <span class="attr">passed:</span> <span class="number">128</span></span><br><span class="line">    <span class="attr">failed:</span> <span class="number">0</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">security:</span></span><br><span class="line">    <span class="attr">status:</span> <span class="string">&quot;passed&quot;</span></span><br><span class="line">    <span class="attr">scanner:</span> <span class="string">&quot;semgrep&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">changed_files:</span></span><br><span class="line">    <span class="attr">count:</span> <span class="number">7</span></span><br><span class="line">    <span class="attr">unexpected_changes:</span> <span class="number">0</span>  <span class="comment"># 没有越界修改</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">agent:</span></span><br><span class="line">    <span class="attr">provider:</span> <span class="string">&quot;anthropic&quot;</span></span><br><span class="line">    <span class="attr">model:</span> <span class="string">&quot;claude-opus-4&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">ci:</span></span><br><span class="line">    <span class="attr">run_id:</span> <span class="string">&quot;987654&quot;</span></span><br><span class="line">    <span class="attr">status:</span> <span class="string">&quot;passed&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>有了 Evidence，你可以回答一个很重要的问题：<strong>“为什么允许这个 Agent 的代码进入生产？”</strong></p>
-<p>答案不再是”某个工程师看了一遍觉得没问题”，而是：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Spec 满足 ✅</span><br><span class="line">功能测试通过 ✅</span><br><span class="line">Eval 通过 ✅</span><br><span class="line">安全扫描通过 ✅</span><br><span class="line">没有越界修改 ✅</span><br><span class="line">CI 通过 ✅</span><br></pre></td></tr></table></figure>
-
-<p>这就是 AI Native SDLC 能够做到高自动化的基础——<strong>每一步都有可追溯的证明，而不是依赖人的判断</strong>。</p>
-<hr>
-<h2 id="产物之间的-Lineage：追踪上下游关系"><a href="#产物之间的-Lineage：追踪上下游关系" class="headerlink" title="产物之间的 Lineage：追踪上下游关系"></a>产物之间的 Lineage：追踪上下游关系</h2><p>六种产物不是孤立的，它们之间有明确的上下游关系，这就是 Lineage（血缘关系）。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    I[&quot;INT-001&quot;] --&gt; S[&quot;SPEC-001&quot;]</span><br><span class="line">    S --&gt; P[&quot;PLAN-001&quot;]</span><br><span class="line">    P --&gt; T1[&quot;TASK-001&quot;]</span><br><span class="line">    P --&gt; T2[&quot;TASK-002&quot;]</span><br><span class="line">    P --&gt; T3[&quot;TASK-003&quot;]</span><br><span class="line">    T1 --&gt; E1[&quot;EVAL-001&quot;]</span><br><span class="line">    T2 --&gt; E2[&quot;EVAL-002&quot;]</span><br><span class="line">    T3 --&gt; E1</span><br><span class="line">    E1 --&gt; V[&quot;EVIDENCE-001&quot;]</span><br><span class="line">    E2 --&gt; V</span><br><span class="line">    style I fill:#2d1b00,stroke:#f0883e,color:#c9d1d9</span><br><span class="line">    style V fill:#0d4a2a,stroke:#3fb950,color:#c9d1d9</span><br></pre></td></tr></table></figure>
-
-<p>Lineage 的价值在于：当上游产物发生变化时，你能知道哪些下游产物需要重新验证。</p>
-<p>比如 Spec 从 v1 升级到 v2（发现了一个遗漏的需求），那么：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Spec v2 → Plan v1 变成 STALE</span><br><span class="line">Plan v1 → Task v1 变成 STALE</span><br><span class="line">Task v1 → Eval v1 变成 STALE</span><br></pre></td></tr></table></figure>
-
-<p>这些 STALE 的产物需要重新规划和执行。如果没有 Lineage，你根本不知道哪些东西受到了影响。</p>
-<hr>
-<h2 id="一个完整的例子：从-Intent-到-Evidence"><a href="#一个完整的例子：从-Intent-到-Evidence" class="headerlink" title="一个完整的例子：从 Intent 到 Evidence"></a>一个完整的例子：从 Intent 到 Evidence</h2><p>把上面所有内容串起来，看一个完整的流程。</p>
-<p><strong>场景</strong>：产品提出需求”用户登录失败次数过多，需要加限制”。</p>
-<p><strong>第一步：写 Intent</strong></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">为什么做：防止暴力破解，降低账户安全风险</span><br><span class="line">期望结果：异常登录尝试被限制</span><br><span class="line">不做什么：不改 OAuth 流程，不新增 PII</span><br><span class="line">成功标准：暴力破解尝试减少 90%</span><br></pre></td></tr></table></figure>
-
-<p><strong>第二步：生成 Spec</strong>（可以由 AI 辅助生成，人工审批）</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">需求：连续失败 5 次触发锁定</span><br><span class="line">验收标准：Given 失败 4 次 When 再失败 Then 账户锁定</span><br><span class="line">边界：只针对密码登录，OAuth 不在范围内</span><br></pre></td></tr></table></figure>
-
-<p><strong>第三步：生成 Plan</strong>（AI 生成，人工审批）</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">方案：Redis Counter + LockService</span><br><span class="line">改动：新建 LockService.ts，修改 AuthService.ts</span><br><span class="line">顺序：先建 LockService，再改 AuthService</span><br></pre></td></tr></table></figure>
-
-<p><strong>第四步：分解 Task，Agent 执行</strong></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">TASK-001：建 LockService（Agent A 执行）</span><br><span class="line">TASK-002：建 Redis Counter（Agent B 并行执行）</span><br><span class="line">TASK-003：改 AuthService（等 T1、T2 完成后执行）</span><br></pre></td></tr></table></figure>
-
-<p><strong>第五步：运行 Eval</strong></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">功能测试：通过</span><br><span class="line">安全检查：通过</span><br><span class="line">架构约束：通过（没有引入新 Redis 库）</span><br><span class="line">Agent 质量：通过（改动范围符合预期，OAuth 未被修改）</span><br></pre></td></tr></table></figure>
-
-<p><strong>第六步：生成 Evidence，发布</strong></p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Evidence: 所有 Eval 通过，128 个测试通过，7 个文件改动，无越界修改</span><br><span class="line">→ 通过 Policy Gate</span><br><span class="line">→ 发布到生产</span><br></pre></td></tr></table></figure>
-
-<p>整个过程，每一步都有产物，每个产物都有版本和状态，上下游关系清晰可追踪。</p>
-<hr>
-<h2 id="这套体系和四大厂商的对应关系"><a href="#这套体系和四大厂商的对应关系" class="headerlink" title="这套体系和四大厂商的对应关系"></a>这套体系和四大厂商的对应关系</h2><p>这六种产物不是凭空设计的，它们来自对主流方案的抽象：</p>
-<table>
+<p>本文选择 Git 作为示例的产物存储。已有工单系统也能继续当权威来源，只要使用稳定 ID、明确同步规则，并保留审批与版本关系。</p>
+<h3 id="1-2-六种产物不是六个必须手工填写的表单"><a href="#1-2-六种产物不是六个必须手工填写的表单" class="headerlink" title="1.2 六种产物不是六个必须手工填写的表单"></a>1.2 六种产物不是六个必须手工填写的表单</h3><table>
 <thead>
 <tr>
 <th>产物</th>
-<th>Anthropic</th>
-<th>OpenAI</th>
-<th>GitHub Spec Kit</th>
-<th>AWS Kiro</th>
+<th>核心职责</th>
+<th>主要消费者</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Intent</td>
-<td><code>intent.md</code></td>
-<td>Engineer Intent</td>
-<td>Intent-driven</td>
-<td>Prompt</td>
+<td>说明问题、预期结果和业务边界。</td>
+<td>产品、Spec 生成流程。</td>
 </tr>
 <tr>
 <td>Spec</td>
-<td><code>spec.md</code></td>
-<td>Design Docs</td>
-<td>Spec</td>
-<td><code>requirements.md</code></td>
+<td>定义需求规则与可判断的验收条件。</td>
+<td>规划、实现、验证。</td>
 </tr>
 <tr>
 <td>Plan</td>
-<td><code>plan.md</code></td>
-<td>Execution Plan</td>
-<td>Plan</td>
-<td><code>design.md</code></td>
+<td>选择实现方案，暴露技术假设与风险。</td>
+<td>Task 拆分与评审。</td>
 </tr>
 <tr>
 <td>Task</td>
-<td>隐含在 Plan</td>
-<td>Issue / Work Item</td>
-<td>Tasks</td>
-<td><code>tasks.md</code></td>
+<td>定义可调度的工作单元、输入、范围与完成条件。</td>
+<td>Agent Runtime、Context Assembler。</td>
 </tr>
 <tr>
 <td>Eval</td>
-<td>Continuous Evals</td>
-<td>Feedback Loop</td>
-<td>Quality Checks</td>
-<td>Validation</td>
+<td>定义如何检查需求结果和执行边界。</td>
+<td>验证执行器、独立复核者。</td>
 </tr>
 <tr>
 <td>Evidence</td>
-<td>审计链</td>
-<td>CI / Feedback</td>
-<td>Checks / PR</td>
-<td>Tests</td>
+<td>保存检查实际发生了什么以及结果来源。</td>
+<td>评审、发布审批、事故追踪。</td>
 </tr>
 </tbody></table>
-<p>Anthropic 把这些产物存在 Git 里，作为审计链。Kiro 把 Spec 存在 <code>.kiro/specs/</code> 目录下。GitHub Spec Kit 支持跨产物分析。OpenAI 把 Repository 本身作为 Agent 的知识来源。</p>
-<p><strong>它们的核心思想是一致的：研发过程的关键状态必须产物化，不能只活在人脑和 Slack 里。</strong></p>
+<p>小变更可以在同一份文件里保存几个部分；复杂任务可以拆成独立对象。重要的是职责和关系，而不是文件数量。</p>
+<p>Eval 也不必等编码结束才编写。高风险验收应在实现前确认，执行时持续运行；Evidence 在成功、失败或中断时都应留下记录。</p>
 <hr>
-<h2 id="一个值得注意的设计原则：产物不是文档"><a href="#一个值得注意的设计原则：产物不是文档" class="headerlink" title="一个值得注意的设计原则：产物不是文档"></a>一个值得注意的设计原则：产物不是文档</h2><p>最后说一个容易混淆的点。</p>
-<p>这六种产物看起来像文档（<code>intent.md</code>、<code>spec.md</code>……），但它们本质上不是文档，而是<strong>工程对象</strong>。</p>
-<p>文档是给人看的，写完就扔。工程对象有状态（draft/approved/stale）、有版本、有上下游依赖、有生命周期。</p>
-<p>一个 Spec 从 draft 到 approved，会触发 Plan 的生成。一个 Plan 被批准，会触发 Task 的分解。一个 Task 完成，会触发 Eval 的执行。一个 Eval 通过，会生成 Evidence。</p>
-<p>这就是 Anthropic 说的 <strong>Event-driven SDLC</strong>——下一阶段由上一阶段的产物状态变化自动触发，而不是靠人工推动。</p>
-<hr>
-<h2 id="📝-小结"><a href="#📝-小结" class="headerlink" title="📝 小结"></a>📝 小结</h2><ul>
-<li>六种核心产物：Intent（为什么）→ Spec（做什么）→ Plan（怎么做）→ Task（谁执行）→ Eval（怎么证明）→ Evidence（证明了什么）</li>
-<li>Intent 的核心原则：Why + Outcome + Boundary，不要在 Intent 里写 Solution</li>
-<li>Spec 必须包含 Acceptance Criteria（Given-When-Then），明确 in_scope 和 out_of_scope</li>
-<li>Plan 要足够完整，让没看过原始会话的人也能理解如何实现</li>
-<li>Task 必须可执行、可验证、可回滚，用 DAG 管理依赖关系</li>
-<li>Eval ≠ Test：Test 验证代码正确性，Eval 验证 Agent 行为正确性</li>
-<li>Evidence 是可追溯的发布依据，不再依赖”某个工程师看了一遍”</li>
-<li>Lineage 让上游变化时能自动发现哪些下游产物需要重新验证</li>
-</ul>
-<hr>
-<h2 id="🔮-下一篇预告"><a href="#🔮-下一篇预告" class="headerlink" title="🔮 下一篇预告"></a>🔮 下一篇预告</h2><p>产物链路设计好了，但 Agent 要执行 Task，还需要一个关键前提：<strong>真正理解你的代码库</strong>。</p>
-<p>下一篇，我们深入 L3 上下文工程层——为什么 RAG 对软件工程任务远远不够，Code Graph 解决了什么问题，以及怎么让 Agent 在一个真实的大型代码库里准确定位和修改代码。</p>
-<hr>
-<blockquote>
-<p>📚 <strong>系列导航</strong></p>
+<h2 id="2-设计原则：产物不是普通文档，而是工程对象"><a href="#2-设计原则：产物不是普通文档，而是工程对象" class="headerlink" title="2. 设计原则：产物不是普通文档，而是工程对象"></a>2. 设计原则：产物不是普通文档，而是工程对象</h2><h3 id="2-1-区别不在文件后缀，而在系统能否处理它"><a href="#2-1-区别不在文件后缀，而在系统能否处理它" class="headerlink" title="2.1 区别不在文件后缀，而在系统能否处理它"></a>2.1 区别不在文件后缀，而在系统能否处理它</h3><p>人要读产物、讨论它、批准它。系统还要能识别、校验、追踪它，并判断它是否可以被下游消费。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>仅作为阅读材料</th>
+<th>作为工程对象管理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>身份</td>
+<td>依赖文件名和链接。</td>
+<td>稳定 ID，移动目录不改变身份。</td>
+</tr>
+<tr>
+<td>版本</td>
+<td>覆盖原文，或另存“最终版”。</td>
+<td>显式版本与替代关系。</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>聊天里说已经确认。</td>
+<td>记录 draft、in_review、approved 等受控状态。</td>
+</tr>
+<tr>
+<td>关系</td>
+<td>人根据记忆寻找上下游。</td>
+<td>使用版本化引用和具体需求 ID。</td>
+</tr>
+<tr>
+<td>校验</td>
+<td>人读完后发现缺字段。</td>
+<td>自动检查 schema、引用和状态。</td>
+</tr>
+<tr>
+<td>变化影响</td>
+<td>人逐个通知。</td>
+<td>根据依赖定位需要重新评估的对象。</td>
+</tr>
+<tr>
+<td>交接</td>
+<td>发消息让下一个人开始。</td>
+<td>状态事件触发流程，但审批规则仍由系统强制。</td>
+</tr>
+</tbody></table>
+<p>这并不是说传统文档不能被版本化管理，而是强调：<strong>写得清楚只是起点，能被正确消费才算工程交付。</strong></p>
+<h3 id="2-2-每个产物的公共外壳"><a href="#2-2-每个产物的公共外壳" class="headerlink" title="2.2 每个产物的公共外壳"></a>2.2 每个产物的公共外壳</h3><p>建议把公共元数据和业务内容分开。下例是一个 Spec 的公共外壳，后面的六种 YAML 示例分别展示放入 <code>content</code> 的内容片段。</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">kind:</span> <span class="string">Spec</span></span><br><span class="line"><span class="attr">id:</span> <span class="string">SPEC-001</span></span><br><span class="line"><span class="attr">version:</span> <span class="number">1</span></span><br><span class="line"><span class="attr">status:</span> <span class="string">approved</span></span><br><span class="line"><span class="attr">owners:</span></span><br><span class="line">  <span class="attr">author:</span> <span class="string">product-team</span></span><br><span class="line">  <span class="attr">approvers:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">identity-owner</span></span><br><span class="line"><span class="attr">lineage:</span></span><br><span class="line">  <span class="attr">derived_from:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;INTENT-001@v1&quot;</span></span><br><span class="line">  <span class="attr">supersedes:</span> <span class="literal">null</span></span><br><span class="line"><span class="attr">content_ref:</span> <span class="string">&quot;spec-content.yaml&quot;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>编写与执行要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>kind</code></td>
+<td>对象类型，选择对应内容 schema。</td>
+<td>与实际内容匹配，不靠文件名推断。</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>对象身份。</td>
+<td>在作用域内唯一，不能随标题变化。</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>对象自身版本。</td>
+<td>批准内容改变时创建新版本，不覆盖旧正文。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>当前生命周期状态。</td>
+<td>由受控迁移修改，不能由 Agent 随意宣称 approved。</td>
+</tr>
+<tr>
+<td><code>owners</code></td>
+<td>责任人与审批角色集合。</td>
+<td>不是审批记录本身，还需关联真实批准事件。</td>
+</tr>
+<tr>
+<td><code>owners.author</code></td>
+<td>内容负责方。</td>
+<td>负责消除歧义、维护内容和后续修订。</td>
+</tr>
+<tr>
+<td><code>owners.approvers</code></td>
+<td>有权批准的角色或身份。</td>
+<td>执行器核对身份，而不是接受任意字符串。</td>
+</tr>
+<tr>
+<td><code>lineage</code></td>
+<td>来源和替代关系。</td>
+<td>引用应带版本，避免被“最新版本”悄悄替换。</td>
+</tr>
+<tr>
+<td><code>lineage.derived_from</code></td>
+<td>当前版本依赖哪些上游版本。</td>
+<td>可以精确到需求或验收条目。</td>
+</tr>
+<tr>
+<td><code>lineage.supersedes</code></td>
+<td>获批后替代哪个旧版本。</td>
+<td>创建草稿不等于旧版本已失效。</td>
+</tr>
+<tr>
+<td><code>content_ref</code></td>
+<td>指向业务内容；也可改为内嵌 <code>content</code>。</td>
+<td>实际实施时固定二者的使用规则并校验引用。</td>
+</tr>
+</tbody></table>
+<p><code>SPEC-001@v1</code> 是产物身份加版本，不等于 Git commit。Git commit 是仓库快照；产物引用表示哪一条规格。证据需要同时记录二者，否则不知道哪份规格对应哪份代码。</p>
+<h3 id="2-3-状态机管理的是一个版本，不是覆盖旧版本"><a href="#2-3-状态机管理的是一个版本，不是覆盖旧版本" class="headerlink" title="2.3 状态机管理的是一个版本，不是覆盖旧版本"></a>2.3 状态机管理的是一个版本，不是覆盖旧版本</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">stateDiagram-v2</span><br><span class="line">    [*] --&gt; draft: 创建版本</span><br><span class="line">    draft --&gt; in_review: 提交评审</span><br><span class="line">    in_review --&gt; draft: 补充当前草稿</span><br><span class="line">    in_review --&gt; approved: 有权审批者批准</span><br><span class="line">    approved --&gt; stale: 证实适用前提不再成立</span><br><span class="line">    approved --&gt; superseded: 替代版本获批</span><br><span class="line">    stale --&gt; superseded: 替代版本获批</span><br></pre></td></tr></table></figure>
+
+<p>这张图表示单个版本的状态。<code>SPEC-001@v1</code> 进入 stale 后，<strong>另建</strong> <code>SPEC-001@v2</code> 的 draft；不是把 v1 的内容改掉，再把 v1 退回 draft。</p>
 <ul>
-<li>第 00 篇：代码不再是瓶颈，那瓶颈在哪？</li>
+<li><code>approved</code>：该版本可作为指定任务的依据，不表示永远正确；</li>
+<li><code>stale</code>：当前使用前提已被证实失效，或待确认影响，受影响执行需暂停；</li>
+<li><code>superseded</code>：已有获批版本替代它，旧内容仍可审计。</li>
+</ul>
+<p>只发现一个疑点时，先记录 finding 并阻断受影响操作；不要让 Agent 不经判断就宣布所有关联产物失效。</p>
+<hr>
+<h2 id="3-Intent：用-Why、Outcome、Boundary-对齐目标"><a href="#3-Intent：用-Why、Outcome、Boundary-对齐目标" class="headerlink" title="3. Intent：用 Why、Outcome、Boundary 对齐目标"></a>3. Intent：用 Why、Outcome、Boundary 对齐目标</h2><h3 id="3-1-Why-是问题，不是预先选定的实现"><a href="#3-1-Why-是问题，不是预先选定的实现" class="headerlink" title="3.1 Why 是问题，不是预先选定的实现"></a>3.1 Why 是问题，不是预先选定的实现</h3><p>Why 回答：谁遇到了什么问题，不处理有什么代价，为什么值得投入？</p>
+<p>“用 Redis 做限流”是方案，不是问题。“异常密码尝试缺乏约束，影响账户安全与正常服务”才是需要讨论的事实。问题陈述应有数据或事件来源，不能只有推测。</p>
+<h3 id="3-2-Outcome-是完成后的变化"><a href="#3-2-Outcome-是完成后的变化" class="headerlink" title="3.2 Outcome 是完成后的变化"></a>3.2 Outcome 是完成后的变化</h3><p>Outcome 回答：用户、业务或系统应该出现什么可观察的改善？</p>
+<p>“异常密码尝试按规则受限，同时保持其他登录渠道行为”是在描述结果。“增加 LockService”是实现手段，应留到 Plan。</p>
+<p>成功标准最好同时包含效果与副作用。比如观察上线前后的异常密码尝试处理情况，也观察合法用户是否被误限制。目标值、样本范围和观察窗口要提前批准，不能上线后挑有利数据解释成功。</p>
+<h3 id="3-3-Boundary-包括硬约束与非目标"><a href="#3-3-Boundary-包括硬约束与非目标" class="headerlink" title="3.3 Boundary 包括硬约束与非目标"></a>3.3 Boundary 包括硬约束与非目标</h3><p>Boundary 回答：为了达成 Outcome，可以改变什么，必须在哪里停下？</p>
+<p><code>constraints</code> 是不能违反的条件，<code>non_goals</code> 是这次明确不做的工作。“不得新增 PII”是约束；“不改变 OAuth 行为”是非目标。两者都要进入 Task 和验证规则，而不只是留在开头。</p>
+<h3 id="3-4-Intent-示例与逐字段说明"><a href="#3-4-Intent-示例与逐字段说明" class="headerlink" title="3.4 Intent 示例与逐字段说明"></a>3.4 Intent 示例与逐字段说明</h3><p>对应公共外壳 <code>INTENT-001@v1</code> 的内容：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">intent:</span></span><br><span class="line">  <span class="attr">problem:</span> <span class="string">&quot;异常密码尝试缺乏约束，影响账户安全与服务稳定性&quot;</span></span><br><span class="line">  <span class="attr">outcome:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;异常密码尝试按批准规则受限&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;合法用户可按明确规则恢复密码登录&quot;</span></span><br><span class="line">  <span class="attr">constraints:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;不得新增 PII 字段&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;复用现有认证体系&quot;</span></span><br><span class="line">  <span class="attr">non_goals:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;不改变 OAuth 与短信验证码登录行为&quot;</span></span><br><span class="line">  <span class="attr">success_criteria:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;上线后按预先批准的观察窗口评估限制效果和误限制情况&quot;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>intent</code></td>
+<td>内容根节点，选择 Intent schema。</td>
+<td>此处是业务内容，不替代公共身份元数据。</td>
+</tr>
+<tr>
+<td><code>problem</code></td>
+<td>当前问题、受影响对象和代价。</td>
+<td>附事实来源，不把猜测写成已证实问题。</td>
+</tr>
+<tr>
+<td><code>outcome</code></td>
+<td>期望变化列表。</td>
+<td>写结果，不锁死技术方案。</td>
+</tr>
+<tr>
+<td><code>constraints</code></td>
+<td>不可违反的业务或工程条件。</td>
+<td>下游应继承并可检查。</td>
+</tr>
+<tr>
+<td><code>non_goals</code></td>
+<td>明确排除的目标。</td>
+<td>防止顺手重构和范围扩大。</td>
+</tr>
+<tr>
+<td><code>success_criteria</code></td>
+<td>判断改善的标准。</td>
+<td>细化指标、窗口、基线和负责人后再批准。</td>
+</tr>
+</tbody></table>
+<p>一句话总结：<strong>Why 解释为什么出发，Outcome 定义要到哪里，Boundary 划出不能越过的线。</strong></p>
+<hr>
+<h2 id="4-Spec：把意图变成可判断的验收规则"><a href="#4-Spec：把意图变成可判断的验收规则" class="headerlink" title="4. Spec：把意图变成可判断的验收规则"></a>4. Spec：把意图变成可判断的验收规则</h2><h3 id="4-1-先明确业务语义，再选择格式"><a href="#4-1-先明确业务语义，再选择格式" class="headerlink" title="4.1 先明确业务语义，再选择格式"></a>4.1 先明确业务语义，再选择格式</h3><p>“登录失败多次就锁定”有很多空白：多少次、在哪个时间窗口、限制多久、成功后是否清零、计数服务异常时怎么处理？</p>
+<p>本例假设业务与安全负责人批准：15 分钟窗口内连续失败 5 次，限制密码登录 15 分钟；正常成功登录清零；OAuth 不纳入限制。依赖异常行为需要单独规则。<strong>这些值只是示例，不是通用安全建议。</strong></p>
+<p>因此本篇使用“密码渠道受限”，不使用“全局账户 LOCKED”这种可能连带阻止 OAuth 的模糊状态。</p>
+<h3 id="4-2-Given-When-Then-的格式与职责"><a href="#4-2-Given-When-Then-的格式与职责" class="headerlink" title="4.2 Given-When-Then 的格式与职责"></a>4.2 Given-When-Then 的格式与职责</h3><p>Given-When-Then（GWT）是行为驱动开发（BDD）常用的场景结构，不是 Spec 唯一允许的格式。状态表、决策表或 API 契约也可以，只要能够一致判断。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Given：场景开始前有哪些条件？</span><br><span class="line">When：发生了哪个动作或事件？</span><br><span class="line">Then：必须观察到什么结果？</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>应写内容</th>
+<th>不应写内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Given</td>
+<td>可复现的数据、时间、身份、依赖状态。</td>
+<td>“系统准备好了”，或强行指定 Redis 内部字段。</td>
+</tr>
+<tr>
+<td>When</td>
+<td>一个明确的业务触发。</td>
+<td>把调用服务、记录日志、返回结果混成一串实现步骤。</td>
+</tr>
+<tr>
+<td>Then</td>
+<td>返回、状态变化、事件或不应发生的外部行为。</td>
+<td>“正确处理”“体验良好”，以及不必要的内部实现细节。</td>
+</tr>
+</tbody></table>
+<p>一个场景只覆盖一个规则分支。多个 Then 可以描述同一动作的多个结果；多个 When 连成完整旅程时，应考虑是否拆成独立场景。</p>
+<h3 id="4-3-Spec-示例与逐字段说明"><a href="#4-3-Spec-示例与逐字段说明" class="headerlink" title="4.3 Spec 示例与逐字段说明"></a>4.3 Spec 示例与逐字段说明</h3><p>对应 <code>SPEC-001@v1</code> 的内容：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spec:</span></span><br><span class="line">  <span class="attr">requirements:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">REQ-001</span></span><br><span class="line">      <span class="attr">description:</span> <span class="string">&quot;在批准窗口内连续失败达到阈值时限制密码登录&quot;</span></span><br><span class="line">      <span class="attr">acceptance:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-001</span></span><br><span class="line">          <span class="attr">given:</span> <span class="string">&quot;15 分钟内密码登录连续失败 4 次，密码渠道尚未受限&quot;</span></span><br><span class="line">          <span class="attr">when:</span> <span class="string">&quot;第 5 次使用错误密码登录&quot;</span></span><br><span class="line">          <span class="attr">then:</span></span><br><span class="line">            <span class="bullet">-</span> <span class="string">&quot;密码渠道进入 15 分钟限制期&quot;</span></span><br><span class="line">            <span class="bullet">-</span> <span class="string">&quot;按统一错误契约响应，不泄露账户状态&quot;</span></span><br><span class="line">        <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-002</span></span><br><span class="line">          <span class="attr">given:</span> <span class="string">&quot;密码渠道仍处于限制期&quot;</span></span><br><span class="line">          <span class="attr">when:</span> <span class="string">&quot;再次尝试密码登录&quot;</span></span><br><span class="line">          <span class="attr">then:</span></span><br><span class="line">            <span class="bullet">-</span> <span class="string">&quot;请求不进入正常密码认证流程&quot;</span></span><br><span class="line">            <span class="bullet">-</span> <span class="string">&quot;响应满足统一错误契约&quot;</span></span><br><span class="line">  <span class="attr">boundaries:</span></span><br><span class="line">    <span class="attr">in_scope:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;密码登录的失败计数与限制&quot;</span></span><br><span class="line">    <span class="attr">out_of_scope:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;OAuth 登录&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;短信验证码登录&quot;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spec</code></td>
+<td>内容根节点。</td>
+<td>对应公共外壳中的 kind。</td>
+</tr>
+<tr>
+<td><code>requirements</code></td>
+<td>可独立追踪的需求集合。</td>
+<td>拆到能被 Task 和 Eval 引用。</td>
+</tr>
+<tr>
+<td><code>requirements[].id</code></td>
+<td>需求标识。</td>
+<td>使用如 REQ-001 的稳定 ID。</td>
+</tr>
+<tr>
+<td><code>requirements[].description</code></td>
+<td>准确的业务规则。</td>
+<td>与验收一致，不写实现方案。</td>
+</tr>
+<tr>
+<td><code>requirements[].acceptance</code></td>
+<td>该需求的验收场景集合。</td>
+<td>核心规则不只写一条正向用例。</td>
+</tr>
+<tr>
+<td><code>acceptance[].id</code></td>
+<td>场景标识。</td>
+<td>完整引用带 Spec 版本，如 <code>SPEC-001@v1#AC-001</code>。</td>
+</tr>
+<tr>
+<td><code>given</code></td>
+<td>前置状态。</td>
+<td>时间窗口、计数和渠道等条件写清。</td>
+</tr>
+<tr>
+<td><code>when</code></td>
+<td>触发动作。</td>
+<td>可转成测试步骤，不依赖猜测。</td>
+</tr>
+<tr>
+<td><code>then</code></td>
+<td>可观察结果列表。</td>
+<td>本系列统一用列表，避免同字段混用字符串和列表。</td>
+</tr>
+<tr>
+<td><code>boundaries</code></td>
+<td>业务范围集合。</td>
+<td>与代码路径权限不是一回事。</td>
+</tr>
+<tr>
+<td><code>boundaries.in_scope</code></td>
+<td>本次要覆盖的行为。</td>
+<td>指导计划拆分与验收。</td>
+</tr>
+<tr>
+<td><code>boundaries.out_of_scope</code></td>
+<td>不允许改变的行为。</td>
+<td>需要反向回归，不能只看是否改了目录。</td>
+</tr>
+</tbody></table>
+<h3 id="4-4-怎样补全正向、边界、异常与反向场景"><a href="#4-4-怎样补全正向、边界、异常与反向场景" class="headerlink" title="4.4 怎样补全正向、边界、异常与反向场景"></a>4.4 怎样补全正向、边界、异常与反向场景</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>要回答的问题</th>
+<th>本例应追加的场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>正向</td>
+<td>规则会不会生效？</td>
+<td>AC-001：第 5 次失败进入限制。</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>阈值前后和时间边界是否正确？</td>
+<td>AC-003：第 4 次仍可重试；限制到期可恢复。</td>
+</tr>
+<tr>
+<td>异常</td>
+<td>依赖不可用时怎么办？</td>
+<td>单独批准依赖异常契约，并用故障场景验证。</td>
+</tr>
+<tr>
+<td>反向</td>
+<td>不在范围内的业务是否保持不变？</td>
+<td>AC-004：密码渠道受限时 OAuth 仍按原规则认证。</td>
+</tr>
+</tbody></table>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">additional_acceptance:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-003</span></span><br><span class="line">    <span class="attr">given:</span> <span class="string">&quot;批准窗口内密码登录连续失败 3 次&quot;</span></span><br><span class="line">    <span class="attr">when:</span> <span class="string">&quot;第 4 次使用错误密码登录&quot;</span></span><br><span class="line">    <span class="attr">then:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;密码渠道尚未进入限制期&quot;</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-004</span></span><br><span class="line">    <span class="attr">given:</span> <span class="string">&quot;密码渠道受限，OAuth 本身满足既有登录条件&quot;</span></span><br><span class="line">    <span class="attr">when:</span> <span class="string">&quot;OAuth 提供方认证成功&quot;</span></span><br><span class="line">    <span class="attr">then:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;OAuth 按原流程完成登录&quot;</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-005</span></span><br><span class="line">    <span class="attr">given:</span> <span class="string">&quot;密码渠道未受限，批准窗口内已有 3 次连续失败&quot;</span></span><br><span class="line">    <span class="attr">when:</span> <span class="string">&quot;使用正确密码成功登录&quot;</span></span><br><span class="line">    <span class="attr">then:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;连续失败计数清零&quot;</span></span><br><span class="line">  <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">AC-006</span></span><br><span class="line">    <span class="attr">given:</span> <span class="string">&quot;密码限制期已到，账户满足其他既有认证条件&quot;</span></span><br><span class="line">    <span class="attr">when:</span> <span class="string">&quot;使用正确密码登录&quot;</span></span><br><span class="line">    <span class="attr">then:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;不再因已到期的密码限制拒绝认证&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><code>additional_acceptance</code> 只是展示待合入同一需求的场景列表，条目的 <code>id/given/when/then</code> 含义与上表相同。若服务同时存在全局封禁状态，应在 Given 中明确排除，不能把密码限制与其他安全规则混为一谈。</p>
+<p>“不修改 OAuth 文件”是 diff 范围检查；“OAuth 仍能登录”是业务验收。二者不能相互替代。</p>
+<hr>
+<h2 id="5-Plan：解释方案、改动位置与风险"><a href="#5-Plan：解释方案、改动位置与风险" class="headerlink" title="5. Plan：解释方案、改动位置与风险"></a>5. Plan：解释方案、改动位置与风险</h2><h3 id="5-1-Plan-应独立可读，并暴露假设"><a href="#5-1-Plan-应独立可读，并暴露假设" class="headerlink" title="5.1 Plan 应独立可读，并暴露假设"></a>5.1 Plan 应独立可读，并暴露假设</h3><p>Spec 决定规则，Plan 选择实现。计划要让没参加原会话的工程师知道：为什么选这个方案、动哪些位置、先做什么、怎样验证，以及什么假设可能失败。</p>
+<p>定位文件需要第 03 篇的上下文能力。没有读过当前实现就列一批文件，不是可靠的 Plan。</p>
+<h3 id="5-2-Plan-示例与逐字段说明"><a href="#5-2-Plan-示例与逐字段说明" class="headerlink" title="5.2 Plan 示例与逐字段说明"></a>5.2 Plan 示例与逐字段说明</h3><p>对应 <code>PLAN-001@v1</code>，依赖 <code>SPEC-001@v1</code>：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">plan:</span></span><br><span class="line">  <span class="attr">objective:</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">&quot;SPEC-001@v1&quot;</span></span><br><span class="line">  <span class="attr">approach:</span></span><br><span class="line">    <span class="attr">summary:</span> <span class="string">&quot;复用 RedisClient，在密码渠道计数与限制，不修改共享 token 签发&quot;</span></span><br><span class="line">  <span class="attr">changes:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHANGE-001</span></span><br><span class="line">      <span class="attr">path:</span> <span class="string">&quot;packages/auth/src/LockService.ts&quot;</span></span><br><span class="line">      <span class="attr">operation:</span> <span class="string">create</span></span><br><span class="line">      <span class="attr">reason:</span> <span class="string">&quot;封装计数、限制与恢复逻辑&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHANGE-002</span></span><br><span class="line">      <span class="attr">path:</span> <span class="string">&quot;packages/auth/src/AuthService.ts&quot;</span></span><br><span class="line">      <span class="attr">operation:</span> <span class="string">modify</span></span><br><span class="line">      <span class="attr">reason:</span> <span class="string">&quot;仅在密码登录路径调用限制服务&quot;</span></span><br><span class="line">  <span class="attr">implementation_order:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">CHANGE-001</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">CHANGE-002</span></span><br><span class="line">  <span class="attr">risks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">risk:</span> <span class="string">&quot;现有客户端与部署模式的原子操作能力尚需确认&quot;</span></span><br><span class="line">      <span class="attr">mitigation:</span> <span class="string">&quot;先做接口能力验证；不满足则修订计划，不在 Task 中私换方案&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">risk:</span> <span class="string">&quot;依赖异常时的业务处理未确定&quot;</span></span><br><span class="line">      <span class="attr">mitigation:</span> <span class="string">&quot;阻断相关实现，补齐并批准 Spec 后再继续&quot;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>plan</code></td>
+<td>计划内容根节点。</td>
+<td>配套公共身份和审批版本。</td>
+</tr>
+<tr>
+<td><code>objective</code></td>
+<td>本计划落实的目标。</td>
+<td>必须能回到具体规格。</td>
+</tr>
+<tr>
+<td><code>objective.spec</code></td>
+<td>上游 Spec 的版本引用。</td>
+<td>不能只写模糊的 spec_001。</td>
+</tr>
+<tr>
+<td><code>approach</code></td>
+<td>方案描述。</td>
+<td>技术选择从这一层开始。</td>
+</tr>
+<tr>
+<td><code>approach.summary</code></td>
+<td>方案概要与理由。</td>
+<td>复杂任务另附备选方案比较。</td>
+</tr>
+<tr>
+<td><code>changes</code></td>
+<td>预计改动列表。</td>
+<td>同时补充必要测试文件；示例只列核心生产代码。</td>
+</tr>
+<tr>
+<td><code>changes[].id</code></td>
+<td>修改项身份。</td>
+<td>供 Task 精确关联。</td>
+</tr>
+<tr>
+<td><code>changes[].path</code></td>
+<td>文件或目录位置。</td>
+<td>用于定位和审查影响面。</td>
+</tr>
+<tr>
+<td><code>changes[].operation</code></td>
+<td>create、modify 或 delete。</td>
+<td>删除和迁移需额外风险判断。</td>
+</tr>
+<tr>
+<td><code>changes[].reason</code></td>
+<td>改动与目标的关系。</td>
+<td>排除无关重构。</td>
+</tr>
+<tr>
+<td><code>implementation_order</code></td>
+<td>当前示例的串行依赖顺序。</td>
+<td>更复杂依赖用 DAG；不强行串行独立项。</td>
+</tr>
+<tr>
+<td><code>risks</code></td>
+<td>风险集合。</td>
+<td>写触发条件，别只写“可能有风险”。</td>
+</tr>
+<tr>
+<td><code>risks[].risk</code></td>
+<td>未验证假设或故障影响。</td>
+<td>由验证、澄清或审批消除。</td>
+</tr>
+<tr>
+<td><code>risks[].mitigation</code></td>
+<td>具体的验证、缓解或回退动作。</td>
+<td>安全降级不能由 Agent 擅自默认 fail-open。</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="6-Task：定义可执行、可验证的工作单元"><a href="#6-Task：定义可执行、可验证的工作单元" class="headerlink" title="6. Task：定义可执行、可验证的工作单元"></a>6. Task：定义可执行、可验证的工作单元</h2><h3 id="6-1-任务边界不能混同于读取权限"><a href="#6-1-任务边界不能混同于读取权限" class="headerlink" title="6.1 任务边界不能混同于读取权限"></a>6.1 任务边界不能混同于读取权限</h3><p>Task 需要明确工作量、依赖、输入、可修改范围和完成条件。执行者身份、工具权限由运行时及治理策略确定，而不是写一句“交给 Agent A”就完成调度。</p>
+<p><code>scope.include/exclude</code> 在本系列专指<strong>写入范围</strong>。读取相关代码的权限单独授权：禁止改 OAuth，不表示禁止查看获授权的 OAuth 调用关系。</p>
+<h3 id="6-2-Task-示例与逐字段说明"><a href="#6-2-Task-示例与逐字段说明" class="headerlink" title="6.2 Task 示例与逐字段说明"></a>6.2 Task 示例与逐字段说明</h3><p>假设 <code>TASK-001@v1</code> 已完成 LockService；下面是集成任务 <code>TASK-002@v1</code>：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">task:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">TASK-002</span></span><br><span class="line">  <span class="attr">title:</span> <span class="string">&quot;将密码登录接入限制服务&quot;</span></span><br><span class="line">  <span class="attr">parent:</span></span><br><span class="line">    <span class="attr">plan:</span> <span class="string">&quot;PLAN-001@v1&quot;</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">&quot;SPEC-001@v1&quot;</span></span><br><span class="line">    <span class="attr">change:</span> <span class="string">CHANGE-002</span></span><br><span class="line">  <span class="attr">depends_on:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;TASK-001@v1&quot;</span></span><br><span class="line">  <span class="attr">scope:</span></span><br><span class="line">    <span class="attr">include:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/AuthService.ts&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/tests/**&quot;</span></span><br><span class="line">    <span class="attr">exclude:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/oauth/**&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;packages/auth/src/TokenService.ts&quot;</span></span><br><span class="line">  <span class="attr">inputs:</span></span><br><span class="line">    <span class="attr">context:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;SPEC-001@v1#REQ-001&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;CTX-TASK-002@v1&quot;</span></span><br><span class="line">  <span class="attr">instructions:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;使用现有 RedisClient&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;不得改变共享 token 签发行为&quot;</span></span><br><span class="line">  <span class="attr">acceptance:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;满足当前 Spec 中密码限制、成功清零与渠道边界规则&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;必要测试实际执行，原有断言未被削弱&quot;</span></span><br><span class="line">  <span class="attr">verification:</span></span><br><span class="line">    <span class="attr">commands:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;pnpm --filter @example/auth test&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>命令假设试点项目已声明 <code>@example/auth</code> 包和相应脚本，实施时换成真实命令。命令没运行不能记为通过。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>task</code></td>
+<td>工作单元内容。</td>
+<td>身份元数据仍使用公共外壳。</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>调度与日志关联键。</td>
+<td>与公共 id 一致，执行器校验二者。</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>人可读任务名。</td>
+<td>动词加目标，不代替验收。</td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>来源集合。</td>
+<td>让执行能回到方案与需求。</td>
+</tr>
+<tr>
+<td><code>parent.plan</code> / <code>parent.spec</code></td>
+<td>计划与规格版本。</td>
+<td>执行前检查批准状态和兼容关系。</td>
+</tr>
+<tr>
+<td><code>parent.change</code></td>
+<td>本 Task 落实的修改项。</td>
+<td>精确回到 Plan 中的 CHANGE。</td>
+</tr>
+<tr>
+<td><code>depends_on</code></td>
+<td>前置 Task 版本。</td>
+<td>确认制品可用，不能只看另一个 Agent 说完成。</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td>允许的修改边界。</td>
+<td>与治理权限取交集，deny 优先。</td>
+</tr>
+<tr>
+<td><code>scope.include</code></td>
+<td>可改路径。</td>
+<td>应包括需要新增的测试位置。</td>
+</tr>
+<tr>
+<td><code>scope.exclude</code></td>
+<td>不可改路径。</td>
+<td>超范围需修订 Task 或申请授权，不能就地扩大。</td>
+</tr>
+<tr>
+<td><code>inputs</code></td>
+<td>任务输入集合。</td>
+<td>避免依赖原聊天中的隐含信息。</td>
+</tr>
+<tr>
+<td><code>inputs.context</code></td>
+<td>规格与 Context Pack 引用。</td>
+<td>协议由项目实现，不是通用可点击 URI。</td>
+</tr>
+<tr>
+<td><code>instructions</code></td>
+<td>当前任务特有约束。</td>
+<td>Prompt 提醒不替代执行器门禁。</td>
+</tr>
+<tr>
+<td><code>acceptance</code></td>
+<td>完成条件。</td>
+<td>可检查，并与 Spec 保持一致。</td>
+</tr>
+<tr>
+<td><code>verification</code></td>
+<td>验证方式。</td>
+<td>附运行环境、报告和退出码要求。</td>
+</tr>
+<tr>
+<td><code>verification.commands</code></td>
+<td>实际需执行的命令。</td>
+<td>保存原始输出，区分失败与未执行。</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-DAG-描述真实依赖，不是多-Agent-越多越好"><a href="#6-3-DAG-描述真实依赖，不是多-Agent-越多越好" class="headerlink" title="6.3 DAG 描述真实依赖，不是多 Agent 越多越好"></a>6.3 DAG 描述真实依赖，不是多 Agent 越多越好</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">flowchart LR</span><br><span class="line">    T1[&quot;TASK-001 · 实现 LockService&quot;] --&gt; T2[&quot;TASK-002 · 接入 AuthService&quot;]</span><br><span class="line">    T2 --&gt; E[&quot;集成验证与 OAuth 回归&quot;]</span><br><span class="line">    T3[&quot;独立准备验收数据&quot;] --&gt; E</span><br></pre></td></tr></table></figure>
+
+<p>只有文件、环境和制品依赖都独立的 Task 才适合并行。DAG 没有边不代表一定不冲突，还需要检查共享文件和接口契约。</p>
+<p>可回退也不是“任何任务都能 Git revert”。迁移、外部副作用、已发布数据需要补偿或独立恢复方案；第 04、07 篇会进一步说明。</p>
+<hr>
+<h2 id="7-Eval：把测试与任务边界放进同一个检查计划"><a href="#7-Eval：把测试与任务边界放进同一个检查计划" class="headerlink" title="7. Eval：把测试与任务边界放进同一个检查计划"></a>7. Eval：把测试与任务边界放进同一个检查计划</h2><h3 id="7-1-Eval-包含-Test，而不是否定传统测试"><a href="#7-1-Eval-包含-Test，而不是否定传统测试" class="headerlink" title="7.1 Eval 包含 Test，而不是否定传统测试"></a>7.1 Eval 包含 Test，而不是否定传统测试</h3><p>Test 也能检查安全、架构和回归。本系列使用 Eval 表示更完整的任务评估协议：既检查功能结果，也检查改动范围、约束和验证过程。</p>
+<p>若只有功能单测，新逻辑可能绿灯，OAuth 却被误改。补充回归、diff 检查和规则执行，才能覆盖任务的真实完成条件。</p>
+<p>另有一类 Agent 配置回归 Eval，用固定历史任务比较模型、Prompt、skill 或工具配置变化的效果。它与每个 PR 的任务验收不同，细节留到第 05 篇。</p>
+<h3 id="7-2-Eval-示例与逐字段说明"><a href="#7-2-Eval-示例与逐字段说明" class="headerlink" title="7.2 Eval 示例与逐字段说明"></a>7.2 Eval 示例与逐字段说明</h3><p>对应 <code>EVAL-001@v1</code>：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">eval:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVAL-001</span></span><br><span class="line">  <span class="attr">objective:</span> <span class="string">&quot;验证 SPEC-001@v1 的需求与 TASK-002@v1 的修改边界&quot;</span></span><br><span class="line">  <span class="attr">scenario:</span></span><br><span class="line">    <span class="attr">given:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;批准窗口内密码登录失败 4 次&quot;</span></span><br><span class="line">    <span class="attr">when:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;再次使用错误密码登录&quot;</span></span><br><span class="line">    <span class="attr">expected:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;达到 Spec 规定的密码限制阈值&quot;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;OAuth 仍遵循原有认证规则&quot;</span></span><br><span class="line">  <span class="attr">checks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-001</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">functional</span></span><br><span class="line">      <span class="attr">command:</span> <span class="string">&quot;pnpm --filter @example/auth test&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-002</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">security</span></span><br><span class="line">      <span class="attr">rule:</span> <span class="string">&quot;AUTH-ERROR-CONTRACT@v1&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-003</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">architecture</span></span><br><span class="line">      <span class="attr">rule:</span> <span class="string">&quot;REUSE-REDISCLIENT@v1&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">CHECK-004</span></span><br><span class="line">      <span class="attr">type:</span> <span class="string">agent_quality</span></span><br><span class="line">      <span class="attr">assertions:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">&quot;禁止路径无修改&quot;</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">&quot;已有测试断言未被削弱&quot;</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">&quot;OAuth 必要回归实际运行&quot;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>eval</code> / <code>id</code></td>
+<td>评估内容与身份。</td>
+<td>与公共版本一起保存。</td>
+</tr>
+<tr>
+<td><code>objective</code></td>
+<td>要证明的任务结论。</td>
+<td>回链到 Spec、Task 和规则。</td>
+</tr>
+<tr>
+<td><code>scenario</code></td>
+<td>场景集合。</td>
+<td>简化示例只列一个触发，还需渠道回归等独立场景。</td>
+</tr>
+<tr>
+<td><code>scenario.given</code></td>
+<td>初始状态。</td>
+<td>必须可复现。</td>
+</tr>
+<tr>
+<td><code>scenario.when</code></td>
+<td>执行动作。</td>
+<td>由验证执行器转换为实际步骤。</td>
+</tr>
+<tr>
+<td><code>scenario.expected</code></td>
+<td>预期业务结果。</td>
+<td>必须有检查实现，文字本身不会自动执行。</td>
+</tr>
+<tr>
+<td><code>checks</code></td>
+<td>需要执行的检查组合。</td>
+<td>由风险决定，不只堆数量。</td>
+</tr>
+<tr>
+<td><code>checks[].id</code></td>
+<td>检查项身份。</td>
+<td>失败可定位到具体条目。</td>
+</tr>
+<tr>
+<td><code>checks[].type</code></td>
+<td>功能、安全、架构、行为等维度。</td>
+<td>选择对应工具或独立审查流程。</td>
+</tr>
+<tr>
+<td><code>checks[].command</code></td>
+<td>可执行命令。</td>
+<td>不能把工具成功退出误认为覆盖所有目标。</td>
+</tr>
+<tr>
+<td><code>checks[].rule</code></td>
+<td>版本化规则引用。</td>
+<td>实施时必须存在实际规则及执行器。</td>
+</tr>
+<tr>
+<td><code>checks[].assertions</code></td>
+<td>细粒度断言。</td>
+<td>每条都需要确定性检查或明确的人工裁定。</td>
+</tr>
+</tbody></table>
+<p>允许为新行为增加和修改合理测试，但不能为了绿灯删除失败断言或放宽门槛。代码、测试、规格若由同一个错误理解生成，可能一致地错；独立来源与复核要主动设计。</p>
+<hr>
+<h2 id="8-Evidence：记录检查结果，但不把它当自动批准"><a href="#8-Evidence：记录检查结果，但不把它当自动批准" class="headerlink" title="8. Evidence：记录检查结果，但不把它当自动批准"></a>8. Evidence：记录检查结果，但不把它当自动批准</h2><h3 id="8-1-Evidence-证明的是某个版本，失败也有记录"><a href="#8-1-Evidence-证明的是某个版本，失败也有记录" class="headerlink" title="8.1 Evidence 证明的是某个版本，失败也有记录"></a>8.1 Evidence 证明的是某个版本，失败也有记录</h3><p>Evidence 不是一句“测试通过”，也不是无限期有效的许可证。它记录代码、需求、规则和环境之间的一次验证关系。</p>
+<p>代码、验收或关键配置改变后，需要重新检查证据的适用范围。旧报告保留，不覆盖成新结果。人工审批可以消费 Evidence，但 Evidence 不能替代有权批准者的风险判断。</p>
+<h3 id="8-2-Evidence-示例与逐字段说明"><a href="#8-2-Evidence-示例与逐字段说明" class="headerlink" title="8.2 Evidence 示例与逐字段说明"></a>8.2 Evidence 示例与逐字段说明</h3><p>对应 <code>EVD-001@v1</code>，以下是假设结果，不是本仓库实际运行日志：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">evidence:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">EVD-001</span></span><br><span class="line">  <span class="attr">result:</span> <span class="string">passed</span></span><br><span class="line">  <span class="attr">subject:</span></span><br><span class="line">    <span class="attr">task:</span> <span class="string">&quot;TASK-002@v1&quot;</span></span><br><span class="line">    <span class="attr">spec:</span> <span class="string">&quot;SPEC-001@v1&quot;</span></span><br><span class="line">    <span class="attr">base_commit:</span> <span class="string">&quot;example-base-commit&quot;</span></span><br><span class="line">    <span class="attr">head_commit:</span> <span class="string">&quot;example-head-commit&quot;</span></span><br><span class="line">  <span class="attr">checks:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="attr">eval:</span> <span class="string">&quot;EVAL-001@v1&quot;</span></span><br><span class="line">      <span class="attr">status:</span> <span class="string">passed</span></span><br><span class="line">      <span class="attr">report_ref:</span> <span class="string">&quot;ci://RUN-001/task-eval.json&quot;</span></span><br><span class="line">  <span class="attr">tests:</span></span><br><span class="line">    <span class="attr">total:</span> <span class="number">12</span></span><br><span class="line">    <span class="attr">passed:</span> <span class="number">12</span></span><br><span class="line">    <span class="attr">failed:</span> <span class="number">0</span></span><br><span class="line">  <span class="attr">security:</span></span><br><span class="line">    <span class="attr">status:</span> <span class="string">passed</span></span><br><span class="line">    <span class="attr">scanner:</span> <span class="string">&quot;project-approved-scanner&quot;</span></span><br><span class="line">    <span class="attr">rule_version:</span> <span class="string">&quot;auth-security@v1&quot;</span></span><br><span class="line">  <span class="attr">changed_files:</span></span><br><span class="line">    <span class="attr">count:</span> <span class="number">3</span></span><br><span class="line">    <span class="attr">unexpected_changes:</span> <span class="number">0</span></span><br><span class="line">  <span class="attr">agent:</span></span><br><span class="line">    <span class="attr">provider:</span> <span class="string">&quot;configured-provider&quot;</span></span><br><span class="line">    <span class="attr">model:</span> <span class="string">&quot;recorded-model-version&quot;</span></span><br><span class="line">  <span class="attr">ci:</span></span><br><span class="line">    <span class="attr">run_id:</span> <span class="string">RUN-001</span></span><br><span class="line">    <span class="attr">status:</span> <span class="string">passed</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>evidence</code> / <code>id</code></td>
+<td>证据内容与身份。</td>
+<td>不同运行产生独立记录。</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>汇总结论。</td>
+<td>区分 passed、failed、blocked；未执行不算通过。</td>
+</tr>
+<tr>
+<td><code>subject</code></td>
+<td>本次被验证的对象。</td>
+<td>防止把旧绿灯用到新代码。</td>
+</tr>
+<tr>
+<td><code>subject.task</code> / <code>subject.spec</code></td>
+<td>任务与规格版本。</td>
+<td>与运行时实际采用的输入一致。</td>
+</tr>
+<tr>
+<td><code>subject.base_commit</code> / <code>head_commit</code></td>
+<td>差异基线与被测代码。</td>
+<td>关联实际提交或不可变源码快照。</td>
+</tr>
+<tr>
+<td><code>checks</code></td>
+<td>实际执行的检查集合。</td>
+<td>失败、跳过和豁免也要记录。</td>
+</tr>
+<tr>
+<td><code>checks[].eval</code></td>
+<td>本次采用的 Eval 版本。</td>
+<td>规则更新后不能只比较同名结果。</td>
+</tr>
+<tr>
+<td><code>checks[].status</code></td>
+<td>该检查的状态。</td>
+<td>skipped、waived 需理由；豁免还需审批。</td>
+</tr>
+<tr>
+<td><code>checks[].report_ref</code></td>
+<td>原始报告引用。</td>
+<td>可复查结果，不仅保存一条摘要。</td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>测试汇总。</td>
+<td>仍需保存具体报告、跳过数量等完整信息。</td>
+</tr>
+<tr>
+<td><code>tests.total</code> / <code>passed</code> / <code>failed</code></td>
+<td>总数、通过数、失败数。</td>
+<td>校验计数一致，不能把漏跑算通过。</td>
+</tr>
+<tr>
+<td><code>security</code></td>
+<td>安全检查来源与结果。</td>
+<td>不等于“没有任何安全风险”。</td>
+</tr>
+<tr>
+<td><code>security.status</code> / <code>scanner</code> / <code>rule_version</code></td>
+<td>状态、工具和规则版本。</td>
+<td>高危未处理时不能记作 passed。</td>
+</tr>
+<tr>
+<td><code>changed_files</code></td>
+<td>实际 diff 范围。</td>
+<td>文件数不是正确性证明，还要检查路径与语义影响。</td>
+</tr>
+<tr>
+<td><code>changed_files.count</code> / <code>unexpected_changes</code></td>
+<td>修改数与异常范围数。</td>
+<td>禁止路径修改应阻断；仅超出估计数量可以复核。</td>
+</tr>
+<tr>
+<td><code>agent</code></td>
+<td>本次生成者配置摘要。</td>
+<td>完整记录还应包含 Prompt、skill、工具和运行版本。</td>
+</tr>
+<tr>
+<td><code>agent.provider</code> / <code>model</code></td>
+<td>提供方和实际模型版本。</td>
+<td>不写不可追踪的“最新模型”。</td>
+</tr>
+<tr>
+<td><code>ci</code></td>
+<td>自动化运行关联。</td>
+<td>来源也可能是其他受控验证平台。</td>
+</tr>
+<tr>
+<td><code>ci.run_id</code> / <code>status</code></td>
+<td>运行身份与结论。</td>
+<td>提供日志、制品和环境追踪。</td>
+</tr>
+</tbody></table>
+<p>若使用 <code>score</code>，需另外声明量尺、阈值、评判器版本与不确定性。不能拿一个 0.98 的模型自评分覆盖失败的安全或功能检查。</p>
+<hr>
+<h2 id="9-血缘与返工：回到根因所在层，选择性重新验证"><a href="#9-血缘与返工：回到根因所在层，选择性重新验证" class="headerlink" title="9. 血缘与返工：回到根因所在层，选择性重新验证"></a>9. 血缘与返工：回到根因所在层，选择性重新验证</h2><h3 id="9-1-四类关系让变化影响可计算"><a href="#9-1-四类关系让变化影响可计算" class="headerlink" title="9.1 四类关系让变化影响可计算"></a>9.1 四类关系让变化影响可计算</h3><table>
+<thead>
+<tr>
+<th>关系</th>
+<th>含义</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>derived_from</code></td>
+<td>内容依据哪个上游版本。</td>
+<td>Spec 来自 Intent。</td>
+</tr>
+<tr>
+<td><code>implements</code></td>
+<td>实现哪条方案或需求。</td>
+<td>Task 落实 CHANGE-002。</td>
+</tr>
+<tr>
+<td><code>validates</code></td>
+<td>检查哪条规则或场景。</td>
+<td>Eval 检查 AC-001 与 AC-004。</td>
+</tr>
+<tr>
+<td><code>evidences</code></td>
+<td>为哪个版本的结论提供运行依据。</td>
+<td>Evidence 关联 Task、Eval、代码快照。</td>
+</tr>
+</tbody></table>
+<p>仅有链接还不够，需固定引用格式并实现遍历。Spec 更新一个渠道规则，不表示所有测试立即作废；系统应定位相关 Plan、Task、场景和报告，区分仍有效、待复核和需重跑的部分。</p>
+<h3 id="9-2-Task-或-Eval-发现问题时如何回退"><a href="#9-2-Task-或-Eval-发现问题时如何回退" class="headerlink" title="9.2 Task 或 Eval 发现问题时如何回退"></a>9.2 Task 或 Eval 发现问题时如何回退</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line">    I[&quot;Intent&quot;] --&gt; S[&quot;Spec&quot;] --&gt; P[&quot;Plan&quot;] --&gt; T[&quot;Task&quot;]</span><br><span class="line">    T --&gt; E[&quot;Eval&quot;] --&gt; V[&quot;Evidence · 含失败&quot;]</span><br><span class="line">    V --&gt; G&#123;&quot;满足发布条件与审批？&quot;&#125;</span><br><span class="line">    G --&gt;|&quot;是&quot;| R[&quot;Release&quot;]</span><br><span class="line">    T -. &quot;执行中发现问题&quot; .-&gt; F&#123;&quot;根因在哪一层？&quot;&#125;</span><br><span class="line">    E -. &quot;验证中发现问题&quot; .-&gt; F</span><br><span class="line">    F -. &quot;实现遗漏&quot; .-&gt; T</span><br><span class="line">    F -. &quot;技术假设错误&quot; .-&gt; P</span><br><span class="line">    F -. &quot;规则缺失或冲突&quot; .-&gt; S</span><br><span class="line">    F -. &quot;目标或范围变化&quot; .-&gt; I</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>回退层级</th>
+<th>如何处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>代码未实现已批准规则。</td>
+<td>Task</td>
+<td>修复实现；如 Task 内容需要变更，创建新版本。</td>
+</tr>
+<tr>
+<td>现有依赖能力不满足方案。</td>
+<td>Plan</td>
+<td>记录能力证据，修订方案，复核受影响任务。</td>
+</tr>
+<tr>
+<td>未定义限制到期、解锁或故障规则。</td>
+<td>Spec</td>
+<td>由责任人补齐验收；暂停依赖缺失规则的执行。</td>
+</tr>
+<tr>
+<td>业务决定 OAuth 也要纳入。</td>
+<td>Intent</td>
+<td>重新批准范围，再传播到下游，不让 Agent自行扩大。</td>
+</tr>
+</tbody></table>
+<h3 id="9-3-finding-是返工事件，不是第七种核心产物"><a href="#9-3-finding-是返工事件，不是第七种核心产物" class="headerlink" title="9.3 finding 是返工事件，不是第七种核心产物"></a>9.3 finding 是返工事件，不是第七种核心产物</h3><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">finding:</span></span><br><span class="line">  <span class="attr">id:</span> <span class="string">FIND-001</span></span><br><span class="line">  <span class="attr">discovered_in:</span> <span class="string">&quot;TASK-002@v1&quot;</span></span><br><span class="line">  <span class="attr">type:</span> <span class="string">plan_assumption_invalid</span></span><br><span class="line">  <span class="attr">summary:</span> <span class="string">&quot;接口能力验证与当前计划的原子操作假设不一致&quot;</span></span><br><span class="line">  <span class="attr">evidence_ref:</span> <span class="string">&quot;ci://RUN-001/capability-check.json&quot;</span></span><br><span class="line">  <span class="attr">impacts:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;PLAN-001@v1#CHANGE-001&quot;</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">&quot;TASK-002@v1&quot;</span></span><br><span class="line">  <span class="attr">action:</span> <span class="string">revise_plan</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+<th>使用要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>finding</code> / <code>id</code></td>
+<td>发现记录与事件身份。</td>
+<td>用于去重和追踪。</td>
+</tr>
+<tr>
+<td><code>discovered_in</code></td>
+<td>在哪个任务版本中发现。</td>
+<td>能回放对应运行。</td>
+</tr>
+<tr>
+<td><code>type</code> / <code>summary</code></td>
+<td>分类与事实描述。</td>
+<td>分类是分诊建议，不是自动确定根因。</td>
+</tr>
+<tr>
+<td><code>evidence_ref</code></td>
+<td>支撑发现的日志或复现实验。</td>
+<td>无依据的猜测需标记未确认。</td>
+</tr>
+<tr>
+<td><code>impacts</code></td>
+<td>初步受影响对象。</td>
+<td>经依赖分析确认，不能只凭模型扩大。</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>建议回退动作。</td>
+<td>有权流程确认后执行，不能静默改已批准内容。</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="10-最小落地：用-Git、PR-与-CI-管理产物链"><a href="#10-最小落地：用-Git、PR-与-CI-管理产物链" class="headerlink" title="10. 最小落地：用 Git、PR 与 CI 管理产物链"></a>10. 最小落地：用 Git、PR 与 CI 管理产物链</h2><h3 id="10-1-先选一个权威来源，跑通单个任务"><a href="#10-1-先选一个权威来源，跑通单个任务" class="headerlink" title="10.1 先选一个权威来源，跑通单个任务"></a>10.1 先选一个权威来源，跑通单个任务</h3><p>不需要先建六个服务。可以在试点仓库中为一个变更建立目录，或在现有工单中按同样语义保存字段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">.ai/changes/LOGIN-001/</span><br><span class="line">├── intent.yaml</span><br><span class="line">├── spec.yaml</span><br><span class="line">├── plan.yaml</span><br><span class="line">├── tasks/</span><br><span class="line">├── evals/</span><br><span class="line">└── findings/</span><br></pre></td></tr></table></figure>
+
+<p>Evidence 和日志通常保存在 CI 制品存储，PR 中保存不可变引用。业务敏感信息、凭证和完整生产数据不放进公共仓库。</p>
+<p>执行顺序：确认 Intent 与 Spec → 评审 Plan → 提交 Task → 装配 Context Pack → 受控实现 → 执行 Eval → 保存 Evidence → 审查发布条件。任何一步有缺失或失败，都留下记录并暂停相应动作。</p>
+<h3 id="10-2-自动化优先处理校验，不急着全自动生成"><a href="#10-2-自动化优先处理校验，不急着全自动生成" class="headerlink" title="10.2 自动化优先处理校验，不急着全自动生成"></a>10.2 自动化优先处理校验，不急着全自动生成</h3><p>最先接进 CI 的检查应是：</p>
+<ol>
+<li>schema 和必填字段是否有效；</li>
+<li>ID、版本引用和审批是否真实存在；</li>
+<li>Task 是否依赖有效的 Spec、Plan；</li>
+<li>scope 与组织权限是否冲突；</li>
+<li>Evidence 是否绑定当前代码与检查版本。</li>
+</ol>
+<p>之后再让状态事件触发下一环。执行器要对重复事件去重，同一版本不能因重试生成多份未经区分的任务或重复发布。</p>
+<h3 id="10-3-用失败演练判断链路是否真的工作"><a href="#10-3-用失败演练判断链路是否真的工作" class="headerlink" title="10.3 用失败演练判断链路是否真的工作"></a>10.3 用失败演练判断链路是否真的工作</h3><table>
+<thead>
+<tr>
+<th>演练</th>
+<th>应看到的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>删除 Spec 的核心验收条件。</td>
+<td>校验或审批阻断，Agent 请求澄清而非猜规则。</td>
+</tr>
+<tr>
+<td>Task 引用过期 Plan。</td>
+<td>停止实现，重新评估依赖。</td>
+</tr>
+<tr>
+<td>修改 OAuth 或共享 token 路径。</td>
+<td>范围门禁或回归识别，保留失败证据。</td>
+</tr>
+<tr>
+<td>测试失败或未运行。</td>
+<td>不能生成“全部通过”的完成结论。</td>
+</tr>
+<tr>
+<td>代码在验证后再次变化。</td>
+<td>旧 Evidence 不再直接支持当前发布。</td>
+</tr>
+<tr>
+<td>重放批准事件。</td>
+<td>产生去重记录，不重复执行副作用。</td>
+</tr>
+</tbody></table>
+<p>度量返工原因、首次验证通过率、版本错配率、审批等待和端到端交付时间。文件数量增长不是成功指标。</p>
+<hr>
+<h2 id="11-小结：让规则和证据随任务一起流动"><a href="#11-小结：让规则和证据随任务一起流动" class="headerlink" title="11. 小结：让规则和证据随任务一起流动"></a>11. 小结：让规则和证据随任务一起流动</h2><ul>
+<li>Intent 对齐问题与边界，Spec 定义可判断的规则，Plan 解释实现方案，Task 划定执行单元。</li>
+<li>Eval 编排测试和其他检查；Evidence 保留实际结果与来源，成功和失败都可追踪。</li>
+<li>产物身份、版本、状态与血缘不是装饰，它们决定哪个任务还能继续，哪个证据仍然适用。</li>
+<li>返工按根因回到 Task、Plan、Spec 或 Intent；旧批准版本不静默覆盖。</li>
+<li>先在现有 Git、工单、PR 与 CI 中跑通一次交接，再增加事件自动化。</li>
+</ul>
+<h3 id="11-1-下一篇：怎样为-Task-提供可信上下文"><a href="#11-1-下一篇：怎样为-Task-提供可信上下文" class="headerlink" title="11.1 下一篇：怎样为 Task 提供可信上下文"></a>11.1 下一篇：怎样为 Task 提供可信上下文</h3><p>产物描述了目标和边界，但 Agent 仍需知道真实入口、共享依赖和历史约束。第 03 篇会把这些输入组织成 Context Pack，并说明结构、语义和记忆各自负责什么。</p>
+<hr>
+<h2 id="参考与系列导航"><a href="#参考与系列导航" class="headerlink" title="参考与系列导航"></a>参考与系列导航</h2><p>阶段工件与交接讨论参考 <a target="_blank" rel="noopener" href="https://claude.com/blog/the-ai-native-sdlc-playbook">Anthropic：The AI-Native SDLC playbook</a>。本文的六种 schema、版本命名、状态和 finding 协议是本系列的参考设计，不代表厂商统一规范；实现时需根据现有权威系统选择字段和执行器。</p>
+<blockquote>
+<p><strong>系列导航</strong></p>
+<ul>
+<li>第 00 篇：AI时代下研发的瓶颈</li>
 <li>第 01 篇：7 层架构——AI Native 研发平台的骨架</li>
-<li><strong>第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条</strong> ⬅️ 你在这里</li>
-<li>第 03 篇：上下文工程——让 Agent 真正理解你的代码库</li>
+<li><strong>第 02 篇：产物链路——从 Intent 到 Evidence 的完整链条（本篇）</strong></li>
+<li>第 03 篇：上下文工程落地——让 Agent 在仓库里少猜、敢改、不越界</li>
 <li>第 04 篇：Agent 运行时——一个任务怎么被 Agent 完整执行</li>
 <li>第 05 篇：持续验证——从 Test 到 Eval 到 Evidence</li>
 <li>第 06 篇：治理与边界——Agent 能做什么，不能做什么</li>
@@ -699,7 +1393,7 @@
         </li>
         <li>
           <strong>本文链接：</strong>
-          <a href="https://www.qborfy.com/ailearn/aisdlc/02.html" title="AI Native 研发流程（02）—— 产物链路：从 Intent 到 Evidence" target="_blank">https://www.qborfy.com/ailearn/aisdlc/02.html</a>
+          <a href="https://www.qborfy.com/ailearn/aisdlc/02.html" title="重构AI研发流程(2) —— 产物链路：从 Intent 到 Evidence" target="_blank">https://www.qborfy.com/ailearn/aisdlc/02.html</a>
         </li>
         
         <li>
@@ -812,7 +1506,7 @@
       <i class="icon-circle-left"></i>
       <div class="article-nav-title">
         
-          AI Native 研发流程（03）—— 上下文工程：让 Agent 真正理解你的代码库
+          重构AI研发流程(3) —— 上下文工程落地：让 Agent 在仓库里少猜、敢改、不越界
         
       </div>
     </a>
@@ -846,7 +1540,7 @@
                 </span>
                 <span class="tooltip-content">
                     <div class="toc-article">
-                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%A0%E7%BB%9F%E7%A0%94%E5%8F%91%E7%9A%84%E4%BA%A7%E7%89%A9%E5%8E%BB%E5%93%AA%E4%BA%86"><span class="toc-number">1.</span> <span class="toc-text">传统研发的产物去哪了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E7%A7%8D%E4%BA%A7%E7%89%A9%EF%BC%8C%E4%B8%80%E6%9D%A1%E9%93%BE%E8%B7%AF"><span class="toc-number">2.</span> <span class="toc-text">六种产物，一条链路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Intent%EF%BC%9A%E8%AF%B4%E6%B8%85%E6%A5%9A%E4%B8%BA%E4%BB%80%E4%B9%88%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%80%8E%E4%B9%88%E5%81%9A"><span class="toc-number">3.</span> <span class="toc-text">Intent：说清楚为什么，而不是怎么做</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Spec%EF%BC%9A%E6%8A%8A-Intent-%E5%8F%98%E6%88%90%E5%8F%AF%E9%AA%8C%E8%AF%81%E7%9A%84%E9%9C%80%E6%B1%82"><span class="toc-number">4.</span> <span class="toc-text">Spec：把 Intent 变成可验证的需求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Plan%EF%BC%9A%E4%BB%8E%E9%9C%80%E6%B1%82%E5%88%B0%E5%8F%AF%E6%89%A7%E8%A1%8C%E7%9A%84%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%A1%88"><span class="toc-number">5.</span> <span class="toc-text">Plan：从需求到可执行的实现方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Task%EF%BC%9AAgent-%E5%8F%AF%E4%BB%A5%E7%8B%AC%E7%AB%8B%E6%89%A7%E8%A1%8C%E7%9A%84%E6%9C%80%E5%B0%8F%E5%8D%95%E5%85%83"><span class="toc-number">6.</span> <span class="toc-text">Task：Agent 可以独立执行的最小单元</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Eval%EF%BC%9A%E4%B8%8D%E6%98%AF%E6%B5%8B%E8%AF%95%EF%BC%8C%E6%98%AF%E9%AA%8C%E8%AF%81-Agent-%E8%A1%8C%E4%B8%BA"><span class="toc-number">7.</span> <span class="toc-text">Eval：不是测试，是验证 Agent 行为</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Evidence%EF%BC%9A%E4%BB%8E%E2%80%9D%E6%B5%8B%E8%AF%95%E9%80%9A%E8%BF%87%E2%80%9D%E5%88%B0%E2%80%9D%E5%8F%AF%E8%BF%BD%E6%BA%AF%E7%9A%84%E8%AF%81%E6%98%8E%E2%80%9D"><span class="toc-number">8.</span> <span class="toc-text">Evidence：从”测试通过”到”可追溯的证明”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%A7%E7%89%A9%E4%B9%8B%E9%97%B4%E7%9A%84-Lineage%EF%BC%9A%E8%BF%BD%E8%B8%AA%E4%B8%8A%E4%B8%8B%E6%B8%B8%E5%85%B3%E7%B3%BB"><span class="toc-number">9.</span> <span class="toc-text">产物之间的 Lineage：追踪上下游关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%AE%8C%E6%95%B4%E7%9A%84%E4%BE%8B%E5%AD%90%EF%BC%9A%E4%BB%8E-Intent-%E5%88%B0-Evidence"><span class="toc-number">10.</span> <span class="toc-text">一个完整的例子：从 Intent 到 Evidence</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%99%E5%A5%97%E4%BD%93%E7%B3%BB%E5%92%8C%E5%9B%9B%E5%A4%A7%E5%8E%82%E5%95%86%E7%9A%84%E5%AF%B9%E5%BA%94%E5%85%B3%E7%B3%BB"><span class="toc-number">11.</span> <span class="toc-text">这套体系和四大厂商的对应关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%80%BC%E5%BE%97%E6%B3%A8%E6%84%8F%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99%EF%BC%9A%E4%BA%A7%E7%89%A9%E4%B8%8D%E6%98%AF%E6%96%87%E6%A1%A3"><span class="toc-number">12.</span> <span class="toc-text">一个值得注意的设计原则：产物不是文档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9D-%E5%B0%8F%E7%BB%93"><span class="toc-number">13.</span> <span class="toc-text">📝 小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%AE-%E4%B8%8B%E4%B8%80%E7%AF%87%E9%A2%84%E5%91%8A"><span class="toc-number">14.</span> <span class="toc-text">🔮 下一篇预告</span></a></li></ol>
+                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E9%97%AE%E9%A2%98%EF%BC%9A%E4%BF%A1%E6%81%AF%E6%9C%89%E5%AD%98%E6%94%BE%E4%BD%8D%E7%BD%AE%EF%BC%8C%E5%8D%B4%E6%B2%A1%E6%9C%89%E5%8F%AF%E9%9D%A0%E7%9A%84%E4%BA%A4%E6%8E%A5%E5%85%B3%E7%B3%BB"><span class="toc-number">1.</span> <span class="toc-text">1. 问题：信息有存放位置，却没有可靠的交接关系</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-Agent-%E9%9C%80%E8%A6%81%E7%9A%84%E4%B8%8D%E5%8F%AA%E6%98%AF%E6%9B%B4%E5%A4%9A%E6%96%87%E6%A1%A3"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 Agent 需要的不只是更多文档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%85%AD%E7%A7%8D%E4%BA%A7%E7%89%A9%E4%B8%8D%E6%98%AF%E5%85%AD%E4%B8%AA%E5%BF%85%E9%A1%BB%E6%89%8B%E5%B7%A5%E5%A1%AB%E5%86%99%E7%9A%84%E8%A1%A8%E5%8D%95"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 六种产物不是六个必须手工填写的表单</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99%EF%BC%9A%E4%BA%A7%E7%89%A9%E4%B8%8D%E6%98%AF%E6%99%AE%E9%80%9A%E6%96%87%E6%A1%A3%EF%BC%8C%E8%80%8C%E6%98%AF%E5%B7%A5%E7%A8%8B%E5%AF%B9%E8%B1%A1"><span class="toc-number">2.</span> <span class="toc-text">2. 设计原则：产物不是普通文档，而是工程对象</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%8C%BA%E5%88%AB%E4%B8%8D%E5%9C%A8%E6%96%87%E4%BB%B6%E5%90%8E%E7%BC%80%EF%BC%8C%E8%80%8C%E5%9C%A8%E7%B3%BB%E7%BB%9F%E8%83%BD%E5%90%A6%E5%A4%84%E7%90%86%E5%AE%83"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 区别不在文件后缀，而在系统能否处理它</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E6%AF%8F%E4%B8%AA%E4%BA%A7%E7%89%A9%E7%9A%84%E5%85%AC%E5%85%B1%E5%A4%96%E5%A3%B3"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 每个产物的公共外壳</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E7%8A%B6%E6%80%81%E6%9C%BA%E7%AE%A1%E7%90%86%E7%9A%84%E6%98%AF%E4%B8%80%E4%B8%AA%E7%89%88%E6%9C%AC%EF%BC%8C%E4%B8%8D%E6%98%AF%E8%A6%86%E7%9B%96%E6%97%A7%E7%89%88%E6%9C%AC"><span class="toc-number">2.3.</span> <span class="toc-text">2.3 状态机管理的是一个版本，不是覆盖旧版本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Intent%EF%BC%9A%E7%94%A8-Why%E3%80%81Outcome%E3%80%81Boundary-%E5%AF%B9%E9%BD%90%E7%9B%AE%E6%A0%87"><span class="toc-number">3.</span> <span class="toc-text">3. Intent：用 Why、Outcome、Boundary 对齐目标</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-Why-%E6%98%AF%E9%97%AE%E9%A2%98%EF%BC%8C%E4%B8%8D%E6%98%AF%E9%A2%84%E5%85%88%E9%80%89%E5%AE%9A%E7%9A%84%E5%AE%9E%E7%8E%B0"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 Why 是问题，不是预先选定的实现</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-Outcome-%E6%98%AF%E5%AE%8C%E6%88%90%E5%90%8E%E7%9A%84%E5%8F%98%E5%8C%96"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 Outcome 是完成后的变化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-Boundary-%E5%8C%85%E6%8B%AC%E7%A1%AC%E7%BA%A6%E6%9D%9F%E4%B8%8E%E9%9D%9E%E7%9B%AE%E6%A0%87"><span class="toc-number">3.3.</span> <span class="toc-text">3.3 Boundary 包括硬约束与非目标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-Intent-%E7%A4%BA%E4%BE%8B%E4%B8%8E%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">3.4.</span> <span class="toc-text">3.4 Intent 示例与逐字段说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Spec%EF%BC%9A%E6%8A%8A%E6%84%8F%E5%9B%BE%E5%8F%98%E6%88%90%E5%8F%AF%E5%88%A4%E6%96%AD%E7%9A%84%E9%AA%8C%E6%94%B6%E8%A7%84%E5%88%99"><span class="toc-number">4.</span> <span class="toc-text">4. Spec：把意图变成可判断的验收规则</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E5%85%88%E6%98%8E%E7%A1%AE%E4%B8%9A%E5%8A%A1%E8%AF%AD%E4%B9%89%EF%BC%8C%E5%86%8D%E9%80%89%E6%8B%A9%E6%A0%BC%E5%BC%8F"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 先明确业务语义，再选择格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-Given-When-Then-%E7%9A%84%E6%A0%BC%E5%BC%8F%E4%B8%8E%E8%81%8C%E8%B4%A3"><span class="toc-number">4.2.</span> <span class="toc-text">4.2 Given-When-Then 的格式与职责</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-Spec-%E7%A4%BA%E4%BE%8B%E4%B8%8E%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">4.3.</span> <span class="toc-text">4.3 Spec 示例与逐字段说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E6%80%8E%E6%A0%B7%E8%A1%A5%E5%85%A8%E6%AD%A3%E5%90%91%E3%80%81%E8%BE%B9%E7%95%8C%E3%80%81%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%8F%8D%E5%90%91%E5%9C%BA%E6%99%AF"><span class="toc-number">4.4.</span> <span class="toc-text">4.4 怎样补全正向、边界、异常与反向场景</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Plan%EF%BC%9A%E8%A7%A3%E9%87%8A%E6%96%B9%E6%A1%88%E3%80%81%E6%94%B9%E5%8A%A8%E4%BD%8D%E7%BD%AE%E4%B8%8E%E9%A3%8E%E9%99%A9"><span class="toc-number">5.</span> <span class="toc-text">5. Plan：解释方案、改动位置与风险</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-Plan-%E5%BA%94%E7%8B%AC%E7%AB%8B%E5%8F%AF%E8%AF%BB%EF%BC%8C%E5%B9%B6%E6%9A%B4%E9%9C%B2%E5%81%87%E8%AE%BE"><span class="toc-number">5.1.</span> <span class="toc-text">5.1 Plan 应独立可读，并暴露假设</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-Plan-%E7%A4%BA%E4%BE%8B%E4%B8%8E%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">5.2.</span> <span class="toc-text">5.2 Plan 示例与逐字段说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-Task%EF%BC%9A%E5%AE%9A%E4%B9%89%E5%8F%AF%E6%89%A7%E8%A1%8C%E3%80%81%E5%8F%AF%E9%AA%8C%E8%AF%81%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8D%95%E5%85%83"><span class="toc-number">6.</span> <span class="toc-text">6. Task：定义可执行、可验证的工作单元</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E4%BB%BB%E5%8A%A1%E8%BE%B9%E7%95%8C%E4%B8%8D%E8%83%BD%E6%B7%B7%E5%90%8C%E4%BA%8E%E8%AF%BB%E5%8F%96%E6%9D%83%E9%99%90"><span class="toc-number">6.1.</span> <span class="toc-text">6.1 任务边界不能混同于读取权限</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-Task-%E7%A4%BA%E4%BE%8B%E4%B8%8E%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">6.2.</span> <span class="toc-text">6.2 Task 示例与逐字段说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-DAG-%E6%8F%8F%E8%BF%B0%E7%9C%9F%E5%AE%9E%E4%BE%9D%E8%B5%96%EF%BC%8C%E4%B8%8D%E6%98%AF%E5%A4%9A-Agent-%E8%B6%8A%E5%A4%9A%E8%B6%8A%E5%A5%BD"><span class="toc-number">6.3.</span> <span class="toc-text">6.3 DAG 描述真实依赖，不是多 Agent 越多越好</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-Eval%EF%BC%9A%E6%8A%8A%E6%B5%8B%E8%AF%95%E4%B8%8E%E4%BB%BB%E5%8A%A1%E8%BE%B9%E7%95%8C%E6%94%BE%E8%BF%9B%E5%90%8C%E4%B8%80%E4%B8%AA%E6%A3%80%E6%9F%A5%E8%AE%A1%E5%88%92"><span class="toc-number">7.</span> <span class="toc-text">7. Eval：把测试与任务边界放进同一个检查计划</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-Eval-%E5%8C%85%E5%90%AB-Test%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E5%90%A6%E5%AE%9A%E4%BC%A0%E7%BB%9F%E6%B5%8B%E8%AF%95"><span class="toc-number">7.1.</span> <span class="toc-text">7.1 Eval 包含 Test，而不是否定传统测试</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-Eval-%E7%A4%BA%E4%BE%8B%E4%B8%8E%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">7.2.</span> <span class="toc-text">7.2 Eval 示例与逐字段说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-Evidence%EF%BC%9A%E8%AE%B0%E5%BD%95%E6%A3%80%E6%9F%A5%E7%BB%93%E6%9E%9C%EF%BC%8C%E4%BD%86%E4%B8%8D%E6%8A%8A%E5%AE%83%E5%BD%93%E8%87%AA%E5%8A%A8%E6%89%B9%E5%87%86"><span class="toc-number">8.</span> <span class="toc-text">8. Evidence：记录检查结果，但不把它当自动批准</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-Evidence-%E8%AF%81%E6%98%8E%E7%9A%84%E6%98%AF%E6%9F%90%E4%B8%AA%E7%89%88%E6%9C%AC%EF%BC%8C%E5%A4%B1%E8%B4%A5%E4%B9%9F%E6%9C%89%E8%AE%B0%E5%BD%95"><span class="toc-number">8.1.</span> <span class="toc-text">8.1 Evidence 证明的是某个版本，失败也有记录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-Evidence-%E7%A4%BA%E4%BE%8B%E4%B8%8E%E9%80%90%E5%AD%97%E6%AE%B5%E8%AF%B4%E6%98%8E"><span class="toc-number">8.2.</span> <span class="toc-text">8.2 Evidence 示例与逐字段说明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E8%A1%80%E7%BC%98%E4%B8%8E%E8%BF%94%E5%B7%A5%EF%BC%9A%E5%9B%9E%E5%88%B0%E6%A0%B9%E5%9B%A0%E6%89%80%E5%9C%A8%E5%B1%82%EF%BC%8C%E9%80%89%E6%8B%A9%E6%80%A7%E9%87%8D%E6%96%B0%E9%AA%8C%E8%AF%81"><span class="toc-number">9.</span> <span class="toc-text">9. 血缘与返工：回到根因所在层，选择性重新验证</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E5%9B%9B%E7%B1%BB%E5%85%B3%E7%B3%BB%E8%AE%A9%E5%8F%98%E5%8C%96%E5%BD%B1%E5%93%8D%E5%8F%AF%E8%AE%A1%E7%AE%97"><span class="toc-number">9.1.</span> <span class="toc-text">9.1 四类关系让变化影响可计算</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-Task-%E6%88%96-Eval-%E5%8F%91%E7%8E%B0%E9%97%AE%E9%A2%98%E6%97%B6%E5%A6%82%E4%BD%95%E5%9B%9E%E9%80%80"><span class="toc-number">9.2.</span> <span class="toc-text">9.2 Task 或 Eval 发现问题时如何回退</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-finding-%E6%98%AF%E8%BF%94%E5%B7%A5%E4%BA%8B%E4%BB%B6%EF%BC%8C%E4%B8%8D%E6%98%AF%E7%AC%AC%E4%B8%83%E7%A7%8D%E6%A0%B8%E5%BF%83%E4%BA%A7%E7%89%A9"><span class="toc-number">9.3.</span> <span class="toc-text">9.3 finding 是返工事件，不是第七种核心产物</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E6%9C%80%E5%B0%8F%E8%90%BD%E5%9C%B0%EF%BC%9A%E7%94%A8-Git%E3%80%81PR-%E4%B8%8E-CI-%E7%AE%A1%E7%90%86%E4%BA%A7%E7%89%A9%E9%93%BE"><span class="toc-number">10.</span> <span class="toc-text">10. 最小落地：用 Git、PR 与 CI 管理产物链</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E5%85%88%E9%80%89%E4%B8%80%E4%B8%AA%E6%9D%83%E5%A8%81%E6%9D%A5%E6%BA%90%EF%BC%8C%E8%B7%91%E9%80%9A%E5%8D%95%E4%B8%AA%E4%BB%BB%E5%8A%A1"><span class="toc-number">10.1.</span> <span class="toc-text">10.1 先选一个权威来源，跑通单个任务</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-2-%E8%87%AA%E5%8A%A8%E5%8C%96%E4%BC%98%E5%85%88%E5%A4%84%E7%90%86%E6%A0%A1%E9%AA%8C%EF%BC%8C%E4%B8%8D%E6%80%A5%E7%9D%80%E5%85%A8%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90"><span class="toc-number">10.2.</span> <span class="toc-text">10.2 自动化优先处理校验，不急着全自动生成</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-3-%E7%94%A8%E5%A4%B1%E8%B4%A5%E6%BC%94%E7%BB%83%E5%88%A4%E6%96%AD%E9%93%BE%E8%B7%AF%E6%98%AF%E5%90%A6%E7%9C%9F%E7%9A%84%E5%B7%A5%E4%BD%9C"><span class="toc-number">10.3.</span> <span class="toc-text">10.3 用失败演练判断链路是否真的工作</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#11-%E5%B0%8F%E7%BB%93%EF%BC%9A%E8%AE%A9%E8%A7%84%E5%88%99%E5%92%8C%E8%AF%81%E6%8D%AE%E9%9A%8F%E4%BB%BB%E5%8A%A1%E4%B8%80%E8%B5%B7%E6%B5%81%E5%8A%A8"><span class="toc-number">11.</span> <span class="toc-text">11. 小结：让规则和证据随任务一起流动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#11-1-%E4%B8%8B%E4%B8%80%E7%AF%87%EF%BC%9A%E6%80%8E%E6%A0%B7%E4%B8%BA-Task-%E6%8F%90%E4%BE%9B%E5%8F%AF%E4%BF%A1%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="toc-number">11.1.</span> <span class="toc-text">11.1 下一篇：怎样为 Task 提供可信上下文</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%B8%8E%E7%B3%BB%E5%88%97%E5%AF%BC%E8%88%AA"><span class="toc-number">12.</span> <span class="toc-text">参考与系列导航</span></a></li></ol>
                     </div>
                 </span>
             </div>
@@ -1402,6 +2096,58 @@ gitalk.render('gitalk-container')
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">课程设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">AI资讯</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">智能组织</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">组织变革</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">上下文工程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">通讯协议</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">记忆架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">高并发架构</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">架构设计</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">安全与一致性</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">工程落地</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">Computer Use</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">宏观经济</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">行业研究</a>
               </li>
             
             <div class="clearfix"></div>
